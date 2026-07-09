@@ -29,16 +29,14 @@ Achievements as visible progress.
 
 ## Core Features
 
-- CIVILISATION.ONE Global Hub `/hub`
-- Hub API endpoint at `/api/hub/sphere`
+- CIVILISATION.ONE Global Hub
 - Multi-model AI orchestration
 - Quantum Reasoning Experiments
 - CV Score engine
 - Distributed computing (DePIN)
 - Score-based node display
 - The Thin Line 3D
-- MKone HMCP
-- MirrorME Local Node, Center Node, Country Nodes, Research Node, Validator Node
+- MirrorME
 - Alerts and achievements
 - Privacy-safe member clustering model
 
