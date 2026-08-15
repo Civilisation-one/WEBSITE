@@ -1,2 +1,2 @@
-import { redirect } from "next/navigation";
-export default function Home() { redirect("/hub"); }
+import Hub from "@/components/Hub";
+export default function Home(){return <Hub/>}
