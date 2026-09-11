@@ -2,12 +2,24 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Civilisation.One Global Dashboard",
-  description: "Planetary coordination, research, governance and verified public-benefit infrastructure.",
-  other: { "codex-preview": "development" },
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  title: {
+    default: "Civilisation.One Platform",
+    template: "%s | Civilisation.One",
+  },
+  description:
+    "A decentralised platform for learning, simulation, scientific verification and ethical AI.",
+  icons: {
+    icon: "/civilisation-one-logo.jpg",
+    shortcut: "/civilisation-one-logo.jpg",
+  },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
 }
