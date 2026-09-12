@@ -1,56 +1,457 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
+import type {
+  ChatMessage,
+  MirrorMeMemory,
+  MirrorMeMemoryDraft,
+  MirrorMeSession,
+  RouterResponse,
+  StoredInteraction,
+} from "@/lib/mirrorme-contract";
+import {
+  createId,
+  endSession,
+  forgetMemory,
+  readInteractions,
+  readMemory,
+  readSession,
+  saveMemory,
+  storeInteraction,
+} from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
 
-type Message = { role: "user" | "assistant"; content: string };
-type Profile = { name: string; location: string; dream: string };
-const emptyProfile: Profile = { name: "", location: "", dream: "" };
+const emptyDraft: MirrorMeMemoryDraft = {
+  name: "",
+  location: "",
+  dreamGoal: "",
+  milestone90Days: "",
+  obstacle: "",
+};
+
+function memoryToDraft(memory: MirrorMeMemory): MirrorMeMemoryDraft {
+  return {
+    name: memory.name,
+    location: memory.location,
+    dreamGoal: memory.dreamGoal,
+    milestone90Days: memory.milestone90Days,
+    obstacle: memory.obstacle,
+  };
+}
+
+function welcomeMessage(memory: MirrorMeMemory): ChatMessage {
+  return {
+    id: createId(),
+    role: "assistant",
+    content: `Goal memory revision ${memory.revision} is active. Ask for a practical next step toward “${memory.dreamGoal}”. Each router response will include an inspectable audit record.`,
+  };
+}
+
+function isRouterResponse(value: unknown): value is RouterResponse {
+  if (!value || typeof value !== "object") return false;
+  const response = value as Partial<RouterResponse>;
+  return (
+    response.schemaVersion === "c1.mirrorme.router.response.v1" &&
+    typeof response.message === "string" &&
+    Boolean(response.audit?.auditId)
+  );
+}
+
+function shortValue(value: string) {
+  return value.length > 18 ? `${value.slice(0, 16)}…` : value;
+}
 
 export default function MirrorMeWorkspace() {
-  const [profile, setProfile] = useState<Profile>(emptyProfile);
-  const [draftProfile, setDraftProfile] = useState<Profile>(emptyProfile);
-  const [consent, setConsent] = useState(false);
+  const router = useRouter();
   const [ready, setReady] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [session, setSession] = useState<MirrorMeSession | null>(null);
+  const [memory, setMemory] = useState<MirrorMeMemory | null>(null);
+  const [draft, setDraft] = useState<MirrorMeMemoryDraft>(emptyDraft);
+  const [consent, setConsent] = useState(false);
+  const [editingMemory, setEditingMemory] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [interactions, setInteractions] = useState<StoredInteraction[]>([]);
   const [input, setInput] = useState("");
-  const [pending, setPending] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [forgetArmed, setForgetArmed] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("mirrorme.profile.v1");
-    if (!saved) return;
-    try { const parsed = JSON.parse(saved) as Profile; setProfile(parsed); setDraftProfile(parsed); setConsent(true); setReady(Boolean(parsed.name && parsed.location && parsed.dream)); } catch { window.localStorage.removeItem("mirrorme.profile.v1"); }
-  }, []);
+    const activeSession = readSession();
+    if (!activeSession) {
+      router.replace("/login");
+      return;
+    }
 
-  function saveProfile(event: FormEvent) {
-    event.preventDefault();
-    if (!consent) { setError("Consent is required to save this profile in this browser."); return; }
-    const cleaned = Object.fromEntries(Object.entries(draftProfile).map(([key,value]) => [key,value.trim()])) as Profile;
-    if (!cleaned.name || !cleaned.location || !cleaned.dream) { setError("Name, location and dream goal are required."); return; }
-    window.localStorage.setItem("mirrorme.profile.v1", JSON.stringify(cleaned));
-    setProfile(cleaned); setReady(true); setError("");
-    setMessages([{ role: "assistant", content: `Hello ${cleaned.name}. I remember your goal on this device: ${cleaned.dream}. What is the most important obstacle right now?` }]);
+    const storedMemory = readMemory();
+    setSession(activeSession);
+    setMemory(storedMemory);
+    setDraft(storedMemory ? memoryToDraft(storedMemory) : emptyDraft);
+    setInteractions(readInteractions());
+    setMessages(storedMemory ? [welcomeMessage(storedMemory)] : []);
+    setReady(true);
+  }, [router]);
+
+  const latestAudit = useMemo(
+    () => messages.findLast((message) => Boolean(message.audit))?.audit,
+    [messages],
+  );
+
+  function updateDraft(field: keyof MirrorMeMemoryDraft, value: string) {
+    setDraft((current) => ({ ...current, [field]: value }));
   }
 
-  async function send(event: FormEvent) {
+  function handleMemorySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const content = input.trim();
-    if (!content || pending) return;
-    const next = [...messages, { role: "user" as const, content }];
-    setMessages(next); setInput(""); setPending(true); setError("");
+    setError("");
+
+    const cleaned = Object.fromEntries(
+      Object.entries(draft).map(([key, value]) => [key, value.trim()]),
+    ) as MirrorMeMemoryDraft;
+
+    if (!Object.values(cleaned).every(Boolean)) {
+      setError("Complete all five goal-memory fields before continuing.");
+      return;
+    }
+
+    if (!consent) {
+      setError("Consent is required before this browser stores goal memory.");
+      return;
+    }
+
+    const saved = saveMemory(cleaned);
+    setMemory(saved);
+    setDraft(memoryToDraft(saved));
+    setEditingMemory(false);
+    setConsent(false);
+    setMessages([welcomeMessage(saved)]);
+  }
+
+  async function handleRouterRequest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const request = input.trim();
+    if (!request || !session || !memory || submitting) return;
+
+    const userMessage: ChatMessage = {
+      id: createId(),
+      role: "user",
+      content: request,
+    };
+    const requestMessages = [...messages, userMessage].slice(-20);
+
+    setMessages(requestMessages);
+    setInput("");
+    setSubmitting(true);
+    setError("");
+
     try {
-      const response = await fetch("/api/mirrorme", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ profile, messages: next.slice(-20) }) });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "MirrorME request failed.");
-      setMessages((current) => [...current, { role: "assistant", content: data.message }]);
-    } catch (caught) { setError(caught instanceof Error ? caught.message : "MirrorME request failed."); }
-    finally { setPending(false); }
+      const response = await fetch("/api/mirrorme", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          schemaVersion: "c1.mirrorme.router.request.v1",
+          session: { sessionId: session.sessionId },
+          memory,
+          messages: requestMessages.map(({ role, content }) => ({ role, content })),
+        }),
+      });
+      const body: unknown = await response.json().catch(() => null);
+
+      if (!response.ok || !isRouterResponse(body)) {
+        const detail =
+          body && typeof body === "object" && "error" in body
+            ? String((body as { error: unknown }).error)
+            : `Router returned HTTP ${response.status}.`;
+        throw new Error(detail);
+      }
+
+      const assistantMessage: ChatMessage = {
+        id: createId(),
+        role: "assistant",
+        content: body.message,
+        audit: body.audit,
+      };
+      const interaction: StoredInteraction = {
+        schemaVersion: "c1.mirrorme.interaction.v1",
+        storedAt: new Date().toISOString(),
+        request,
+        response: body.message,
+        audit: body.audit,
+      };
+
+      storeInteraction(interaction);
+      setInteractions(readInteractions());
+      setMessages((current) => [...current, assistantMessage]);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Router request failed.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
-  function forget() { window.localStorage.removeItem("mirrorme.profile.v1"); setProfile(emptyProfile); setDraftProfile(emptyProfile); setMessages([]); setConsent(false); setReady(false); setError(""); }
+  function beginMemoryEdit() {
+    if (!memory) return;
+    setDraft(memoryToDraft(memory));
+    setConsent(false);
+    setEditingMemory(true);
+    setForgetArmed(false);
+  }
 
-  if (!ready) return <section className={styles.workspace} aria-labelledby="mirrorme-onboarding"><div className={styles.intro}><p>Protocol Two · Identity / memory / trust</p><h2 id="mirrorme-onboarding">Create your local MirrorME profile</h2><span>This first version remembers only what you explicitly enter, in this browser. It does not verify identity or synchronise across devices.</span></div><form className={styles.profileForm} onSubmit={saveProfile}><label>Name<input value={draftProfile.name} maxLength={80} onChange={(event)=>setDraftProfile({...draftProfile,name:event.target.value})} autoComplete="name" /></label><label>Location<input value={draftProfile.location} maxLength={120} onChange={(event)=>setDraftProfile({...draftProfile,location:event.target.value})} autoComplete="country-name" /></label><label>Your dream goal<textarea value={draftProfile.dream} maxLength={600} onChange={(event)=>setDraftProfile({...draftProfile,dream:event.target.value})} rows={4} /></label><label className={styles.consent}><input type="checkbox" checked={consent} onChange={(event)=>setConsent(event.target.checked)} />I consent to storing these fields in this browser.</label>{error && <p className={styles.error} role="alert">{error}</p>}<button type="submit">Start MirrorME</button></form></section>;
+  function handleForget() {
+    if (!forgetArmed) {
+      setForgetArmed(true);
+      return;
+    }
 
-  return <section className={styles.chat} aria-labelledby="mirrorme-chat"><header><div><p>MirrorME · Suggestion only</p><h2 id="mirrorme-chat">Welcome, {profile.name}</h2><span>Goal: {profile.dream}</span></div><button type="button" onClick={forget}>Forget profile</button></header><div className={styles.messages} aria-live="polite">{messages.map((message,index)=><article key={`${message.role}-${index}`} className={message.role=== "assistant"?styles.assistant:styles.user}><strong>{message.role === "assistant" ? "MirrorME" : "You"}</strong><p>{message.content}</p></article>)}</div>{error && <p className={styles.error} role="alert">{error}</p>}<form className={styles.composer} onSubmit={send}><label htmlFor="mirrorme-input">Message</label><textarea id="mirrorme-input" value={input} maxLength={4000} rows={3} onChange={(event)=>setInput(event.target.value)} placeholder="Describe the next step, decision or obstacle…" /><button type="submit" disabled={pending || !input.trim()}>{pending ? "Thinking…" : "Send"}</button></form></section>;
+    forgetMemory();
+    setMemory(null);
+    setDraft(emptyDraft);
+    setMessages([]);
+    setInteractions([]);
+    setEditingMemory(false);
+    setConsent(false);
+    setForgetArmed(false);
+  }
+
+  function handleEndSession() {
+    endSession();
+    router.push("/login");
+  }
+
+  function exportAuditLog() {
+    const payload = JSON.stringify(
+      {
+        schemaVersion: "c1.mirrorme.audit-export.v1",
+        exportedAt: new Date().toISOString(),
+        interactions,
+      },
+      null,
+      2,
+    );
+    const url = URL.createObjectURL(
+      new Blob([payload], { type: "application/json" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `mirrorme-audit-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!ready || !session) {
+    return <div className={styles.loading}>Checking local session…</div>;
+  }
+
+  if (!memory || editingMemory) {
+    return (
+      <section className={styles.onboarding} aria-labelledby="onboarding-title">
+        <div className={styles.onboardingIntro}>
+          <p className={styles.sectionLabel}>
+            {memory ? "Revise memory" : "Consent-based onboarding"}
+          </p>
+          <h2 id="onboarding-title">
+            Store only what helps MirrorME support your goal.
+          </h2>
+          <p>
+            This prototype keeps the following record in this browser&apos;s
+            unencrypted local storage. It is sent with each router request and
+            can be edited or erased here at any time.
+          </p>
+          <div className={styles.boundaryNote}>
+            <strong>Privacy boundary</strong>
+            <span>
+              Use a broad location and avoid secrets, passwords, health records,
+              financial data, or precise addresses.
+            </span>
+          </div>
+        </div>
+
+        <form className={styles.memoryForm} onSubmit={handleMemorySubmit}>
+          <label>
+            Preferred name
+            <input
+              required
+              maxLength={80}
+              value={draft.name}
+              onChange={(event) => updateDraft("name", event.target.value)}
+              placeholder="How should MirrorME address you?"
+            />
+          </label>
+          <label>
+            Broad location
+            <input
+              required
+              maxLength={100}
+              value={draft.location}
+              onChange={(event) => updateDraft("location", event.target.value)}
+              placeholder="Country or region — no street address"
+            />
+          </label>
+          <label className={styles.wideField}>
+            Dream goal
+            <textarea
+              required
+              maxLength={800}
+              value={draft.dreamGoal}
+              onChange={(event) => updateDraft("dreamGoal", event.target.value)}
+              placeholder="What meaningful outcome are you working toward?"
+            />
+          </label>
+          <label>
+            90-day milestone
+            <textarea
+              required
+              maxLength={500}
+              value={draft.milestone90Days}
+              onChange={(event) => updateDraft("milestone90Days", event.target.value)}
+              placeholder="What would visible progress look like?"
+            />
+          </label>
+          <label>
+            Current obstacle
+            <textarea
+              required
+              maxLength={500}
+              value={draft.obstacle}
+              onChange={(event) => updateDraft("obstacle", event.target.value)}
+              placeholder="What is getting in the way right now?"
+            />
+          </label>
+          <label className={`${styles.consent} ${styles.wideField}`}>
+            <input
+              type="checkbox"
+              checked={consent}
+              onChange={(event) => setConsent(event.target.checked)}
+            />
+            <span>
+              I consent to storing these fields and the local audit ledger in
+              this browser. I understand this is not encrypted account storage.
+            </span>
+          </label>
+          {error && <p className={`${styles.error} ${styles.wideField}`}>{error}</p>}
+          <div className={`${styles.formActions} ${styles.wideField}`}>
+            {memory && (
+              <button type="button" className={styles.secondaryButton} onClick={() => setEditingMemory(false)}>
+                Cancel
+              </button>
+            )}
+            <button type="submit">{memory ? "Save new revision" : "Consent and store goal"}</button>
+          </div>
+        </form>
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.workspace} aria-label="MirrorME goal workspace">
+      <ol className={styles.progress} aria-label="Prototype flow status">
+        <li className={styles.done}><b>01</b><span>Session</span><small>Active in tab</small></li>
+        <li className={styles.done}><b>02</b><span>Onboarding</span><small>Consented</small></li>
+        <li className={styles.done}><b>03</b><span>Memory</span><small>Revision {memory.revision}</small></li>
+        <li className={latestAudit ? styles.done : styles.current}><b>04</b><span>Router</span><small>{latestAudit ? "Complete" : "Ready"}</small></li>
+        <li className={latestAudit ? styles.current : undefined}><b>05</b><span>Audit</span><small>{latestAudit ? "Inspectable" : "Awaiting request"}</small></li>
+      </ol>
+
+      <div className={styles.workspaceGrid}>
+        <article className={styles.chatPanel}>
+          <header className={styles.panelHeader}>
+            <div>
+              <p className={styles.sectionLabel}>MKone · Goal support route</p>
+              <h2>Ask MirrorME</h2>
+            </div>
+            <span className={styles.advisoryBadge}>Advisory only</span>
+          </header>
+
+          <div className={styles.messages} aria-live="polite">
+            {messages.map((message) => (
+              <div key={message.id} className={`${styles.message} ${styles[message.role]}`}>
+                <small>{message.role === "user" ? "You" : "MirrorME"}</small>
+                <p>{message.content}</p>
+                {message.audit && (
+                  <details className={styles.auditCard}>
+                    <summary>Inspect response audit</summary>
+                    <dl>
+                      <div><dt>Audit ID</dt><dd>{shortValue(message.audit.auditId)}</dd></div>
+                      <div><dt>Request hash</dt><dd>{shortValue(message.audit.requestHash)}</dd></div>
+                      <div><dt>Memory reference</dt><dd>rev {message.audit.memory.revision}</dd></div>
+                      <div><dt>Route</dt><dd>{message.audit.route.selectedRoles.join(" → ")}</dd></div>
+                      <div><dt>Provider</dt><dd>{message.audit.route.providerMode} · {message.audit.route.model}</dd></div>
+                      <div><dt>Verification</dt><dd>{message.audit.validation.verification}</dd></div>
+                      <div><dt>Authority</dt><dd>{message.audit.authority}</dd></div>
+                      <div><dt>External action</dt><dd>{message.audit.executionPerformed ? "Executed" : "Not executed"}</dd></div>
+                    </dl>
+                  </details>
+                )}
+              </div>
+            ))}
+            {submitting && <div className={`${styles.message} ${styles.assistant}`}><small>Router</small><p>Validating and routing request…</p></div>}
+          </div>
+
+          <form className={styles.promptForm} onSubmit={handleRouterRequest}>
+            <label htmlFor="mirrorme-request">Router request</label>
+            <textarea
+              id="mirrorme-request"
+              value={input}
+              maxLength={4000}
+              onChange={(event) => setInput(event.target.value)}
+              placeholder="What is the smallest useful step I can take this week?"
+            />
+            <div>
+              <span>No actions are executed. Memory is attached as provenance.</span>
+              <button type="submit" disabled={!input.trim() || submitting}>
+                {submitting ? "Routing…" : "Route request"}
+              </button>
+            </div>
+          </form>
+          {error && <p className={styles.error}>{error}</p>}
+        </article>
+
+        <aside className={styles.sidePanel}>
+          <section>
+            <header className={styles.sideHeader}>
+              <div><p className={styles.sectionLabel}>Consented memory</p><h2>{memory.name}</h2></div>
+              <button type="button" onClick={beginMemoryEdit}>Edit</button>
+            </header>
+            <dl className={styles.memoryList}>
+              <div><dt>Goal</dt><dd>{memory.dreamGoal}</dd></div>
+              <div><dt>90-day milestone</dt><dd>{memory.milestone90Days}</dd></div>
+              <div><dt>Obstacle</dt><dd>{memory.obstacle}</dd></div>
+              <div><dt>Location</dt><dd>{memory.location}</dd></div>
+              <div><dt>Revision</dt><dd>{memory.revision}</dd></div>
+            </dl>
+          </section>
+
+          <section className={styles.ledger}>
+            <header className={styles.sideHeader}>
+              <div><p className={styles.sectionLabel}>Browser-local ledger</p><h2>{interactions.length} records</h2></div>
+              <button type="button" onClick={exportAuditLog} disabled={!interactions.length}>Export</button>
+            </header>
+            {interactions.length ? (
+              <ol>
+                {interactions.slice(0, 5).map((interaction) => (
+                  <li key={interaction.audit.auditId}>
+                    <span>{shortValue(interaction.audit.auditId)}</span>
+                    <time dateTime={interaction.storedAt}>{new Date(interaction.storedAt).toLocaleString()}</time>
+                    <small>{interaction.audit.route.providerMode}</small>
+                  </li>
+                ))}
+              </ol>
+            ) : <p>No router responses stored yet.</p>}
+          </section>
+
+          <section className={styles.controls}>
+            <p>
+              Goal memory and audit records live only in this browser. Ending the
+              session keeps memory; forgetting erases both from local storage.
+            </p>
+            <button type="button" onClick={handleEndSession}>End local session</button>
+            <button type="button" className={styles.dangerButton} onClick={handleForget}>
+              {forgetArmed ? "Confirm: erase memory and audits" : "Forget local memory"}
+            </button>
+          </section>
+        </aside>
+      </div>
+    </section>
+  );
 }
