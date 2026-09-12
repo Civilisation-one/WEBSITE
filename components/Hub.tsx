@@ -1,3 +1,4 @@
+import Image from "next/image";
 import SiteHeader from "@/components/SiteHeader";
 
 const statements = [
@@ -55,6 +56,17 @@ export default function Hub() {
   return (
     <div className="siteFrame">
       <SiteHeader />
+
+      <section className="brandBanner" aria-label="Civilisation.One banner">
+        <Image
+          className="brandBannerImage"
+          src="/civilisation-one-banner.png"
+          alt="Civilisation.One — The Open University of Universe Mechanics"
+          fill
+          priority
+          sizes="100vw"
+        />
+      </section>
 
       <main>
         <section className="hero" aria-labelledby="hero-title">
