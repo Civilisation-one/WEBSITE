@@ -66,7 +66,9 @@ export default function SiteHeader() {
         aria-label="Primary navigation"
       >
         {navigation.map((item) => {
-          const active = pathname === item.href;
+          const active =
+            pathname === item.href ||
+            (item.href === "/mirrorme" && pathname === "/login");
 
           return (
             <Link
