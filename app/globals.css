@@ -166,6 +166,20 @@ button:focus-visible {
   transition: transform 180ms ease;
 }
 
+.brandBanner {
+  position: relative;
+  width: 100%;
+  height: clamp(220px, 33.3vw, 620px);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: #010712;
+}
+
+.brandBannerImage {
+  object-fit: cover;
+  object-position: center;
+}
+
 .hero {
   position: relative;
   min-height: 650px;
@@ -1174,6 +1188,10 @@ button:focus-visible {
     bottom: 0;
     left: 0;
     width: 72px;
+  }
+
+  .brandBannerImage {
+    object-position: 23% center;
   }
 
   .hero {
