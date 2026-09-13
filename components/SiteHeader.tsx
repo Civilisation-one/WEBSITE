@@ -10,6 +10,7 @@ const navigation = [
   { href: "/depin", label: "DePIN" },
   { href: "/thin-line-engine", label: "The Thin Line Engine" },
   { href: "/mirrorme", label: "MirrorME" },
+  { href: "/dashboard/civscore", label: "CivScore" },
 ] as const;
 
 export default function SiteHeader() {
