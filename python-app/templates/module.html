@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module.title }} · Civilisation.One{% endblock %}
+
+{% block content %}
+  <main class="module-main">
+    <section class="module-hero">
+      <div class="module-index" aria-hidden="true">{{ module.index }}</div>
+      <div class="module-intro">
+        <p class="eyebrow">Platform module</p>
+        <h1>{{ module.title }}</h1>
+        <p>{{ module.description }}</p>
+      </div>
+      <div class="module-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div><small>Prototype status</small><strong>{{ module.status }}</strong></div>
+      </div>
+    </section>
+
+    <section class="requirements-panel" aria-labelledby="requirements-title">
+      <header>
+        <p class="eyebrow">Connection boundary</p>
+        <h2 id="requirements-title">Required before activation</h2>
+      </header>
+      <ol>
+        {% for requirement in module.requirements %}
+          <li><span>{{ "%02d" | format(loop.index) }}</span><p>{{ requirement }}</p></li>
+        {% endfor %}
+      </ol>
+      <p class="honesty-note">This screen intentionally contains no simulated operational data.</p>
+    </section>
+  </main>
+{% endblock %}
+
+{% block footer_text %}Prototype · No execution authority{% endblock %}
+

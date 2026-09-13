@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}MirrorME Login · Civilisation.One{% endblock %}
+
+{% block content %}
+  <main class="login-shell" aria-labelledby="login-title">
+    <section class="login-intro">
+      <p class="eyebrow">Protocol Two · Python prototype access</p>
+      <h1 id="login-title">Enter MirrorME</h1>
+      <p>Start a server session, create consented goal memory, send a bounded router request, and inspect the resulting audit record.</p>
+      <ol class="flow" aria-label="MirrorME prototype flow">
+        <li><b>01</b><span>Session</span></li>
+        <li><b>02</b><span>Onboarding</span></li>
+        <li><b>03</b><span>Goal memory</span></li>
+        <li><b>04</b><span>Router request</span></li>
+        <li><b>05</b><span>Auditable response</span></li>
+      </ol>
+    </section>
+
+    <section class="access-panel">
+      <div class="boundary-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <div><small>Access state</small><strong>{{ "Prototype session available" if has_session else "No active session" }}</strong></div>
+      </div>
+      <dl>
+        <div><dt>Authentication</dt><dd>Not implemented</dd></div>
+        <div><dt>Session</dt><dd>HttpOnly browser cookie</dd></div>
+        <div><dt>Goal memory</dt><dd>{{ "Consented record found" if has_memory else "None stored" }}</dd></div>
+        <div><dt>Execution authority</dt><dd>None</dd></div>
+      </dl>
+      <p class="warning-note">This is not account authentication. Do not enter passwords, precise addresses, confidential identity data, health records, or financial information.</p>
+      <form method="post" action="/login/start">
+        <button type="submit">{{ "Continue to MirrorME" if has_session else "Start prototype session" }}</button>
+      </form>
+      {% if has_session %}
+        <form method="post" action="/login/restart"><button class="secondary-button" type="submit">Start a new session</button></form>
+      {% endif %}
+    </section>
+  </main>
+{% endblock %}
+
+{% block footer_text %}Prototype access · Not production authentication{% endblock %}
+

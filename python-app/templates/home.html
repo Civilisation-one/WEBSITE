@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="brand-banner" aria-label="Civilisation.One banner">
+    <img
+      src="{{ url_for('static', path='img/civilisation-one-banner.png') }}"
+      alt="Civilisation.One — The Open University of Universe Mechanics"
+    >
+  </section>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
+      <div class="planetary-field" aria-hidden="true">
+        <div class="planet">
+          <span class="continent continent-one"></span>
+          <span class="continent continent-two"></span>
+          <span class="planet-scan"></span>
+        </div>
+        <span class="orbit orbit-one"></span>
+        <span class="orbit orbit-two"></span>
+        <span class="orbit-node node-one"></span>
+        <span class="orbit-node node-two"></span>
+        <span class="orbit-node node-three"></span>
+      </div>
+
+      <div class="hero-content">
+        <p class="eyebrow">{{ content.home.eyebrow }}</p>
+        <h1 id="hero-title">
+          {{ content.home.title }}
+          <span>{{ content.home.title_accent }}</span>
+        </h1>
+        <p class="hero-lead">{{ content.home.lead }}</p>
+        <div class="principle-strip" aria-label="Platform principles">
+          {% for principle in content.home.principles %}<span>{{ principle }}</span>{% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="statements-section" aria-labelledby="statements-title">
+      <header class="section-header">
+        <div>
+          <p class="eyebrow">Public charter</p>
+          <h2 id="statements-title">{{ content.home.statements_heading }}</h2>
+        </div>
+        <p>{{ content.home.statements_intro }}</p>
+      </header>
+
+      <div class="statements-grid">
+        {% for statement in content.home.statements %}
+          <article class="statement-card">
+            <span class="statement-number">{{ "%02d" | format(loop.index) }}</span>
+            <div>
+              <h3>{{ statement.title }}</h3>
+              <p>{{ statement.body }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+{% endblock %}
+

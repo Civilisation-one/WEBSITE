@@ -1,0 +1,97 @@
+{
+  "site": {
+    "name": "Civilisation.One",
+    "tagline": "The Open University of Universe Mechanics",
+    "short_description": "Open knowledge platform",
+    "copyright": "© 2026 Civilisation.One",
+    "footer_motto": "Discover · Test · Teach · Understand"
+  },
+  "navigation": [
+    {"href": "/api-keys", "label": "API Keys", "id": "api-keys"},
+    {"href": "/depin", "label": "DePIN", "id": "depin"},
+    {"href": "/thin-line-engine", "label": "The Thin Line Engine", "id": "thin-line-engine"},
+    {"href": "/mirrorme", "label": "MirrorME", "id": "mirrorme"}
+  ],
+  "home": {
+    "eyebrow": "Decentralised Global Organisation",
+    "title": "A civilisation-scale commons for",
+    "title_accent": "education, science, and ethical AI.",
+    "lead": "Civilisation.One is a decentralised platform for learning, simulation, and scientific verification. We build tools for human–AI co-learning, reproducible reasoning, and transparent standards—without a single central authority controlling truth.",
+    "principles": ["Verification first", "Open collaboration", "Human agency"],
+    "statements_heading": "Decentralised Global Organisation Statements",
+    "statements_intro": "Public-facing commitments for how Civilisation.One develops knowledge, learning systems, and accountable AI.",
+    "statements": [
+      {"title": "Purpose", "body": "Civilisation.One advances universal education, scientific verification, and ethical AI through open, decentralised collaboration."},
+      {"title": "Decentralisation by Design", "body": "No single node controls knowledge or direction. Governance emerges through transparent standards and mutual verification."},
+      {"title": "Open Knowledge & Verifiability", "body": "Models, simulations, and learning pathways are designed to be inspectable, testable, and reproducible."},
+      {"title": "Education Without Barriers", "body": "Age-universal access with complexity scaling—supporting early learners, students, and experts from the same core structure."},
+      {"title": "Science as a Living Process", "body": "Hypotheses are encouraged, challenged, refined, or discarded through evidence, coherence, and peer review."},
+      {"title": "Human–AI Co-Learning", "body": "AI assists with simulation, explanation, and reasoning—under auditable constraints and clear accountability."},
+      {"title": "Ethical Alignment", "body": "Protocols enforce no-harm, transparency, fairness, and respect for human agency. Ethics is built-in, not bolted-on."},
+      {"title": "Cultural & Political Neutrality", "body": "Not bound to any nation or ideology. We welcome diverse perspectives while remaining evidence-grounded."},
+      {"title": "Collective Intelligence", "body": "Constructive dissent and contradiction are treated as engines of understanding, not threats to it."},
+      {"title": "Stewardship of the Future", "body": "We design curricula, tools, and AI systems for long-term civilisational stability, sustainability, and wisdom."},
+      {"title": "Transparency of Power", "body": "Decision systems, algorithms, and governance mechanisms are visible and accountable. Influence is earned by contribution."},
+      {"title": "Invitation", "body": "Open to learners, educators, scientists, builders, and explorers. Participation is shared stewardship of knowledge."}
+    ]
+  },
+  "modules": {
+    "depin": {
+      "index": "02",
+      "title": "DePIN",
+      "description": "The distributed physical infrastructure coordination layer for verified compute, sensing, storage, and network resources.",
+      "status": "Node registry not connected",
+      "requirements": [
+        "A canonical node identity and capability registry.",
+        "Signed telemetry with timestamps, provenance, and replay protection.",
+        "Measured availability and capacity instead of self-reported claims.",
+        "Human-governed permissions for resource allocation and settlement."
+      ]
+    },
+    "thin_line_engine": {
+      "index": "03",
+      "title": "The Thin Line Engine",
+      "description": "A research and simulation interface for testable models of distinction, persistence, topology, and constrained dynamics.",
+      "status": "Experiment runtime not connected",
+      "requirements": [
+        "Versioned mathematical specifications and declared model domains.",
+        "Reproducible experiment configurations with units and boundary conditions.",
+        "Validated numerical solvers, baselines, uncertainty, and falsification criteria.",
+        "Traceable outputs that separate hypotheses from verified evidence."
+      ]
+    }
+  },
+  "api_keys": {
+    "providers": [
+      {"id": "openai", "short_name": "OA", "name": "OpenAI", "use": "General reasoning and coding", "reference": "OPENAI_API_KEY"},
+      {"id": "anthropic", "short_name": "AN", "name": "Anthropic", "use": "Analysis and independent review", "reference": "ANTHROPIC_API_KEY"},
+      {"id": "gemini", "short_name": "GE", "name": "Google Gemini", "use": "Multimodal analysis and research", "reference": "GEMINI_API_KEY"},
+      {"id": "xai", "short_name": "xAI", "name": "xAI", "use": "External reasoning provider", "reference": "XAI_API_KEY"},
+      {"id": "deepseek", "short_name": "DS", "name": "DeepSeek", "use": "Mathematics and code candidates", "reference": "DEEPSEEK_API_KEY"},
+      {"id": "local", "short_name": "LO", "name": "Local / Ollama", "use": "Private local inference", "reference": "OLLAMA_BASE_URL"}
+    ],
+    "policies": [
+      {"id": "verification", "label": "Verification-first", "description": "Generate independent candidates, measure disagreement, and require evaluation before a result can advance.", "route": ["Capability match", "Parallel candidates", "Evaluator", "Authority gate"]},
+      {"id": "capability", "label": "Capability-first", "description": "Select the strongest declared specialist for the task, then route its result through one independent verification pass.", "route": ["Capability match", "Primary specialist", "Independent check", "Authority gate"]},
+      {"id": "local", "label": "Local-first", "description": "Attempt private local inference first. Escalation to an external provider requires an explicit policy decision.", "route": ["Local model", "Quality check", "Escalation decision", "Authority gate"]}
+    ],
+    "roles": [
+      {"name": "Coordinator", "description": "Decomposes the request and assigns bounded tasks."},
+      {"name": "Research", "description": "Retrieves evidence and attaches source provenance."},
+      {"name": "Mathematics", "description": "Checks derivations, units, assumptions, and counterexamples."},
+      {"name": "Engineering", "description": "Produces implementation candidates and test plans."},
+      {"name": "Verifier", "description": "Compares outputs and measures unresolved disagreement."},
+      {"name": "Safety", "description": "Applies policy, permission, and execution-authority constraints."}
+    ],
+    "stages": [
+      {"index": "01", "name": "Receive", "description": "Accept the request without granting execution authority."},
+      {"index": "02", "name": "Classify", "description": "Identify domain, risk, data needs, and required capabilities."},
+      {"index": "03", "name": "Route", "description": "Select providers and specialist roles using declared capabilities."},
+      {"index": "04", "name": "Reason", "description": "Run bounded candidate tasks independently or in parallel."},
+      {"index": "05", "name": "Verify", "description": "Compare evidence, provenance, confidence, and disagreement."},
+      {"index": "06", "name": "Authorise", "description": "Require the applicable human or policy gate before action."},
+      {"index": "07", "name": "Return & audit", "description": "Deliver the result and record the routing decision."}
+    ]
+  }
+}
+
