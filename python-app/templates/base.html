@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Civilisation.One open knowledge platform">
+    {% block head %}{% endblock %}
+    <title>{% block title %}Civilisation.One{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/site.css') }}">
+    <script src="{{ url_for('static', path='js/site.js') }}" defer></script>
+  </head>
+  <body data-page="{{ active }}">
+    <div class="site-frame">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="Civilisation.One home">
+          <img
+            class="brand-logo"
+            src="{{ url_for('static', path='img/civilisation-one-logo.jpg') }}"
+            alt="Civilisation.One logo"
+            width="64"
+            height="64"
+          >
+          <span class="brand-wordmark">
+            <strong>{{ content.site.name }}</strong>
+            <small>{{ content.site.short_description }}</small>
+          </span>
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="primary-navigation"
+          data-menu-toggle
+        >
+          <span></span><span></span>
+        </button>
+
+        <nav id="primary-navigation" class="primary-navigation" aria-label="Primary navigation" data-navigation>
+          {% for item in content.navigation %}
+            <a
+              href="{{ item.href }}"
+              {% if active == item.id %}class="active" aria-current="page"{% endif %}
+            >{{ item.label }}</a>
+          {% endfor %}
+        </nav>
+      </header>
+
+      {% block content %}{% endblock %}
+
+      <footer class="site-footer">
+        <span>{{ content.site.copyright }}</span>
+        <span>{% block footer_text %}{{ content.site.footer_motto }}{% endblock %}</span>
+      </footer>
+    </div>
+  </body>
+</html>
+

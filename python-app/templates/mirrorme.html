@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}MirrorME · Civilisation.One{% endblock %}
+
+{% block head %}<meta name="c1-csrf" content="{{ csrf_token }}">{% endblock %}
+
+{% block content %}
+  <main class="mirrorme-page" data-mirrorme>
+    <header class="mirrorme-page-header">
+      <p class="eyebrow">04 · Personal AI workspace</p>
+      <h1>MirrorME</h1>
+      <p>Session → consented onboarding → stored goal memory → bounded router request → auditable response.</p>
+    </header>
+
+    <section id="memory-editor" class="onboarding{% if memory %} hidden{% endif %}" aria-labelledby="onboarding-title">
+      <div class="onboarding-intro">
+        <p class="section-label">{{ "Revise memory" if memory else "Consent-based onboarding" }}</p>
+        <h2 id="onboarding-title">Store only what helps MirrorME support your goal.</h2>
+        <p>This Python edition stores these fields in its local SQLite database. You can edit or erase them here at any time.</p>
+        <div class="boundary-note"><strong>Privacy boundary</strong><span>Use a broad location and avoid secrets, passwords, health records, financial data, or precise addresses.</span></div>
+      </div>
+
+      <form class="memory-form" data-memory-form>
+        <label>Preferred name<input required maxlength="80" name="name" value="{{ memory.name if memory else '' }}" placeholder="How should MirrorME address you?"></label>
+        <label>Broad location<input required maxlength="100" name="location" value="{{ memory.location if memory else '' }}" placeholder="Country or region — no street address"></label>
+        <label class="wide-field">Dream goal<textarea required maxlength="800" name="dream_goal" placeholder="What meaningful outcome are you working toward?">{{ memory.dream_goal if memory else '' }}</textarea></label>
+        <label>90-day milestone<textarea required maxlength="500" name="milestone_90_days" placeholder="What would visible progress look like?">{{ memory.milestone_90_days if memory else '' }}</textarea></label>
+        <label>Current obstacle<textarea required maxlength="500" name="obstacle" placeholder="What is getting in the way right now?">{{ memory.obstacle if memory else '' }}</textarea></label>
+        <label class="consent wide-field"><input type="checkbox" name="consent"><span>I consent to storing these fields and the audit ledger in this application's SQLite database.</span></label>
+        <p class="form-error wide-field hidden" data-form-error></p>
+        <div class="form-actions wide-field">
+          {% if memory %}<button type="button" class="secondary-button" data-cancel-memory>Cancel</button>{% endif %}
+          <button type="submit">{{ "Save new revision" if memory else "Consent and store goal" }}</button>
+        </div>
+      </form>
+    </section>
+
+    {% if memory %}
+      <section id="goal-workspace" class="goal-workspace" aria-label="MirrorME goal workspace">
+        <ol class="progress" aria-label="Prototype flow status">
+          <li class="done"><b>01</b><span>Session</span><small>Active</small></li>
+          <li class="done"><b>02</b><span>Onboarding</span><small>Consented</small></li>
+          <li class="done"><b>03</b><span>Memory</span><small>Revision {{ memory.revision }}</small></li>
+          <li class="{{ 'done' if interactions else 'current' }}"><b>04</b><span>Router</span><small>{{ "Complete" if interactions else "Ready" }}</small></li>
+          <li class="{{ 'current' if interactions else '' }}"><b>05</b><span>Audit</span><small>{{ "Inspectable" if interactions else "Awaiting request" }}</small></li>
+        </ol>
+
+        <div class="workspace-grid">
+          <article class="chat-panel">
+            <header class="panel-header">
+              <div><p class="section-label">MKone · Goal support route</p><h2>Ask MirrorME</h2></div>
+              <span class="advisory-badge">Advisory only</span>
+            </header>
+            <div class="messages" aria-live="polite" data-messages>
+              {% if not interactions %}
+                <div class="message assistant"><small>MirrorME</small><p>Goal memory revision {{ memory.revision }} is active. Ask for a practical next step toward “{{ memory.dream_goal }}”. Each response includes an inspectable audit record.</p></div>
+              {% endif %}
+              {% for interaction in interactions | reverse %}
+                <div class="message user"><small>You</small><p>{{ interaction.request }}</p></div>
+                <div class="message assistant">
+                  <small>MirrorME</small><p class="pre-line">{{ interaction.response }}</p>
+                  <details class="audit-card">
+                    <summary>Inspect response audit</summary>
+                    <dl>
+                      <div><dt>Audit ID</dt><dd>{{ interaction.audit.audit_id[:18] }}…</dd></div>
+                      <div><dt>Request hash</dt><dd>{{ interaction.audit.request_hash[:18] }}…</dd></div>
+                      <div><dt>Memory reference</dt><dd>rev {{ interaction.audit.memory.revision }}</dd></div>
+                      <div><dt>Route</dt><dd>{{ interaction.audit.route.selected_roles | join(' → ') }}</dd></div>
+                      <div><dt>Provider</dt><dd>{{ interaction.audit.route.provider_mode }} · {{ interaction.audit.route.model }}</dd></div>
+                      <div><dt>Verification</dt><dd>{{ interaction.audit.validation.verification }}</dd></div>
+                      <div><dt>Authority</dt><dd>{{ interaction.audit.authority }}</dd></div>
+                      <div><dt>External action</dt><dd>{{ "Executed" if interaction.audit.execution_performed else "Not executed" }}</dd></div>
+                    </dl>
+                  </details>
+                </div>
+              {% endfor %}
+            </div>
+            <form class="prompt-form" data-router-form>
+              <label for="mirrorme-request">Router request</label>
+              <textarea id="mirrorme-request" name="message" maxlength="4000" placeholder="What is the smallest useful step I can take this week?"></textarea>
+              <div><span>No actions are executed. Memory is attached as provenance.</span><button type="submit">Route request</button></div>
+            </form>
+            <p class="form-error hidden" data-router-error></p>
+          </article>
+
+          <aside class="side-panel">
+            <section>
+              <header class="side-header"><div><p class="section-label">Consented memory</p><h2>{{ memory.name }}</h2></div><button type="button" data-edit-memory>Edit</button></header>
+              <dl class="memory-list">
+                <div><dt>Goal</dt><dd>{{ memory.dream_goal }}</dd></div>
+                <div><dt>90-day milestone</dt><dd>{{ memory.milestone_90_days }}</dd></div>
+                <div><dt>Obstacle</dt><dd>{{ memory.obstacle }}</dd></div>
+                <div><dt>Location</dt><dd>{{ memory.location }}</dd></div>
+                <div><dt>Revision</dt><dd>{{ memory.revision }}</dd></div>
+              </dl>
+            </section>
+            <section class="ledger">
+              <header class="side-header"><div><p class="section-label">SQLite audit ledger</p><h2>{{ interactions | length }} records</h2></div><a class="small-button{% if not interactions %} disabled{% endif %}" href="/api/audit/export">Export</a></header>
+              {% if interactions %}
+                <ol>{% for interaction in interactions[:5] %}<li><span>{{ interaction.audit_id[:18] }}…</span><time datetime="{{ interaction.stored_at }}">{{ interaction.stored_at[:19] | replace('T', ' ') }} UTC</time><small>{{ interaction.audit.route.provider_mode }}</small></li>{% endfor %}</ol>
+              {% else %}<p>No router responses stored yet.</p>{% endif %}
+            </section>
+            <section class="controls">
+              <p>Ending the session keeps consented memory. Forgetting erases both memory and its audit records.</p>
+              <button type="button" data-end-session>End session</button>
+              <button type="button" class="danger-button" data-forget-memory>Forget memory and audits</button>
+            </section>
+          </aside>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+{% endblock %}
+
+{% block footer_text %}Private-by-default prototype · No execution authority{% endblock %}
+

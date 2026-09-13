@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}API Keys · Multi-Agent Router · Civilisation.One{% endblock %}
+
+{% block content %}
+  <main class="router-main">
+    <section class="router-hero" aria-labelledby="router-title">
+      <div class="router-hero-copy">
+        <p class="eyebrow">Platform module 01</p>
+        <h1 id="router-title">API Keys</h1>
+        <h2>Multi-agent router &amp; orchestration</h2>
+        <p>A secure control boundary for model-provider credentials, capability routing, independent verification, and explicitly authorised action.</p>
+      </div>
+      <aside class="router-boundary" aria-label="Current security boundary">
+        <div class="boundary-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div><small>Prototype status</small><strong>No credentials connected</strong></div>
+        </div>
+        <dl>
+          <div><dt>Secret storage</dt><dd>Server environment required</dd></div>
+          <div><dt>Execution authority</dt><dd>Denied by default</dd></div>
+          <div><dt>Routing policy</dt><dd>Preview only</dd></div>
+        </dl>
+      </aside>
+    </section>
+
+    <section class="router-panel" aria-labelledby="providers-title">
+      <header class="router-section-header">
+        <div><p class="eyebrow">Provider registry</p><h2 id="providers-title">Credential connections</h2></div>
+        <p>Select a provider to inspect its intended role. Secret values never enter the browser.</p>
+      </header>
+      <div class="provider-workspace">
+        <div class="provider-grid" role="list" aria-label="Model providers">
+          {% for provider in content.api_keys.providers %}
+            <button
+              type="button"
+              class="provider-card{% if loop.first %} selected{% endif %}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}"
+              data-provider-card
+              data-short-name="{{ provider.short_name }}"
+              data-name="{{ provider.name }}"
+              data-use="{{ provider.use }}"
+              data-reference="{{ provider.reference }}"
+            >
+              <span class="provider-monogram" aria-hidden="true">{{ provider.short_name }}</span>
+              <span><strong>{{ provider.name }}</strong><small>Not configured</small></span>
+            </button>
+          {% endfor %}
+        </div>
+        {% set provider = content.api_keys.providers[0] %}
+        <article class="provider-inspector" aria-live="polite" data-provider-inspector>
+          <div class="inspector-title">
+            <span class="provider-monogram" aria-hidden="true" data-inspector-monogram>{{ provider.short_name }}</span>
+            <div><small>Selected provider</small><h3 data-inspector-name>{{ provider.name }}</h3></div>
+          </div>
+          <dl>
+            <div><dt>Intended use</dt><dd data-inspector-use>{{ provider.use }}</dd></div>
+            <div><dt>Configuration reference</dt><dd><code data-inspector-reference>{{ provider.reference }}</code></dd></div>
+            <div><dt>Connection state</dt><dd>Not configured</dd></div>
+          </dl>
+          <p>Connections require authenticated server-side secret storage with encryption, rotation, revocation, and audit.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="router-panel" aria-labelledby="routing-title">
+      <header class="router-section-header">
+        <div><p class="eyebrow">MKone routing policy</p><h2 id="routing-title">Bounded model selection</h2></div>
+        <p>These choices alter only the interface preview. They cannot invoke external models.</p>
+      </header>
+      <div class="routing-workspace">
+        <fieldset class="policy-selector">
+          <legend>Preview routing policy</legend>
+          {% for policy in content.api_keys.policies %}
+            <label class="{% if loop.first %}selected{% endif %}">
+              <input
+                type="radio"
+                name="routing-policy"
+                value="{{ policy.id }}"
+                {% if loop.first %}checked{% endif %}
+                data-policy
+                data-label="{{ policy.label }}"
+                data-description="{{ policy.description }}"
+                data-route='{{ policy.route | tojson }}'
+              >
+              <span><strong>{{ policy.label }}</strong><small>{{ policy.description }}</small></span>
+            </label>
+          {% endfor %}
+        </fieldset>
+        {% set policy = content.api_keys.policies[0] %}
+        <article class="route-preview" aria-live="polite">
+          <p class="eyebrow">Current preview</p>
+          <h3 data-policy-title>{{ policy.label }}</h3>
+          <p data-policy-description>{{ policy.description }}</p>
+          <ol data-policy-route>
+            {% for step in policy.route %}<li><span>{{ "%02d" | format(loop.index) }}</span>{{ step }}</li>{% endfor %}
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <section class="router-panel" aria-labelledby="roles-title">
+      <header class="router-section-header">
+        <div><p class="eyebrow">Agent registry</p><h2 id="roles-title">Specialist roles</h2></div>
+        <p>Roles describe bounded responsibilities. They do not imply autonomous authority.</p>
+      </header>
+      <div class="agent-role-grid">
+        {% for role in content.api_keys.roles %}
+          <article><span>{{ "%02d" | format(loop.index) }}</span><h3>{{ role.name }}</h3><p>{{ role.description }}</p><small>Definition only</small></article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="router-panel" aria-labelledby="stages-title">
+      <header class="router-section-header">
+        <div><p class="eyebrow">Auditable sequence</p><h2 id="stages-title">Orchestration stages</h2></div>
+        <p>Every stage records its purpose and maintains the authority boundary.</p>
+      </header>
+      <ol class="stage-list">
+        {% for stage in content.api_keys.stages %}
+          <li><span>{{ stage.index }}</span><div><h3>{{ stage.name }}</h3><p>{{ stage.description }}</p></div></li>
+        {% endfor %}
+      </ol>
+      <div class="authority-equation">Model output ≠ validated claim ≠ execution authority</div>
+    </section>
+  </main>
+{% endblock %}
+
+{% block footer_text %}Prototype · Secrets never enter the browser{% endblock %}
+
