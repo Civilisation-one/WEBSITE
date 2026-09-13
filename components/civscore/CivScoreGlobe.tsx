@@ -193,6 +193,7 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
           {nodes.map((node) => (
             <option key={node.id} value={node.id}>
               {node.name}
+              {node.nodeName ? " — " + node.nodeName : ""}
             </option>
           ))}
         </select>
