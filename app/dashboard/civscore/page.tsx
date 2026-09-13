@@ -12,13 +12,14 @@ export default function CivScorePage() {
     <div className="siteFrame civscoreFrame">
       <SiteHeader />
       <main className="civscoreMain" aria-labelledby="civscore-title">
-        <h1 className="visuallyHidden" id="civscore-title">
-          CivScore interactive globe
-        </h1>
-        <p className="visuallyHidden" id="civscore-description">
-          Drag to rotate the Earth, use the controls to zoom, and select a
-          location to inspect its available CivScore node information.
-        </p>
+        <header className="civscorePageHeader">
+          <p className="eyebrow">Platform Index · 05</p>
+          <h1 id="civscore-title">CivScore</h1>
+          <p id="civscore-description">
+            Explore capital-node locations. Drag to rotate, zoom, or select a
+            node to inspect its available information.
+          </p>
+        </header>
         <section
           className="civscoreExperience"
           aria-describedby="civscore-description"
