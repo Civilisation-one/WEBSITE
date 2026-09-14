@@ -7,8 +7,8 @@
     "iso2": "DZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 36.74,
-    "longitude": 3.06
+    "latitude": 36.765011,
+    "longitude": 3.048607
   },
   {
     "country_id": "AO",
@@ -18,8 +18,8 @@
     "iso2": "AO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -8.84,
-    "longitude": 13.23
+    "latitude": -8.83634,
+    "longitude": 13.232481
   },
   {
     "country_id": "BJ",
@@ -29,8 +29,8 @@
     "iso2": "BJ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.37,
-    "longitude": 2.42
+    "latitude": 6.483311,
+    "longitude": 2.616626
   },
   {
     "country_id": "BW",
@@ -40,8 +40,8 @@
     "iso2": "BW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -24.66,
-    "longitude": 25.91
+    "latitude": -24.646314,
+    "longitude": 25.911948
   },
   {
     "country_id": "BF",
@@ -51,8 +51,8 @@
     "iso2": "BF",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 12.37,
-    "longitude": -1.53
+    "latitude": 12.372262,
+    "longitude": -1.52667
   },
   {
     "country_id": "BI",
@@ -62,8 +62,8 @@
     "iso2": "BI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -3.43,
-    "longitude": 29.93
+    "latitude": -3.426007,
+    "longitude": 29.843594
   },
   {
     "country_id": "CV",
@@ -73,8 +73,8 @@
     "iso2": "CV",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 14.93,
-    "longitude": -23.51
+    "latitude": 14.916698,
+    "longitude": -23.516689
   },
   {
     "country_id": "CM",
@@ -84,8 +84,8 @@
     "iso2": "CM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 3.87,
-    "longitude": 11.52
+    "latitude": 3.868647,
+    "longitude": 11.514705
   },
   {
     "country_id": "CF",
@@ -95,8 +95,8 @@
     "iso2": "CF",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 4.36,
-    "longitude": 18.56
+    "latitude": 4.366644,
+    "longitude": 18.558288
   },
   {
     "country_id": "TD",
@@ -106,8 +106,8 @@
     "iso2": "TD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 12.11,
-    "longitude": 15.05
+    "latitude": 12.115042,
+    "longitude": 15.047202
   },
   {
     "country_id": "KM",
@@ -117,8 +117,8 @@
     "iso2": "KM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -11.7,
-    "longitude": 43.26
+    "latitude": -11.704158,
+    "longitude": 43.240244
   },
   {
     "country_id": "CG",
@@ -128,8 +128,8 @@
     "iso2": "CG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -4.27,
-    "longitude": 15.28
+    "latitude": -4.25724,
+    "longitude": 15.282744
   },
   {
     "country_id": "CD",
@@ -139,8 +139,8 @@
     "iso2": "CD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -4.32,
-    "longitude": 15.32
+    "latitude": -4.327778,
+    "longitude": 15.313026
   },
   {
     "country_id": "DJ",
@@ -150,8 +150,8 @@
     "iso2": "DJ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 11.59,
-    "longitude": 43.15
+    "latitude": 11.595014,
+    "longitude": 43.148002
   },
   {
     "country_id": "EG",
@@ -161,8 +161,8 @@
     "iso2": "EG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 30.06,
-    "longitude": 31.25
+    "latitude": 30.051906,
+    "longitude": 31.248022
   },
   {
     "country_id": "GQ",
@@ -172,8 +172,8 @@
     "iso2": "GQ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 3.75,
-    "longitude": 8.78
+    "latitude": 3.750015,
+    "longitude": 8.783278
   },
   {
     "country_id": "ER",
@@ -183,8 +183,8 @@
     "iso2": "ER",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 15.34,
-    "longitude": 38.93
+    "latitude": 15.333339,
+    "longitude": 38.933324
   },
   {
     "country_id": "SZ",
@@ -194,8 +194,8 @@
     "iso2": "SZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -26.32,
-    "longitude": 31.14
+    "latitude": -26.316651,
+    "longitude": 31.133335
   },
   {
     "country_id": "ET",
@@ -205,8 +205,8 @@
     "iso2": "ET",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 9.02,
-    "longitude": 38.74
+    "latitude": 9.035256,
+    "longitude": 38.698059
   },
   {
     "country_id": "GA",
@@ -216,8 +216,8 @@
     "iso2": "GA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 0.39,
-    "longitude": 9.45
+    "latitude": 0.385389,
+    "longitude": 9.457965
   },
   {
     "country_id": "GM",
@@ -227,8 +227,8 @@
     "iso2": "GM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 13.45,
-    "longitude": -16.58
+    "latitude": 13.453876,
+    "longitude": -16.591701
   },
   {
     "country_id": "GH",
@@ -238,8 +238,8 @@
     "iso2": "GH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 5.56,
-    "longitude": -0.2
+    "latitude": 5.55198,
+    "longitude": -0.218662
   },
   {
     "country_id": "GN",
@@ -249,8 +249,8 @@
     "iso2": "GN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 9.54,
-    "longitude": -13.68
+    "latitude": 9.533469,
+    "longitude": -13.682181
   },
   {
     "country_id": "GW",
@@ -260,8 +260,8 @@
     "iso2": "GW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 11.86,
-    "longitude": -15.6
+    "latitude": 11.865024,
+    "longitude": -15.598361
   },
   {
     "country_id": "CI",
@@ -271,8 +271,8 @@
     "iso2": "CI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.82,
-    "longitude": -5.28
+    "latitude": 6.818381,
+    "longitude": -5.275503
   },
   {
     "country_id": "KE",
@@ -282,8 +282,8 @@
     "iso2": "KE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -1.29,
-    "longitude": 36.82
+    "latitude": -1.281401,
+    "longitude": 36.814711
   },
   {
     "country_id": "LS",
@@ -293,8 +293,8 @@
     "iso2": "LS",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -29.32,
-    "longitude": 27.48
+    "latitude": -29.316674,
+    "longitude": 27.483273
   },
   {
     "country_id": "LR",
@@ -304,8 +304,8 @@
     "iso2": "LR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.3,
-    "longitude": -10.8
+    "latitude": 6.314582,
+    "longitude": -10.79966
   },
   {
     "country_id": "LY",
@@ -315,8 +315,8 @@
     "iso2": "LY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 32.89,
-    "longitude": 13.18
+    "latitude": 32.8925,
+    "longitude": 13.180012
   },
   {
     "country_id": "MG",
@@ -326,8 +326,8 @@
     "iso2": "MG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -18.91,
-    "longitude": 47.54
+    "latitude": -18.914691,
+    "longitude": 47.514678
   },
   {
     "country_id": "MW",
@@ -337,8 +337,8 @@
     "iso2": "MW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -13.97,
-    "longitude": 33.79
+    "latitude": -13.983295,
+    "longitude": 33.783302
   },
   {
     "country_id": "ML",
@@ -348,8 +348,8 @@
     "iso2": "ML",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 12.65,
-    "longitude": -8
+    "latitude": 12.65196,
+    "longitude": -8.001985
   },
   {
     "country_id": "MR",
@@ -359,8 +359,8 @@
     "iso2": "MR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 18.08,
-    "longitude": -15.97
+    "latitude": 18.086427,
+    "longitude": -15.97534
   },
   {
     "country_id": "MU",
@@ -370,8 +370,8 @@
     "iso2": "MU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -20.16,
-    "longitude": 57.5
+    "latitude": -20.166639,
+    "longitude": 57.499994
   },
   {
     "country_id": "MA",
@@ -381,8 +381,8 @@
     "iso2": "MA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 34.02,
-    "longitude": -6.85
+    "latitude": 34.025307,
+    "longitude": -6.836408
   },
   {
     "country_id": "MZ",
@@ -392,8 +392,8 @@
     "iso2": "MZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -25.97,
-    "longitude": 32.59
+    "latitude": -25.953332,
+    "longitude": 32.587217
   },
   {
     "country_id": "NA",
@@ -403,8 +403,8 @@
     "iso2": "NA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -22.56,
-    "longitude": 17.08
+    "latitude": -22.570006,
+    "longitude": 17.083546
   },
   {
     "country_id": "NE",
@@ -414,8 +414,8 @@
     "iso2": "NE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 13.52,
-    "longitude": 2.12
+    "latitude": 13.518652,
+    "longitude": 2.11471
   },
   {
     "country_id": "NG",
@@ -425,8 +425,8 @@
     "iso2": "NG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 9.07,
-    "longitude": 7.4
+    "latitude": 9.05462,
+    "longitude": 7.489505
   },
   {
     "country_id": "RW",
@@ -436,8 +436,8 @@
     "iso2": "RW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -1.95,
-    "longitude": 30.07
+    "latitude": -1.951644,
+    "longitude": 30.058586
   },
   {
     "country_id": "ST",
@@ -447,8 +447,8 @@
     "iso2": "ST",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 0.34,
-    "longitude": 6.73
+    "latitude": 0.337466,
+    "longitude": 6.72965
   },
   {
     "country_id": "SN",
@@ -458,8 +458,8 @@
     "iso2": "SN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 14.69,
-    "longitude": -17.44
+    "latitude": 14.717778,
+    "longitude": -17.475076
   },
   {
     "country_id": "SC",
@@ -469,8 +469,8 @@
     "iso2": "SC",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -4.62,
-    "longitude": 55.45
+    "latitude": -4.616632,
+    "longitude": 55.44999
   },
   {
     "country_id": "SL",
@@ -480,8 +480,8 @@
     "iso2": "SL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 8.49,
-    "longitude": -13.23
+    "latitude": 8.471957,
+    "longitude": -13.236162
   },
   {
     "country_id": "SO",
@@ -491,8 +491,8 @@
     "iso2": "SO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 2.05,
-    "longitude": 45.34
+    "latitude": 2.068627,
+    "longitude": 45.364732
   },
   {
     "country_id": "ZA",
@@ -502,8 +502,8 @@
     "iso2": "ZA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -25.75,
-    "longitude": 28.19
+    "latitude": -25.704975,
+    "longitude": 28.227483
   },
   {
     "country_id": "SS",
@@ -513,8 +513,8 @@
     "iso2": "SS",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 4.86,
-    "longitude": 31.6
+    "latitude": 4.829975,
+    "longitude": 31.580026
   },
   {
     "country_id": "SD",
@@ -524,8 +524,8 @@
     "iso2": "SD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 15.55,
-    "longitude": 32.53
+    "latitude": 15.590024,
+    "longitude": 32.532233
   },
   {
     "country_id": "TZ",
@@ -535,8 +535,8 @@
     "iso2": "TZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -6.17,
-    "longitude": 35.74
+    "latitude": -6.183306,
+    "longitude": 35.750004
   },
   {
     "country_id": "TG",
@@ -546,8 +546,8 @@
     "iso2": "TG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.14,
-    "longitude": 1.22
+    "latitude": 6.133883,
+    "longitude": 1.220811
   },
   {
     "country_id": "TN",
@@ -557,8 +557,8 @@
     "iso2": "TN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 36.82,
-    "longitude": 10.17
+    "latitude": 36.802778,
+    "longitude": 10.179678
   },
   {
     "country_id": "UG",
@@ -568,8 +568,8 @@
     "iso2": "UG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 0.32,
-    "longitude": 32.58
+    "latitude": 0.318605,
+    "longitude": 32.581378
   },
   {
     "country_id": "ZM",
@@ -579,8 +579,8 @@
     "iso2": "ZM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -15.42,
-    "longitude": 28.28
+    "latitude": -15.414698,
+    "longitude": 28.281382
   },
   {
     "country_id": "ZW",
@@ -590,8 +590,8 @@
     "iso2": "ZW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -17.83,
-    "longitude": 31.05
+    "latitude": -17.815844,
+    "longitude": 31.042764
   },
   {
     "country_id": "AG",
@@ -601,8 +601,8 @@
     "iso2": "AG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 17.12,
-    "longitude": -61.85
+    "latitude": 17.118036,
+    "longitude": -61.850034
   },
   {
     "country_id": "AR",
@@ -612,8 +612,8 @@
     "iso2": "AR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -34.61,
-    "longitude": -58.37
+    "latitude": -34.610715,
+    "longitude": -58.432513
   },
   {
     "country_id": "BS",
@@ -623,8 +623,8 @@
     "iso2": "BS",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 25.05,
-    "longitude": -77.35
+    "latitude": 25.08339,
+    "longitude": -77.350044
   },
   {
     "country_id": "BB",
@@ -634,8 +634,8 @@
     "iso2": "BB",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 13.1,
-    "longitude": -59.62
+    "latitude": 13.102003,
+    "longitude": -59.616527
   },
   {
     "country_id": "BZ",
@@ -645,8 +645,8 @@
     "iso2": "BZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 17.25,
-    "longitude": -88.77
+    "latitude": 17.252033,
+    "longitude": -88.767073
   },
   {
     "country_id": "BO",
@@ -656,8 +656,8 @@
     "iso2": "BO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -16.5,
-    "longitude": -68.15
+    "latitude": -16.496028,
+    "longitude": -68.151931
   },
   {
     "country_id": "BR",
@@ -667,8 +667,8 @@
     "iso2": "BR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -15.78,
-    "longitude": -47.93
+    "latitude": -15.781394,
+    "longitude": -47.917998
   },
   {
     "country_id": "CA",
@@ -678,8 +678,8 @@
     "iso2": "CA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 45.42,
-    "longitude": -75.7
+    "latitude": 45.418643,
+    "longitude": -75.701961
   },
   {
     "country_id": "CL",
@@ -689,8 +689,8 @@
     "iso2": "CL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -33.46,
-    "longitude": -70.65
+    "latitude": -33.440205,
+    "longitude": -70.650504
   },
   {
     "country_id": "CO",
@@ -700,8 +700,8 @@
     "iso2": "CO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 4.71,
-    "longitude": -74.07
+    "latitude": 4.598369,
+    "longitude": -74.08529
   },
   {
     "country_id": "CR",
@@ -711,8 +711,8 @@
     "iso2": "CR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 9.94,
-    "longitude": -84.09
+    "latitude": 9.930371,
+    "longitude": -84.078814
   },
   {
     "country_id": "CU",
@@ -722,8 +722,8 @@
     "iso2": "CU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 23.12,
-    "longitude": -82.38
+    "latitude": 23.133905,
+    "longitude": -82.366128
   },
   {
     "country_id": "DM",
@@ -733,8 +733,8 @@
     "iso2": "DM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 15.3,
-    "longitude": -61.39
+    "latitude": 15.301016,
+    "longitude": -61.387013
   },
   {
     "country_id": "DO",
@@ -744,8 +744,8 @@
     "iso2": "DO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 18.48,
-    "longitude": -69.9
+    "latitude": 18.470745,
+    "longitude": -69.929742
   },
   {
     "country_id": "EC",
@@ -755,8 +755,8 @@
     "iso2": "EC",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -0.23,
-    "longitude": -78.52
+    "latitude": -0.213042,
+    "longitude": -78.501997
   },
   {
     "country_id": "SV",
@@ -766,8 +766,8 @@
     "iso2": "SV",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 13.7,
-    "longitude": -89.2
+    "latitude": 13.70328,
+    "longitude": -89.215576
   },
   {
     "country_id": "GD",
@@ -777,8 +777,8 @@
     "iso2": "GD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 12.05,
-    "longitude": -61.75
+    "latitude": 12.052633,
+    "longitude": -61.741643
   },
   {
     "country_id": "GT",
@@ -788,8 +788,8 @@
     "iso2": "GT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 14.62,
-    "longitude": -90.52
+    "latitude": 14.623081,
+    "longitude": -90.528911
   },
   {
     "country_id": "GY",
@@ -799,8 +799,8 @@
     "iso2": "GY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.8,
-    "longitude": -58.16
+    "latitude": 6.801974,
+    "longitude": -58.167029
   },
   {
     "country_id": "HT",
@@ -810,8 +810,8 @@
     "iso2": "HT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 18.54,
-    "longitude": -72.34
+    "latitude": 18.54297,
+    "longitude": -72.33798
   },
   {
     "country_id": "HN",
@@ -821,8 +821,8 @@
     "iso2": "HN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 14.1,
-    "longitude": -87.21
+    "latitude": 14.103991,
+    "longitude": -87.219475
   },
   {
     "country_id": "JM",
@@ -832,8 +832,8 @@
     "iso2": "JM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 17.99,
-    "longitude": -76.79
+    "latitude": 17.977077,
+    "longitude": -76.767434
   },
   {
     "country_id": "MX",
@@ -843,8 +843,8 @@
     "iso2": "MX",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 19.43,
-    "longitude": -99.13
+    "latitude": 19.444388,
+    "longitude": -99.132934
   },
   {
     "country_id": "NI",
@@ -854,8 +854,8 @@
     "iso2": "NI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 12.13,
-    "longitude": -86.29
+    "latitude": 12.154962,
+    "longitude": -86.270437
   },
   {
     "country_id": "PA",
@@ -865,8 +865,8 @@
     "iso2": "PA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 8.99,
-    "longitude": -79.52
+    "latitude": 8.969963,
+    "longitude": -79.534983
   },
   {
     "country_id": "PY",
@@ -876,8 +876,8 @@
     "iso2": "PY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -25.29,
-    "longitude": -57.65
+    "latitude": -25.290671,
+    "longitude": -57.625834
   },
   {
     "country_id": "PE",
@@ -887,8 +887,8 @@
     "iso2": "PE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -12.05,
-    "longitude": -77.05
+    "latitude": -12.046067,
+    "longitude": -77.052008
   },
   {
     "country_id": "KN",
@@ -898,8 +898,8 @@
     "iso2": "KN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 17.3,
-    "longitude": -62.72
+    "latitude": 17.302031,
+    "longitude": -62.717009
   },
   {
     "country_id": "LC",
@@ -909,8 +909,8 @@
     "iso2": "LC",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 14.01,
-    "longitude": -61.01
+    "latitude": 14.007875,
+    "longitude": -60.992875
   },
   {
     "country_id": "VC",
@@ -920,8 +920,8 @@
     "iso2": "VC",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 13.16,
-    "longitude": -61.22
+    "latitude": 13.155756,
+    "longitude": -61.220236
   },
   {
     "country_id": "SR",
@@ -931,8 +931,8 @@
     "iso2": "SR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 5.87,
-    "longitude": -55.17
+    "latitude": 5.83503,
+    "longitude": -55.167031
   },
   {
     "country_id": "TT",
@@ -942,8 +942,8 @@
     "iso2": "TT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 10.65,
-    "longitude": -61.52
+    "latitude": 10.651997,
+    "longitude": -61.517031
   },
   {
     "country_id": "US",
@@ -953,8 +953,8 @@
     "iso2": "US",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 38.9,
-    "longitude": -77.04
+    "latitude": 38.901495,
+    "longitude": -77.011364
   },
   {
     "country_id": "UY",
@@ -964,8 +964,8 @@
     "iso2": "UY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -34.86,
-    "longitude": -56.17
+    "latitude": -34.905376,
+    "longitude": -56.186823
   },
   {
     "country_id": "VE",
@@ -975,8 +975,8 @@
     "iso2": "VE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 10.48,
-    "longitude": -66.88
+    "latitude": 10.502944,
+    "longitude": -66.918983
   },
   {
     "country_id": "AF",
@@ -986,8 +986,8 @@
     "iso2": "AF",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 34.52,
-    "longitude": 69.18
+    "latitude": 34.518636,
+    "longitude": 69.181314
   },
   {
     "country_id": "AM",
@@ -997,8 +997,8 @@
     "iso2": "AM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 40.18,
-    "longitude": 44.51
+    "latitude": 40.183097,
+    "longitude": 44.511606
   },
   {
     "country_id": "AZ",
@@ -1008,8 +1008,8 @@
     "iso2": "AZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 40.41,
-    "longitude": 49.87
+    "latitude": 40.397218,
+    "longitude": 49.860271
   },
   {
     "country_id": "BH",
@@ -1019,8 +1019,8 @@
     "iso2": "BH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 26.22,
-    "longitude": 50.59
+    "latitude": 26.236136,
+    "longitude": 50.583052
   },
   {
     "country_id": "BD",
@@ -1030,8 +1030,8 @@
     "iso2": "BD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 23.72,
-    "longitude": 90.41
+    "latitude": 23.725006,
+    "longitude": 90.406634
   },
   {
     "country_id": "BT",
@@ -1041,8 +1041,8 @@
     "iso2": "BT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 27.47,
-    "longitude": 89.64
+    "latitude": 27.472986,
+    "longitude": 89.639014
   },
   {
     "country_id": "BN",
@@ -1052,8 +1052,8 @@
     "iso2": "BN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 4.94,
-    "longitude": 114.95
+    "latitude": 4.883331,
+    "longitude": 114.933284
   },
   {
     "country_id": "KH",
@@ -1063,8 +1063,8 @@
     "iso2": "KH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 11.55,
-    "longitude": 104.92
+    "latitude": 11.551976,
+    "longitude": 104.914689
   },
   {
     "country_id": "CN",
@@ -1074,8 +1074,8 @@
     "iso2": "CN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 39.92,
-    "longitude": 116.38
+    "latitude": 39.90172,
+    "longitude": 116.394201
   },
   {
     "country_id": "CY",
@@ -1085,8 +1085,8 @@
     "iso2": "CY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 35.17,
-    "longitude": 33.37
+    "latitude": 35.166677,
+    "longitude": 33.366635
   },
   {
     "country_id": "GE",
@@ -1096,8 +1096,8 @@
     "iso2": "GE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 41.69,
-    "longitude": 44.83
+    "latitude": 41.726956,
+    "longitude": 44.78885
   },
   {
     "country_id": "IN",
@@ -1107,8 +1107,8 @@
     "iso2": "IN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 28.61,
-    "longitude": 77.21
+    "latitude": 28.600023,
+    "longitude": 77.19998
   },
   {
     "country_id": "ID",
@@ -1118,8 +1118,8 @@
     "iso2": "ID",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -6.21,
-    "longitude": 106.85
+    "latitude": -6.172472,
+    "longitude": 106.827492
   },
   {
     "country_id": "IR",
@@ -1129,8 +1129,8 @@
     "iso2": "IR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 35.69,
-    "longitude": 51.42
+    "latitude": 35.673889,
+    "longitude": 51.422398
   },
   {
     "country_id": "IQ",
@@ -1140,8 +1140,8 @@
     "iso2": "IQ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 33.34,
-    "longitude": 44.4
+    "latitude": 33.340594,
+    "longitude": 44.391923
   },
   {
     "country_id": "IL",
@@ -1151,8 +1151,8 @@
     "iso2": "IL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 31.77,
-    "longitude": 35.22
+    "latitude": 31.778408,
+    "longitude": 35.206626
   },
   {
     "country_id": "JP",
@@ -1162,8 +1162,8 @@
     "iso2": "JP",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 35.69,
-    "longitude": 139.69
+    "latitude": 35.686963,
+    "longitude": 139.749462
   },
   {
     "country_id": "JO",
@@ -1173,8 +1173,8 @@
     "iso2": "JO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 31.95,
-    "longitude": 35.93
+    "latitude": 31.951971,
+    "longitude": 35.931354
   },
   {
     "country_id": "KZ",
@@ -1184,8 +1184,8 @@
     "iso2": "KZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 51.18,
-    "longitude": 71.45
+    "latitude": 51.181125,
+    "longitude": 71.427774
   },
   {
     "country_id": "KW",
@@ -1195,8 +1195,8 @@
     "iso2": "KW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 29.37,
-    "longitude": 47.98
+    "latitude": 29.371664,
+    "longitude": 47.976355
   },
   {
     "country_id": "KG",
@@ -1206,8 +1206,8 @@
     "iso2": "KG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 42.87,
-    "longitude": 74.59
+    "latitude": 42.875025,
+    "longitude": 74.583258
   },
   {
     "country_id": "LA",
@@ -1217,8 +1217,8 @@
     "iso2": "LA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 17.97,
-    "longitude": 102.61
+    "latitude": 17.966693,
+    "longitude": 102.59998
   },
   {
     "country_id": "LB",
@@ -1228,8 +1228,8 @@
     "iso2": "LB",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 33.89,
-    "longitude": 35.5
+    "latitude": 33.873921,
+    "longitude": 35.507762
   },
   {
     "country_id": "MY",
@@ -1239,8 +1239,8 @@
     "iso2": "MY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 3.15,
-    "longitude": 101.69
+    "latitude": 3.139797,
+    "longitude": 101.688699
   },
   {
     "country_id": "MV",
@@ -1250,8 +1250,8 @@
     "iso2": "MV",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 4.18,
-    "longitude": 73.51
+    "latitude": 4.172037,
+    "longitude": 73.508901
   },
   {
     "country_id": "MN",
@@ -1261,8 +1261,8 @@
     "iso2": "MN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 47.91,
-    "longitude": 106.92
+    "latitude": 47.918619,
+    "longitude": 106.91467
   },
   {
     "country_id": "MM",
@@ -1272,8 +1272,8 @@
     "iso2": "MM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 19.74,
-    "longitude": 96.13
+    "latitude": 19.768503,
+    "longitude": 96.116673
   },
   {
     "country_id": "NP",
@@ -1283,8 +1283,8 @@
     "iso2": "NP",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 27.71,
-    "longitude": 85.32
+    "latitude": 27.718638,
+    "longitude": 85.314696
   },
   {
     "country_id": "KP",
@@ -1294,8 +1294,8 @@
     "iso2": "KP",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 39.02,
-    "longitude": 125.75
+    "latitude": 39.021385,
+    "longitude": 125.752745
   },
   {
     "country_id": "OM",
@@ -1305,8 +1305,8 @@
     "iso2": "OM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 23.61,
-    "longitude": 58.59
+    "latitude": 23.585179,
+    "longitude": 58.378311
   },
   {
     "country_id": "PK",
@@ -1316,8 +1316,8 @@
     "iso2": "PK",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 33.72,
-    "longitude": 73.06
+    "latitude": 33.689368,
+    "longitude": 73.08063
   },
   {
     "country_id": "PH",
@@ -1327,8 +1327,8 @@
     "iso2": "PH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 14.6,
-    "longitude": 120.98
+    "latitude": 14.606105,
+    "longitude": 120.980271
   },
   {
     "country_id": "QA",
@@ -1338,8 +1338,8 @@
     "iso2": "QA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 25.29,
-    "longitude": 51.53
+    "latitude": 25.286556,
+    "longitude": 51.532968
   },
   {
     "country_id": "SA",
@@ -1349,8 +1349,8 @@
     "iso2": "SA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 24.69,
-    "longitude": 46.72
+    "latitude": 24.634497,
+    "longitude": 46.720487
   },
   {
     "country_id": "SG",
@@ -1360,8 +1360,8 @@
     "iso2": "SG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 1.28,
-    "longitude": 103.85
+    "latitude": 1.294979,
+    "longitude": 103.853875
   },
   {
     "country_id": "KR",
@@ -1371,8 +1371,8 @@
     "iso2": "KR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 37.57,
-    "longitude": 126.98
+    "latitude": 37.568295,
+    "longitude": 126.997785
   },
   {
     "country_id": "LK",
@@ -1382,8 +1382,8 @@
     "iso2": "LK",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.93,
-    "longitude": 79.86
+    "latitude": 6.931966,
+    "longitude": 79.857751
   },
   {
     "country_id": "SY",
@@ -1393,8 +1393,8 @@
     "iso2": "SY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 33.51,
-    "longitude": 36.29
+    "latitude": 33.50198,
+    "longitude": 36.29805
   },
   {
     "country_id": "TJ",
@@ -1404,8 +1404,8 @@
     "iso2": "TJ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 38.56,
-    "longitude": 68.77
+    "latitude": 38.560035,
+    "longitude": 68.773879
   },
   {
     "country_id": "TH",
@@ -1415,8 +1415,8 @@
     "iso2": "TH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 13.75,
-    "longitude": 100.52
+    "latitude": 13.751945,
+    "longitude": 100.514699
   },
   {
     "country_id": "TL",
@@ -1426,8 +1426,8 @@
     "iso2": "TL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -8.56,
-    "longitude": 125.58
+    "latitude": -8.559388,
+    "longitude": 125.579456
   },
   {
     "country_id": "TM",
@@ -1437,8 +1437,8 @@
     "iso2": "TM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 37.95,
-    "longitude": 58.38
+    "latitude": 37.949995,
+    "longitude": 58.383299
   },
   {
     "country_id": "TR",
@@ -1448,8 +1448,8 @@
     "iso2": "TR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 39.92,
-    "longitude": 32.85
+    "latitude": 39.929184,
+    "longitude": 32.862446
   },
   {
     "country_id": "AE",
@@ -1459,8 +1459,8 @@
     "iso2": "AE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 24.47,
-    "longitude": 54.37
+    "latitude": 24.466684,
+    "longitude": 54.366593
   },
   {
     "country_id": "UZ",
@@ -1470,8 +1470,8 @@
     "iso2": "UZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 41.3,
-    "longitude": 69.27
+    "latitude": 41.303828,
+    "longitude": 69.268823
   },
   {
     "country_id": "VN",
@@ -1481,8 +1481,8 @@
     "iso2": "VN",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 21.03,
-    "longitude": 105.84
+    "latitude": 21.035273,
+    "longitude": 105.848068
   },
   {
     "country_id": "YE",
@@ -1492,8 +1492,8 @@
     "iso2": "YE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 15.35,
-    "longitude": 44.21
+    "latitude": 15.356679,
+    "longitude": 44.204648
   },
   {
     "country_id": "AL",
@@ -1503,8 +1503,8 @@
     "iso2": "AL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 41.33,
-    "longitude": 19.83
+    "latitude": 41.327541,
+    "longitude": 19.818883
   },
   {
     "country_id": "AD",
@@ -1514,8 +1514,8 @@
     "iso2": "AD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 42.51,
-    "longitude": 1.52
+    "latitude": 42.510753,
+    "longitude": 1.526594
   },
   {
     "country_id": "AT",
@@ -1525,8 +1525,8 @@
     "iso2": "AT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 48.21,
-    "longitude": 16.37
+    "latitude": 48.201961,
+    "longitude": 16.364693
   },
   {
     "country_id": "BY",
@@ -1536,8 +1536,8 @@
     "iso2": "BY",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 53.9,
-    "longitude": 27.57
+    "latitude": 53.901923,
+    "longitude": 27.564681
   },
   {
     "country_id": "BE",
@@ -1547,8 +1547,8 @@
     "iso2": "BE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 50.85,
-    "longitude": 4.35
+    "latitude": 50.835263,
+    "longitude": 4.331371
   },
   {
     "country_id": "BA",
@@ -1558,8 +1558,8 @@
     "iso2": "BA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 43.85,
-    "longitude": 18.37
+    "latitude": 43.850022,
+    "longitude": 18.383002
   },
   {
     "country_id": "BG",
@@ -1569,8 +1569,8 @@
     "iso2": "BG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 42.7,
-    "longitude": 23.32
+    "latitude": 42.685295,
+    "longitude": 23.314708
   },
   {
     "country_id": "HR",
@@ -1580,8 +1580,8 @@
     "iso2": "HR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 45.81,
-    "longitude": 15.98
+    "latitude": 45.800007,
+    "longitude": 15.999995
   },
   {
     "country_id": "CZ",
@@ -1591,8 +1591,8 @@
     "iso2": "CZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 50.08,
-    "longitude": 14.47
+    "latitude": 50.086967,
+    "longitude": 14.422939
   },
   {
     "country_id": "DK",
@@ -1602,8 +1602,8 @@
     "iso2": "DK",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 55.68,
-    "longitude": 12.57
+    "latitude": 55.68051,
+    "longitude": 12.56154
   },
   {
     "country_id": "EE",
@@ -1613,8 +1613,8 @@
     "iso2": "EE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 59.44,
-    "longitude": 24.75
+    "latitude": 59.433877,
+    "longitude": 24.728041
   },
   {
     "country_id": "FI",
@@ -1624,8 +1624,8 @@
     "iso2": "FI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 60.17,
-    "longitude": 24.94
+    "latitude": 60.163804,
+    "longitude": 24.932457
   },
   {
     "country_id": "FR",
@@ -1635,8 +1635,8 @@
     "iso2": "FR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 48.86,
-    "longitude": 2.35
+    "latitude": 48.858092,
+    "longitude": 2.352992
   },
   {
     "country_id": "DE",
@@ -1646,8 +1646,8 @@
     "iso2": "DE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 52.52,
-    "longitude": 13.41
+    "latitude": 52.523764,
+    "longitude": 13.399603
   },
   {
     "country_id": "GR",
@@ -1657,8 +1657,8 @@
     "iso2": "GR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 37.98,
-    "longitude": 23.73
+    "latitude": 37.985272,
+    "longitude": 23.731375
   },
   {
     "country_id": "HU",
@@ -1668,8 +1668,8 @@
     "iso2": "HU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 47.5,
-    "longitude": 19.05
+    "latitude": 47.501952,
+    "longitude": 19.081375
   },
   {
     "country_id": "IS",
@@ -1679,8 +1679,8 @@
     "iso2": "IS",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 64.14,
-    "longitude": -21.94
+    "latitude": 64.143459,
+    "longitude": -21.936546
   },
   {
     "country_id": "IE",
@@ -1690,8 +1690,8 @@
     "iso2": "IE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 53.33,
-    "longitude": -6.25
+    "latitude": 53.346731,
+    "longitude": -6.25698
   },
   {
     "country_id": "IT",
@@ -1701,8 +1701,8 @@
     "iso2": "IT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 41.9,
-    "longitude": 12.48
+    "latitude": 41.897902,
+    "longitude": 12.481313
   },
   {
     "country_id": "LV",
@@ -1712,8 +1712,8 @@
     "iso2": "LV",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 56.95,
-    "longitude": 24.11
+    "latitude": 56.950024,
+    "longitude": 24.099965
   },
   {
     "country_id": "LI",
@@ -1723,8 +1723,8 @@
     "iso2": "LI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 47.14,
-    "longitude": 9.52
+    "latitude": 47.133724,
+    "longitude": 9.51667
   },
   {
     "country_id": "LT",
@@ -1734,8 +1734,8 @@
     "iso2": "LT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 54.69,
-    "longitude": 25.28
+    "latitude": 54.683366,
+    "longitude": 25.316635
   },
   {
     "country_id": "LU",
@@ -1745,8 +1745,8 @@
     "iso2": "LU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 49.61,
-    "longitude": 6.13
+    "latitude": 49.61166,
+    "longitude": 6.130003
   },
   {
     "country_id": "MT",
@@ -1756,8 +1756,8 @@
     "iso2": "MT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 35.9,
-    "longitude": 14.51
+    "latitude": 35.899732,
+    "longitude": 14.514711
   },
   {
     "country_id": "MD",
@@ -1767,8 +1767,8 @@
     "iso2": "MD",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 47.01,
-    "longitude": 28.86
+    "latitude": 47.005024,
+    "longitude": 28.857711
   },
   {
     "country_id": "MC",
@@ -1778,8 +1778,8 @@
     "iso2": "MC",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 43.73,
-    "longitude": 7.42
+    "latitude": 43.739646,
+    "longitude": 7.406913
   },
   {
     "country_id": "ME",
@@ -1789,8 +1789,8 @@
     "iso2": "ME",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 42.44,
-    "longitude": 19.27
+    "latitude": 42.465972,
+    "longitude": 19.266307
   },
   {
     "country_id": "NL",
@@ -1800,8 +1800,8 @@
     "iso2": "NL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 52.37,
-    "longitude": 4.9
+    "latitude": 52.351914,
+    "longitude": 4.914694
   },
   {
     "country_id": "MK",
@@ -1811,8 +1811,8 @@
     "iso2": "MK",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 42,
-    "longitude": 21.43
+    "latitude": 42.000006,
+    "longitude": 21.433461
   },
   {
     "country_id": "NO",
@@ -1822,8 +1822,8 @@
     "iso2": "NO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 59.91,
-    "longitude": 10.75
+    "latitude": 59.918636,
+    "longitude": 10.748033
   },
   {
     "country_id": "PL",
@@ -1833,8 +1833,8 @@
     "iso2": "PL",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 52.23,
-    "longitude": 21.01
+    "latitude": 52.230872,
+    "longitude": 21.005347
   },
   {
     "country_id": "PT",
@@ -1844,8 +1844,8 @@
     "iso2": "PT",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 38.72,
-    "longitude": -9.14
+    "latitude": 38.724669,
+    "longitude": -9.146812
   },
   {
     "country_id": "RO",
@@ -1855,8 +1855,8 @@
     "iso2": "RO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 44.44,
-    "longitude": 26.1
+    "latitude": 44.435318,
+    "longitude": 26.098001
   },
   {
     "country_id": "RU",
@@ -1866,8 +1866,8 @@
     "iso2": "RU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 55.75,
-    "longitude": 37.62
+    "latitude": 55.75411,
+    "longitude": 37.613577
   },
   {
     "country_id": "SM",
@@ -1877,8 +1877,8 @@
     "iso2": "SM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 43.94,
-    "longitude": 12.46
+    "latitude": 43.936096,
+    "longitude": 12.44177
   },
   {
     "country_id": "RS",
@@ -1888,8 +1888,8 @@
     "iso2": "RS",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 44.8,
-    "longitude": 20.47
+    "latitude": 44.820591,
+    "longitude": 20.466045
   },
   {
     "country_id": "SK",
@@ -1899,8 +1899,8 @@
     "iso2": "SK",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 48.15,
-    "longitude": 17.11
+    "latitude": 48.150018,
+    "longitude": 17.116981
   },
   {
     "country_id": "SI",
@@ -1910,8 +1910,8 @@
     "iso2": "SI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 46.05,
-    "longitude": 14.51
+    "latitude": 46.055288,
+    "longitude": 14.514969
   },
   {
     "country_id": "ES",
@@ -1921,8 +1921,8 @@
     "iso2": "ES",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 40.42,
-    "longitude": -3.7
+    "latitude": 40.401972,
+    "longitude": -3.685297
   },
   {
     "country_id": "SE",
@@ -1932,8 +1932,8 @@
     "iso2": "SE",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 59.33,
-    "longitude": 18.07
+    "latitude": 59.324127,
+    "longitude": 18.0663
   },
   {
     "country_id": "CH",
@@ -1943,8 +1943,8 @@
     "iso2": "CH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 46.95,
-    "longitude": 7.45
+    "latitude": 46.916683,
+    "longitude": 7.466976
   },
   {
     "country_id": "UA",
@@ -1954,8 +1954,8 @@
     "iso2": "UA",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 50.44,
-    "longitude": 30.52
+    "latitude": 50.435313,
+    "longitude": 30.514682
   },
   {
     "country_id": "GB",
@@ -1965,8 +1965,8 @@
     "iso2": "GB",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 51.51,
-    "longitude": -0.13
+    "latitude": 51.501941,
+    "longitude": -0.118668
   },
   {
     "country_id": "AU",
@@ -1976,8 +1976,8 @@
     "iso2": "AU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -35.28,
-    "longitude": 149.13
+    "latitude": -35.283029,
+    "longitude": 149.129026
   },
   {
     "country_id": "FJ",
@@ -1987,8 +1987,8 @@
     "iso2": "FJ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -18.14,
-    "longitude": 178.44
+    "latitude": -18.133016,
+    "longitude": 178.441707
   },
   {
     "country_id": "KI",
@@ -1998,8 +1998,8 @@
     "iso2": "KI",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 1.33,
-    "longitude": 173.02
+    "latitude": 1.338188,
+    "longitude": 173.017571
   },
   {
     "country_id": "MH",
@@ -2009,7 +2009,7 @@
     "iso2": "MH",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 7.09,
+    "latitude": 7.103004,
     "longitude": 171.38
   },
   {
@@ -2020,8 +2020,8 @@
     "iso2": "FM",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 6.92,
-    "longitude": 158.16
+    "latitude": 6.916644,
+    "longitude": 158.149974
   },
   {
     "country_id": "NR",
@@ -2031,8 +2031,8 @@
     "iso2": "NR",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -0.55,
-    "longitude": 166.92
+    "latitude": -0.547778,
+    "longitude": 166.920833
   },
   {
     "country_id": "NZ",
@@ -2042,8 +2042,8 @@
     "iso2": "NZ",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -41.29,
-    "longitude": 174.78
+    "latitude": -41.292068,
+    "longitude": 174.777201
   },
   {
     "country_id": "PW",
@@ -2053,8 +2053,8 @@
     "iso2": "PW",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": 7.5,
-    "longitude": 134.62
+    "latitude": 7.500556,
+    "longitude": 134.624167
   },
   {
     "country_id": "PG",
@@ -2064,8 +2064,8 @@
     "iso2": "PG",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -9.44,
-    "longitude": 147.18
+    "latitude": -9.464708,
+    "longitude": 147.192504
   },
   {
     "country_id": "WS",
@@ -2075,8 +2075,8 @@
     "iso2": "WS",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -13.83,
-    "longitude": -171.77
+    "latitude": -13.835715,
+    "longitude": -171.768599
   },
   {
     "country_id": "SB",
@@ -2086,8 +2086,8 @@
     "iso2": "SB",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -9.43,
-    "longitude": 160.06
+    "latitude": -9.437994,
+    "longitude": 159.949766
   },
   {
     "country_id": "TO",
@@ -2097,8 +2097,8 @@
     "iso2": "TO",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -21.14,
-    "longitude": -175.22
+    "latitude": -21.138512,
+    "longitude": -175.220564
   },
   {
     "country_id": "TV",
@@ -2108,8 +2108,8 @@
     "iso2": "TV",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -8.52,
-    "longitude": 179.2
+    "latitude": -8.516652,
+    "longitude": 179.216647
   },
   {
     "country_id": "VU",
@@ -2119,8 +2119,8 @@
     "iso2": "VU",
     "status": "UN_MEMBER_STATE",
     "cv_score": null,
-    "latitude": -17.73,
-    "longitude": 168.32
+    "latitude": -17.73335,
+    "longitude": 168.316641
   },
   {
     "country_id": "VA",
@@ -2130,8 +2130,8 @@
     "iso2": "VA",
     "status": "UN_OBSERVER_STATE",
     "cv_score": null,
-    "latitude": 41.9,
-    "longitude": 12.45
+    "latitude": 41.903282,
+    "longitude": 12.453387
   },
   {
     "country_id": "PS",
@@ -2141,8 +2141,8 @@
     "iso2": "PS",
     "status": "UN_OBSERVER_STATE",
     "cv_score": null,
-    "latitude": 31.9,
-    "longitude": 35.2
+    "latitude": 31.902945,
+    "longitude": 35.206209
   },
   {
     "country_id": "XK",
@@ -2152,8 +2152,8 @@
     "iso2": "XK",
     "status": "SPECIAL_DASHBOARD_COVERAGE",
     "cv_score": null,
-    "latitude": 42.67,
-    "longitude": 21.17
+    "latitude": 42.66671,
+    "longitude": 21.165984
   },
   {
     "country_id": "TW",
@@ -2163,8 +2163,8 @@
     "iso2": "TW",
     "status": "SPECIAL_DASHBOARD_COVERAGE",
     "cv_score": null,
-    "latitude": 25.04,
-    "longitude": 121.52
+    "latitude": 25.035833,
+    "longitude": 121.568333
   },
   {
     "country_id": "EH",
@@ -2174,8 +2174,8 @@
     "iso2": "EH",
     "status": "SPECIAL_DASHBOARD_COVERAGE",
     "cv_score": null,
-    "latitude": 27.15,
-    "longitude": -13.2
+    "latitude": 27.149982,
+    "longitude": -13.200006
   },
   {
     "country_id": "NU",
@@ -2185,8 +2185,8 @@
     "iso2": "NU",
     "status": "SPECIAL_DASHBOARD_COVERAGE",
     "cv_score": null,
-    "latitude": -19.06,
-    "longitude": -169.92
+    "latitude": -19.065988,
+    "longitude": -169.913625
   },
   {
     "country_id": "CK",
@@ -2196,7 +2196,7 @@
     "iso2": "CK",
     "status": "SPECIAL_DASHBOARD_COVERAGE",
     "cv_score": null,
-    "latitude": -21.21,
-    "longitude": -159.78
+    "latitude": -21.196226,
+    "longitude": -159.785437
   }
 ]
