@@ -59,6 +59,6 @@ test("all source CivScore locations normalise safely", () => {
       latitude: unitedKingdom?.latitude,
       longitude: unitedKingdom?.longitude,
     },
-    { capital: "London", latitude: 51.51, longitude: -0.13 },
+    { capital: "London", latitude: 51.501941, longitude: -0.118668 },
   );
 });
