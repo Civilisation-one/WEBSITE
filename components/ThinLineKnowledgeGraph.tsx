@@ -30,7 +30,7 @@ const colours: Record<Group, string> = { core: "#55b7ff", mathematics: "#9f8cff"
 export default function ThinLineKnowledgeGraph() {
   const [selectedId, setSelectedId] = useState("tl");
   const selected = nodes.find((node) => node.id === selectedId) ?? nodes[0];
-  const neighbours = useMemo(() => new Set(links.flatMap(([a,b]) => a === selectedId || b === selectedId ? [a,b] : [])), [selectedId]);
+  const neighbours = useMemo(() => new Set<string>(links.flatMap(([a,b]) => a === selectedId || b === selectedId ? [a,b] : [])), [selectedId]);
   const byId = Object.fromEntries(nodes.map((node) => [node.id, node]));
   return <section className={styles.section} aria-labelledby="knowledge-graph-title">
     <header className={styles.header}><div><p>Scientific dependency map</p><h2 id="knowledge-graph-title">Interactive knowledge graph</h2></div><span>Select a node to inspect its evidence status and direct dependencies.</span></header>

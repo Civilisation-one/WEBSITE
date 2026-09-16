@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import MirrorMeLogin from "@/components/MirrorMeLogin";
+import QidLogin from "@/components/QidLogin";
 import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
-  title: "MirrorME Login",
-  description: "Start a local MirrorME prototype session.",
+  title: "QID Registration and Login",
+  description: "Passwordless Civilisation.One registration and login with a permanent Quantum Identity.",
 };
 
 export default function LoginPage() {
   return (
     <div className="siteFrame">
       <SiteHeader />
-      <main><MirrorMeLogin /></main>
+      <main><QidLogin /></main>
       <footer className="siteFooter">
         <span>© 2026 Civilisation.One</span>
-        <span>Local prototype access · Not production authentication</span>
+        <span>Passwordless access · Permanent QID · Policy-controlled authority</span>
       </footer>
     </div>
   );
