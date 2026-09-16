@@ -14,7 +14,7 @@ export default function AuthCallbackPage() {
     const expires_in = Number(params.get("expires_in"));
 
     if (!access_token || !refresh_token || !Number.isFinite(expires_in)) {
-      setMessage("This sign-in link is invalid or expired.");
+      queueMicrotask(() => setMessage("This sign-in link is invalid or expired."));
       return;
     }
 
