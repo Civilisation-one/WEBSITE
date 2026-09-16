@@ -4,7 +4,7 @@ export function isQid(value: unknown): value is string {
   return typeof value === "string" && QID_PATTERN.test(value);
 }
 
-export function formatQid(value: string): string {
+export function formatQid(value: unknown): string {
   if (!isQid(value)) throw new Error("Invalid QID");
   return value;
 }
