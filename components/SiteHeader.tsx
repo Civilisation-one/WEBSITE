@@ -9,6 +9,7 @@ const navigation = [
   { href: "/api-keys", label: "API Keys" },
   { href: "/depin", label: "DePIN" },
   { href: "/thin-line-engine", label: "The Thin Line Engine" },
+  { href: "/mirror", label: "MIRROR Research" },
   { href: "/mirrorme", label: "MirrorME" },
   { href: "/dashboard/civscore", label: "CivScore" },
 ] as const;
