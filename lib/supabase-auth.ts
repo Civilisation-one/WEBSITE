@@ -24,7 +24,7 @@ export async function requestMagicLink(email: string, redirectTo: string) {
   const response = await fetch(`${url}/auth/v1/otp`, {
     method: "POST",
     headers: headers(),
-    body: JSON.stringify({ email, create_user: true, options: { email_redirect_to: redirectTo } }),
+    body: JSON.stringify({ email, create_user: true, email_redirect_to: redirectTo }),
     cache: "no-store",
   });
   if (!response.ok) throw new Error("The sign-in email could not be sent");
