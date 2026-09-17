@@ -91,7 +91,7 @@ complement: shifting focus from raw capability to informational maturity, collec
 
 The Two-Axis Civilisation Score Framework
 Axis	         Scale	Measures	   Regime Split	                      Primary              Concern
-Kardashev (K)	  0.0 – 6.66	      Energy harnessing & control	      Infrastructure	    Technological power
+Kardashev (K)	  0.0 – 6.66	     Energy harnessing & control	      Infrastructure	    Technological power
 Kowalski (M)	  0.0 – 6.66	      Information integration & wisdom	Scientific	        Collective understanding
 CV_Score	      0.0 – 6.66	      Civilisation Score Summary      	Mathematical	      Collective Summary
 
