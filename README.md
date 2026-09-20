@@ -1,5 +1,4 @@
 # WEBSITE
-<img width="1448" height="1086" alt="ChatGPT Image Jul 1, 2026, 03_01_59 AM" src="https://github.com/user-attachments/assets/ae27dd80-ad41-4b3d-aa47-85f5ac646a69" />
 
 [![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)]()
