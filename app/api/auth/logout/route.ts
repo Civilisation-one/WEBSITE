@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { clearAuthCookies } from "@/lib/auth-cookies";
 
 export async function POST() {
   const response = NextResponse.json({ ok: true });
-  response.cookies.delete("cv1_access_token");
-  response.cookies.delete("cv1_refresh_token");
+  clearAuthCookies(response);
   return response;
 }

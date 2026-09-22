@@ -2,6 +2,11 @@ import { formatQid } from "@/lib/qid";
 
 export type AuthUser = { id: string; email?: string };
 export type QidProfile = { qid: string; user_id: string };
+export type RefreshedSession = {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+};
 
 function config() {
   const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -28,6 +33,37 @@ export async function requestMagicLink(email: string, redirectTo: string) {
     cache: "no-store",
   });
   if (!response.ok) throw new Error("The sign-in email could not be sent");
+}
+
+export async function refreshAccessToken(refreshToken: string): Promise<RefreshedSession> {
+  const { url } = config();
+  const response = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+    method: "POST",
+    headers: headers(),
+    body: JSON.stringify({ refresh_token: refreshToken }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error("Authentication session could not be refreshed");
+
+  const body = (await response.json()) as {
+    access_token?: unknown;
+    refresh_token?: unknown;
+    expires_in?: unknown;
+  };
+  if (
+    typeof body.access_token !== "string" ||
+    typeof body.refresh_token !== "string" ||
+    typeof body.expires_in !== "number" ||
+    !Number.isFinite(body.expires_in) ||
+    body.expires_in <= 0
+  ) {
+    throw new Error("Authentication refresh response is invalid");
+  }
+  return {
+    accessToken: body.access_token,
+    refreshToken: body.refresh_token,
+    expiresIn: body.expires_in,
+  };
 }
 
 export async function verifyAccessToken(accessToken: string): Promise<AuthUser> {

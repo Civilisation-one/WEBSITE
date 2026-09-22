@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { readSession, startSession } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeLogin.module.css";
 
 type Member = { authenticated: true; qid: string; email: string | null };
@@ -40,9 +39,8 @@ export default function QidLogin() {
     setState("sent");
   }
 
-  function enterMirrorMe() {
-    if (!readSession()) startSession();
-    router.push("/mirrorme");
+  function enterPlatform() {
+    router.push("/hub");
   }
 
   async function signOut() {
@@ -65,7 +63,7 @@ export default function QidLogin() {
           <li><b>02</b><span>Magic link</span></li>
           <li><b>03</b><span>Email verified</span></li>
           <li><b>04</b><span>Permanent QID</span></li>
-          <li><b>05</b><span>MirrorME session</span></li>
+          <li><b>05</b><span>Platform session</span></li>
         </ol>
       </div>
 
@@ -98,7 +96,7 @@ export default function QidLogin() {
               QID is your permanent account identifier. It is not a password,
               cryptographic key, proof of personhood, or execution authority.
             </p>
-            <button type="button" onClick={enterMirrorMe}>Continue to MirrorME</button>
+            <button type="button" onClick={enterPlatform}>Continue to Global Hub</button>
             <button className={styles.secondary} type="button" onClick={signOut}>Sign out</button>
           </>
         ) : (

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { setAuthCookies } from "@/lib/auth-cookies";
 import { ensureQid, verifyAccessToken } from "@/lib/supabase-auth";
 
 export const runtime = "nodejs";
@@ -14,7 +15,9 @@ export async function POST(request: NextRequest) {
   if (
     typeof body?.access_token !== "string" ||
     typeof body.refresh_token !== "string" ||
-    typeof body.expires_in !== "number"
+    typeof body.expires_in !== "number" ||
+    !Number.isFinite(body.expires_in) ||
+    body.expires_in <= 0
   ) {
     return NextResponse.json({ error: "Invalid session payload." }, { status: 400 });
   }
@@ -23,12 +26,10 @@ export async function POST(request: NextRequest) {
     const user = await verifyAccessToken(body.access_token);
     const qid = await ensureQid(body.access_token, user.id);
     const response = NextResponse.json({ ok: true, qid, email: user.email ?? null });
-    const secure = process.env.NODE_ENV === "production";
-    response.cookies.set("cv1_access_token", body.access_token, {
-      httpOnly: true, secure, sameSite: "lax", path: "/", maxAge: Math.max(60, body.expires_in),
-    });
-    response.cookies.set("cv1_refresh_token", body.refresh_token, {
-      httpOnly: true, secure, sameSite: "strict", path: "/api/auth", maxAge: 60 * 60 * 24 * 30,
+    setAuthCookies(response, {
+      accessToken: body.access_token,
+      refreshToken: body.refresh_token,
+      expiresIn: body.expires_in,
     });
     return response;
   } catch (error) {
