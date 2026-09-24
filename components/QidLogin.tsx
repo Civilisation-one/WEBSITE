@@ -9,16 +9,34 @@ type Member = { authenticated: true; qid: string; email: string | null };
 export default function QidLogin() {
   const router = useRouter();
   const [member, setMember] = useState<Member | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
+  const [firstLoginAt, setFirstLoginAt] = useState<number | null>(null);
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"checking" | "ready" | "sending" | "sent">("checking");
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const initialClock = window.setTimeout(() => setNow(new Date()), 0);
+    const clock = window.setInterval(() => setNow(new Date()), 1000);
+
     fetch("/api/auth/me", { cache: "no-store" })
       .then(async (response) => {
-        if (response.ok) setMember((await response.json()) as Member);
+        if (response.ok) {
+          const authenticatedMember = (await response.json()) as Member;
+          setMember(authenticatedMember);
+          const storageKey = `qid-first-login:${authenticatedMember.qid}`;
+          const storedFirstLogin = window.localStorage.getItem(storageKey);
+          const loginTimestamp = storedFirstLogin ? Number(storedFirstLogin) : Date.now();
+          if (!storedFirstLogin) window.localStorage.setItem(storageKey, String(loginTimestamp));
+          setFirstLoginAt(Number.isFinite(loginTimestamp) ? loginTimestamp : Date.now());
+        }
       })
       .finally(() => setState("ready"));
+
+    return () => {
+      window.clearTimeout(initialClock);
+      window.clearInterval(clock);
+    };
   }, []);
 
   async function sendLink(event: FormEvent<HTMLFormElement>) {
@@ -46,8 +64,20 @@ export default function QidLogin() {
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST" });
     setMember(null);
+    setFirstLoginAt(null);
     setState("ready");
   }
+
+  const elapsedSeconds = firstLoginAt && now
+    ? Math.max(0, Math.floor((now.getTime() - firstLoginAt) / 1000))
+    : 0;
+  const elapsedLabel = `${String(Math.floor(elapsedSeconds / 86400)).padStart(2, "0")}d ${String(Math.floor((elapsedSeconds % 86400) / 3600)).padStart(2, "0")}h ${String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, "0")}m ${String(elapsedSeconds % 60).padStart(2, "0")}s`;
+  const dateLabel = now
+    ? new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(now)
+    : "Loading calendar…";
+  const timeLabel = now
+    ? new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now)
+    : "—:—:—";
 
   return (
     <section className={styles.shell} aria-labelledby="login-title">
@@ -58,6 +88,18 @@ export default function QidLogin() {
           Register or sign in through a one-time email link. After the address is
           verified, Civilisation.One assigns one permanent Quantum Identity.
         </span>
+        <div className={styles.timeGrid} aria-label="Current date and time">
+          <div className={styles.calendar}>
+            <span>Today</span>
+            <strong>{now?.getDate() ?? "—"}</strong>
+            <time dateTime={now?.toISOString()}>{now ? new Intl.DateTimeFormat(undefined, { month: "short" }).format(now) : "—"}</time>
+          </div>
+          <div className={styles.clock}>
+            <span>Local time</span>
+            <time dateTime={now?.toISOString()}>{timeLabel}</time>
+            <small>{dateLabel}</small>
+          </div>
+        </div>
         <ol className={styles.flow} aria-label="QID authentication flow">
           <li><b>01</b><span>Email request</span></li>
           <li><b>02</b><span>Magic link</span></li>
@@ -96,6 +138,10 @@ export default function QidLogin() {
               QID is your permanent account identifier. It is not a password,
               cryptographic key, proof of personhood, or execution authority.
             </p>
+            <div className={styles.counter} role="status" aria-live="polite">
+              <span>Time since first login</span>
+              <strong>{elapsedLabel}</strong>
+            </div>
             <button type="button" onClick={enterPlatform}>Continue to Global Hub</button>
             <button className={styles.secondary} type="button" onClick={signOut}>Sign out</button>
           </>

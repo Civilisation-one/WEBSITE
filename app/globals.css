@@ -213,6 +213,34 @@ button:focus-visible {
   mask-image: linear-gradient(to bottom, black, transparent 92%);
 }
 
+.mirrorMePage {
+  width: min(1440px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: clamp(54px, 7vw, 96px) 0 80px;
+}
+
+.mirrorMePageHeader {
+  max-width: 880px;
+  margin-bottom: 42px;
+}
+
+.mirrorMePageHeader h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4rem, 8vw, 7.7rem);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+}
+
+.mirrorMePageHeader > p:last-child {
+  max-width: 760px;
+  margin: 28px 0 0;
+  color: #aebdcd;
+  font-size: clamp(0.95rem, 1.4vw, 1.13rem);
+  line-height: 1.7;
+}
+
 .heroContent {
   position: relative;
   z-index: 4;
