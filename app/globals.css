@@ -92,9 +92,12 @@ button:focus-visible {
 }
 
 .brandWordmark strong {
+  display: block;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1.13rem;
+  font-weight: 700;
   letter-spacing: 0.07em;
+  line-height: 1;
 }
 
 .brandWordmark small {

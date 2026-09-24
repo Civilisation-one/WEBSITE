@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""time_crystal_simulation.py
+Exact N=10 Floquet kicked-Ising state-vector check.
+Writes metrics.csv, summary.json and a diagnostic figure.
+"""
+
+import json
+import numpy as np
+from pathlib import Path
+
+# ---------------- parameters (match reported protocol) ----------------
+N = 10
+N_CYCLES = 256
+BURN_IN = 32
+N_DISORDER = 20          # modest ensemble; increase if desired
+EPSILONS = [0.02, 0.05, 0.08]
+J_MEAN, J_WIDTH = 1.0, 0.5
+H_WIDTH = 0.3
+SEED = 42
+OUTDIR = Path("dtc_out")
+OUTDIR.mkdir(exist_ok=True)
+
+DIM = 1 << N
+
+def bit_z(state, i):
+    return 1.0 - 2.0 * ((state >> i) & 1)
+
+def z_energies(J, h):
+    E = np.zeros(DIM)
+    for s in range(DIM):
+        e = 0.0
+        for i in range(N):
+            zi = bit_z(s, i)
+            e += h[i] * zi
+            zj = bit_z(s, (i + 1) % N)
+            e += J[i] * zi * zj
+        E[s] = e
+    return E
+
+def apply_ising(psi, E):
+    return psi * np.exp(-1j * E)
+
+def apply_x_kick(psi, g):
+    """Product of exp(-i g X_i) applied sequentially."""
+    c, s = np.cos(g), -1j * np.sin(g)
+    psi = psi.reshape([2] * N)
+    for i in range(N):
+        # move axis i to front
+        psi = np.moveaxis(psi, i, 0)
+        a, b = psi[0].copy(), psi[1].copy()
+        psi[0] = c * a + s * b
+        psi[1] = s * a + c * b
+        psi = np.moveaxis(psi, 0, i)
+    return psi.ravel()
+
+def magnetization(psi):
+    """Average <Z>."""
+    p = np.abs(psi) ** 2
+    m = 0.0
+    for i in range(N):
+        z = np.array([bit_z(s, i) for s in range(DIM)])
+        m += np.dot(p, z)
+    return m / N
+
+def run_trajectory(J, h, eps, psi0):
+    g = 0.5 * np.pi * (1.0 - eps)
+    E = z_energies(J, h)
+    psi = psi0.copy()
+    mags = []
+    for cyc in range(N_CYCLES):
+        psi = apply_x_kick(psi, g)
+        psi = apply_ising(psi, E)
+        if cyc >= BURN_IN:
+            mags.append(magnetization(psi))
+    mags = np.array(mags)
+    # period-2 order parameter Q2 (sign-alternating contrast)
+    even, odd = mags[0::2], mags[1::2]
+    n = min(len(even), len(odd))
+    Q2 = np.mean(np.abs(even[:n] - odd[:n])) / 2.0
+    # spectral weight at f = 1/2
+    spec = np.abs(np.fft.rfft(mags - mags.mean())) ** 2
+    freqs = np.fft.rfftfreq(len(mags))
+    idx_half = np.argmin(np.abs(freqs - 0.5))
+    P_half = spec[idx_half] / spec.sum()
+    return Q2, P_half, mags, spec, freqs
+
+def main():
+    rng = np.random.default_rng(SEED)
+    # all-up computational-basis product state
+    psi0 = np.zeros(DIM, dtype=complex)
+    psi0[0] = 1.0
+
+    rows = []
+    summaries = {}
+    for eps in EPSILONS:
+        Q2_int, P_int, Q2_ctrl, P_ctrl = [], [], [], []
+        last_mags, last_spec, last_freq = None, None, None
+        for _ in range(N_DISORDER):
+            J = rng.uniform(J_MEAN - J_WIDTH, J_MEAN + J_WIDTH, N)
+            h = rng.uniform(-H_WIDTH, H_WIDTH, N)
+            q, p, mags, spec, freq = run_trajectory(J, h, eps, psi0)
+            Q2_int.append(q); P_int.append(p)
+            # non-interacting control
+            q0, p0, *_ = run_trajectory(np.zeros(N), h, eps, psi0)
+            Q2_ctrl.append(q0); P_ctrl.append(p0)
+            last_mags, last_spec, last_freq = mags, spec, freq
+        summaries[eps] = {
+            "Q2_int_mean": float(np.mean(Q2_int)),
+            "P_half_int_mean": float(np.mean(P_int)),
+            "P_half_ctrl_mean": float(np.mean(P_ctrl)),
+        }
+        for i in range(N_DISORDER):
+            rows.append(dict(eps=eps, sample=i,
+                             Q2_int=Q2_int[i], P_int=P_int[i],
+                             Q2_ctrl=Q2_ctrl[i], P_ctrl=P_ctrl[i]))
+
+    # write artefacts
+    import pandas as pd
+    pd.DataFrame(rows).to_csv(OUTDIR / "metrics.csv", index=False)
+    with open(OUTDIR / "summary.json", "w") as f:
+        json.dump(summaries, f, indent=2)
+
+    # diagnostic figure (last interacting realisation at eps=0.05)
+    try:
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(1, 2, figsize=(9, 3.5))
+        ax[0].plot(last_mags)
+        ax[0].set_title("magnetisation after burn-in")
+        ax[1].semilogy(last_freq, last_spec)
+        ax[1].axvline(0.5, ls="--", c="k")
+        ax[1].set_title("spectrum")
+        fig.tight_layout()
+        fig.savefig(OUTDIR / "diagnostic.png", dpi=140)
+        plt.close()
+    except Exception:
+        pass
+
+    print(json.dumps(summaries, indent=2))
+
+if __name__ == "__main__":
+    main()
