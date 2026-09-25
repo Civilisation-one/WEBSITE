@@ -280,7 +280,7 @@ export default function ThinLineKnowledgeGraph() {
               <dd>{selected.status}</dd>
             </div>
             <div>
-              <dt>Direct relations</dt>
+              <dt>Knowledge gallery</dt>
               <dd>{Math.max(0, neighbours.size - 1)}</dd>
             </div>
           </dl>
