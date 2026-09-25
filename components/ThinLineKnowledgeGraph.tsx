@@ -31,6 +31,17 @@ type GraphNode = {
   y: number;
 };
 
+const knowledgeDocuments = [
+  {
+    label: "MIRROR reference engine",
+    href: "https://github.com/Civilisation-one/WEBSITE/blob/main/docs/MIRROR_REFERENCE_ENGINE.md",
+  },
+  {
+    label: "MIRROR Phase C service",
+    href: "https://github.com/Civilisation-one/WEBSITE/blob/main/docs/MIRROR_PHASE_C_SERVICE.md",
+  },
+];
+
 const nodes: GraphNode[] = [
   {
     id: "tl",
@@ -281,7 +292,17 @@ export default function ThinLineKnowledgeGraph() {
             </div>
             <div>
               <dt>Knowledge gallery</dt>
-              <dd>{Math.max(0, neighbours.size - 1)}</dd>
+              <dd>
+                <ul className={styles.documents}>
+                  {knowledgeDocuments.map((document) => (
+                    <li key={document.href}>
+                      <a href={document.href} target="_blank" rel="noreferrer">
+                        {document.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
             </div>
           </dl>
         </aside>
