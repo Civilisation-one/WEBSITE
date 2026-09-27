@@ -3,7 +3,7 @@
   width: min(1360px, calc(100% - 36px));
   margin: 0 auto;
   padding: clamp(24px, 4vw, 42px);
-  border: 1px solid rgba(87, 145, 190, 0.22);
+  border: 1px solid rgba(87, 145, 190, 0.3);
   background: linear-gradient(180deg, rgba(7, 19, 34, 0.98), rgba(2, 9, 18, 0.98));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
 }
@@ -13,27 +13,31 @@
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
   align-items: end;
   gap: 24px;
+  padding: 28px 32px;
+  border-bottom: 1px solid rgba(87, 145, 190, 0.23);
   margin-bottom: 22px;
 }
 
-.header p {
+.header p,
+.inspector > p {
   margin: 0 0 10px;
   color: var(--gold-soft);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .header h2 {
   margin: 0;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 3vw, 3.2rem);
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
   font-weight: 400;
   letter-spacing: -0.04em;
 }
 
 .header > span {
+  max-width: 280px;
   margin: 0;
   color: #a9b9c8;
   font-size: 0.82rem;
@@ -43,8 +47,10 @@
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px 22px;
+  padding: 16px 32px;
   margin-bottom: 18px;
+  border-bottom: 1px solid rgba(87, 145, 190, 0.23);
 }
 
 .legend span {
@@ -52,15 +58,15 @@
   align-items: center;
   gap: 8px;
   color: #bcc8d7;
-  font-size: 0.7rem;
+  font-size: 0.76rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .legend i {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   box-shadow: 0 0 16px rgba(255, 255, 255, 0.18);
 }
@@ -69,6 +75,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.75fr);
   gap: 1px;
+  min-height: 560px;
   border: 1px solid rgba(87, 145, 190, 0.22);
   background: rgba(87, 145, 190, 0.22);
 }
@@ -76,28 +83,39 @@
 .graph {
   display: block;
   width: 100%;
+  height: 100%;
   min-height: 610px;
   background:
+    radial-gradient(circle at 50% 50%, #102643, #030b16 72%),
     linear-gradient(rgba(65, 128, 177, 0.05) 1px, transparent 1px),
     linear-gradient(90deg, rgba(65, 128, 177, 0.05) 1px, transparent 1px),
     #050d18;
-  background-size: 32px 32px, 32px 32px, auto;
+  background-size: 32px 32px, 32px 32px, auto, auto;
 }
 
 .link {
   stroke: rgba(139, 173, 210, 0.42);
-  stroke-width: 1.5;
+  stroke-width: 1.4;
+  opacity: 0.4;
   transition: stroke 180ms ease, opacity 180ms ease;
 }
 
 .linkActive {
   stroke: rgba(88, 220, 255, 0.9);
   stroke-width: 2.1;
+  opacity: 0.9;
 }
 
 .node {
   cursor: pointer;
+  opacity: 0.65;
   transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.node:hover,
+.node.connected,
+.node.selected {
+  opacity: 1;
 }
 
 .node text {
@@ -105,6 +123,10 @@
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.01em;
+  paint-order: stroke;
+  stroke: #06101c;
+  stroke-width: 4px;
+  pointer-events: none;
 }
 
 .node circle {
@@ -138,7 +160,8 @@
 .inspector {
   display: flex;
   flex-direction: column;
-  padding: 28px 24px 22px;
+  padding: 32px 24px 22px;
+  border-left: 1px solid rgba(87, 145, 190, 0.23);
 }
 
 .inspector > p {
@@ -159,6 +182,7 @@
 }
 
 .inspector > span {
+  display: block;
   color: #b1c4d6;
   font-size: 0.96rem;
   line-height: 1.7;
@@ -168,6 +192,11 @@
   display: grid;
   gap: 22px;
   margin: 26px 0 0;
+}
+
+.inspector dl > div {
+  padding: 18px 0;
+  border-top: 1px solid rgba(87, 145, 190, 0.23);
 }
 
 .inspector dt {
@@ -180,6 +209,9 @@
 
 .inspector dd {
   margin: 10px 0 0;
+  color: #f0d7a1;
+  font-size: 0.87rem;
+  line-height: 1.55;
 }
 
 .documents {
@@ -241,6 +273,28 @@
   }
 }
 
+@media (max-width: 850px) {
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .inspector {
+    border-left: 0;
+    border-top: 1px solid rgba(87, 145, 190, 0.23);
+  }
+
+  .graph {
+    min-height: 380px;
+  }
+}
+
 @media (max-width: 640px) {
   .section {
     width: min(100% - 20px, 100%);
@@ -249,6 +303,7 @@
 
   .header {
     gap: 16px;
+    padding: 20px;
   }
 
   .graph {
@@ -260,3 +315,18 @@
   }
 }
 
+@media (max-width: 550px) {
+  .header,
+  .legend,
+  .inspector {
+    padding: 20px;
+  }
+
+  .graph {
+    min-height: 280px;
+  }
+
+  .node text {
+    font-size: 18px;
+  }
+}
