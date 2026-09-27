@@ -171,12 +171,14 @@ export default function MirrorMeWorkspace() {
         role: "assistant",
         content: body.message,
         audit: body.audit,
+        sources: body.sources,
       };
       const interaction: StoredInteraction = {
         schemaVersion: "c1.mirrorme.interaction.v1",
         storedAt: new Date().toISOString(),
         request,
         response: body.message,
+        sources: body.sources,
         audit: body.audit,
       };
 
@@ -368,6 +370,14 @@ export default function MirrorMeWorkspace() {
               <div key={message.id} className={`${styles.message} ${styles[message.role]}`}>
                 <small>{message.role === "user" ? "You" : "MirrorME"}</small>
                 <p>{message.content}</p>
+                {message.sources?.length ? (
+                  <div className={styles.auditCard}>
+                    <small>Related Civilisation.One pages · project descriptions</small>
+                    <ul>{message.sources.map((source) => (
+                      <li key={source.href}><a href={source.href}>{source.title}</a></li>
+                    ))}</ul>
+                  </div>
+                ) : null}
                 {message.audit && (
                   <details className={styles.auditCard}>
                     <summary>Inspect response audit</summary>
