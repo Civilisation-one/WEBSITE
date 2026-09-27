@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
 import ThinLineKnowledgeGraph from "@/components/ThinLineKnowledgeGraph";
 
