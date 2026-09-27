@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { clearOpenAiKey, hasOpenAiKey, saveOpenAiKey } from "@/lib/mirrorme-provider-key";
 import SiteHeader from "@/components/SiteHeader";
 
 const providers = [
@@ -93,6 +94,30 @@ const orchestrationStages = [
 export default function ApiKeysRouter() {
   const [selectedProviderId, setSelectedProviderId] = useState("openai");
   const [policyId, setPolicyId] = useState<PolicyId>("verification");
+  const [keyDraft, setKeyDraft] = useState("");
+  const [keySaved, setKeySaved] = useState(false);
+  const [keyMessage, setKeyMessage] = useState("");
+
+  useEffect(() => setKeySaved(hasOpenAiKey()), []);
+
+  function handleSaveKey(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    try {
+      saveOpenAiKey(keyDraft);
+      setKeyDraft("");
+      setKeySaved(true);
+      setKeyMessage("Saved for this browser tab. MirrorME can now use OpenAI.");
+    } catch (error) {
+      setKeyMessage(error instanceof Error ? error.message : "Could not save key.");
+    }
+  }
+
+  function handleClearKey() {
+    clearOpenAiKey();
+    setKeyDraft("");
+    setKeySaved(false);
+    setKeyMessage("Key removed from this browser tab.");
+  }
   const selectedProvider =
     providers.find((provider) => provider.id === selectedProviderId) ?? providers[0];
   const policy = policies[policyId];
@@ -118,13 +143,13 @@ export default function ApiKeysRouter() {
               <span className="statusDot" aria-hidden="true" />
               <div>
                 <small>Prototype status</small>
-                <strong>No credentials connected</strong>
+                <strong>{keySaved ? "OpenAI key saved for this tab" : "No browser key saved"}</strong>
               </div>
             </div>
             <dl>
               <div>
                 <dt>Secret storage</dt>
-                <dd>Server vault required</dd>
+                <dd>Session storage in this tab; server environment supported</dd>
               </div>
               <div>
                 <dt>Execution authority</dt>
@@ -145,8 +170,8 @@ export default function ApiKeysRouter() {
               <h2 id="providers-title">Credential connections</h2>
             </div>
             <p>
-              Select a provider to inspect its intended role. This prototype never
-              asks for or stores secret values in the browser.
+              OpenAI can be connected to MirrorME for this browser tab. Other providers
+              remain reference entries.
             </p>
           </header>
 
@@ -168,7 +193,7 @@ export default function ApiKeysRouter() {
                     </span>
                     <span>
                       <strong>{provider.name}</strong>
-                      <small>Not configured</small>
+                      <small>{provider.id === "openai" && keySaved ? "Saved in this tab" : provider.id === "openai" ? "Not saved in this tab" : "Not connected"}</small>
                     </span>
                   </button>
                 );
@@ -198,13 +223,23 @@ export default function ApiKeysRouter() {
                 </div>
                 <div>
                   <dt>Connection state</dt>
-                  <dd>Not configured</dd>
+                  <dd>{selectedProvider.id === "openai" && keySaved ? "Saved in this tab for MirrorME" : "Not connected from this page"}</dd>
                 </div>
               </dl>
-              <p>
-                Connection must be implemented through authenticated server-side
-                secret storage with encryption, rotation, revocation, and audit.
-              </p>
+              {selectedProvider.id === "openai" ? (
+                <form className="providerKeyForm" onSubmit={handleSaveKey}>
+                  <label htmlFor="openai-key">OpenAI API key</label>
+                  <input id="openai-key" type="password" autoComplete="off" spellCheck={false}
+                    value={keyDraft} onChange={(event) => setKeyDraft(event.target.value)}
+                    placeholder={keySaved ? "Enter a new key to replace" : "Enter key"} maxLength={512} />
+                  <div className="providerKeyActions">
+                    <button type="submit" disabled={!keyDraft.trim()}>Save for this tab</button>
+                    {keySaved && <button type="button" onClick={handleClearKey}>Remove key</button>}
+                  </div>
+                  <p role="status">{keyMessage}</p>
+                  <p>Saved in this browser tab’s session storage, not an encrypted vault. Scripts on this origin can access it. MirrorME sends the key to this site’s API and sends goal memory and chat to OpenAI when routing. Closing the tab or removing the key clears it. For a deployed site, configure OPENAI_API_KEY on the server and use authenticated secret storage before offering persistent keys.</p>
+                </form>
+              ) : <p>Provider connection is not implemented. The reference is informational.</p>}
             </article>
           </div>
         </section>
@@ -313,7 +348,7 @@ export default function ApiKeysRouter() {
 
       <footer className="siteFooter">
         <span>© 2026 Civilisation.One</span>
-        <span>Prototype · Secrets never enter the browser</span>
+        <span>Prototype · Tab-scoped OpenAI key</span>
       </footer>
     </div>
   );

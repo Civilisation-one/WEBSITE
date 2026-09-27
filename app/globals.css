@@ -2067,3 +2067,47 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* Browser-tab provider connection */
+.providerKeyForm {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+}
+.providerKeyForm label {
+  color: var(--gold-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.providerKeyForm input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  color: var(--text);
+  font: inherit;
+}
+.providerKeyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.providerKeyActions button {
+  padding: 10px 14px;
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  background: var(--surface-strong);
+  cursor: pointer;
+}
+.providerKeyActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.providerKeyForm p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.6;
+}

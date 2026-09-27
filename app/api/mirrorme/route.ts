@@ -225,6 +225,7 @@ export async function GET() {
     schemaVersion: "c1.mirrorme.router.status.v1",
     status: "ready",
     providerConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+    browserSessionKeySupported: true,
     fallbackEnabled: process.env.MIRRORME_FALLBACK_MODE !== "disabled",
     authentication: "local-prototype-session",
     persistence: "consented-browser-localStorage",
@@ -262,7 +263,15 @@ export async function POST(request: NextRequest) {
 
   const roles = selectRoles(validated.data);
   const sources = findWebsiteSources(validated.data.messages.at(-1)?.content ?? "");
-  const apiKey = process.env.OPENAI_API_KEY?.trim();
+  const suppliedKey = request.headers.get("x-mirrorme-provider-key")?.trim();
+  if (suppliedKey && (suppliedKey.length > 512 || /[\r\n]/.test(suppliedKey))) {
+    return NextResponse.json({ error: "Invalid provider key.", code: "INVALID_PROVIDER_KEY" }, { status: 400 });
+  }
+  const origin = request.headers.get("origin");
+  if (suppliedKey && (!origin || origin !== request.nextUrl.origin)) {
+    return NextResponse.json({ error: "Provider key requires a same-origin request.", code: "ORIGIN_REQUIRED" }, { status: 403 });
+  }
+  const apiKey = suppliedKey || process.env.OPENAI_API_KEY?.trim();
   let provider: ProviderResult;
 
   if (!apiKey) {
