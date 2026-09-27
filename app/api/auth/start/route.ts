@@ -23,6 +23,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Passwordless start failed", error);
-    return NextResponse.json({ error: "Sign-in email unavailable. Try again later." }, { status: 503 });
+    if (error instanceof Error && error.message.includes("HTTP 429")) {
+      return NextResponse.json(
+        { error: "Email sending limit reached. Wait before requesting another sign-in link." },
+        { status: 429 },
+      );
+    }
+    return NextResponse.json(
+      { error: "Sign-in email unavailable. The email provider or its configuration needs attention." },
+      { status: 503 },
+    );
   }
 }
