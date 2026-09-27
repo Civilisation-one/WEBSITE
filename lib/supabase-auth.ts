@@ -26,13 +26,16 @@ function headers(accessToken?: string) {
 
 export async function requestMagicLink(email: string, redirectTo: string) {
   const { url } = config();
-  const response = await fetch(`${url}/auth/v1/otp`, {
+  const response = await fetch(`${url}/auth/v1/otp?redirect_to=${encodeURIComponent(redirectTo)}`, {
     method: "POST",
     headers: headers(),
-    body: JSON.stringify({ email, create_user: true, email_redirect_to: redirectTo }),
+    body: JSON.stringify({ email, create_user: true }),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error("The sign-in email could not be sent");
+  if (!response.ok) {
+    // Keep provider response bodies out of logs; they may contain user details.
+    throw new Error(`Supabase OTP request failed (HTTP ${response.status})`);
+  }
 }
 
 export async function refreshAccessToken(refreshToken: string): Promise<RefreshedSession> {
