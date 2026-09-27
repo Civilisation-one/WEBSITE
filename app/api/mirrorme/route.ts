@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import type { ProviderId } from "@/lib/mirrorme-provider-key";
 import { findWebsiteSources, type WebsiteSource } from "@/lib/mirrorme-website-sources";
 import type {
   MirrorMeMemory,
@@ -153,13 +154,7 @@ function localRulesResponse(request: ValidatedRequest, sources: WebsiteSource[],
   };
 }
 
-async function openAiResponse(
-  request: ValidatedRequest,
-  roles: string[],
-  sources: WebsiteSource[],
-  apiKey: string,
-): Promise<ProviderResult> {
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-5-mini";
+function providerInstructions(request: ValidatedRequest, roles: string[], sources: WebsiteSource[]) {
   const memoryContext = {
     preferredName: request.memory.name,
     broadLocation: request.memory.location,
@@ -177,6 +172,18 @@ async function openAiResponse(
     `Consented goal-memory context: ${JSON.stringify(memoryContext)}`,
     `Relevant Civilisation.One website excerpts (project descriptions, not verified evidence; cite exact page paths when used): ${JSON.stringify(sources.map(({ title, href, summary }) => ({ title, href, summary })))}`,
   ].join("\n");
+
+  return instructions;
+}
+
+async function openAiResponse(
+  request: ValidatedRequest,
+  roles: string[],
+  sources: WebsiteSource[],
+  apiKey: string,
+): Promise<ProviderResult> {
+  const model = process.env.OPENAI_MODEL?.trim() || "gpt-5-mini";
+  const instructions = providerInstructions(request, roles, sources);
 
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
@@ -220,12 +227,84 @@ async function openAiResponse(
   };
 }
 
+type ChatResult = { choices?: Array<{ message?: { content?: string } }> };
+type AnthropicResult = { content?: Array<{ type?: string; text?: string }> };
+type GeminiResult = { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+
+async function otherProviderResponse(
+  provider: Exclude<ProviderId, "openai">,
+  request: ValidatedRequest,
+  roles: string[],
+  sources: WebsiteSource[],
+  apiKey?: string,
+): Promise<ProviderResult> {
+  const instructions = providerInstructions(request, roles, sources);
+  const messages = request.messages.map(({ role, content }) => ({ role, content }));
+  let url: string;
+  let model: string;
+  let headers: Record<string, string> = { "content-type": "application/json" };
+  let payload: unknown;
+  if (provider === "anthropic") {
+    model = process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-4-5";
+    url = "https://api.anthropic.com/v1/messages";
+    headers = { ...headers, "x-api-key": apiKey!, "anthropic-version": "2023-06-01" };
+    payload = { model, max_tokens: 1024, system: instructions, messages };
+  } else if (provider === "gemini") {
+    model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    headers["x-goog-api-key"] = apiKey!;
+    payload = {
+      systemInstruction: { parts: [{ text: instructions }] },
+      contents: messages.map(({ role, content }) => ({
+        role: role === "assistant" ? "model" : "user",
+        parts: [{ text: content }],
+      })),
+    };
+  } else if (provider === "local") {
+    model = process.env.OLLAMA_MODEL?.trim() || "llama3.2:3b";
+    const configured = process.env.OLLAMA_BASE_URL?.trim();
+    if (!configured) throw new Error("Local provider not configured.");
+    const base = new URL(configured);
+    if (base.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(base.hostname) ||
+      base.username || base.password || base.pathname !== "/" || base.search || base.hash) {
+      throw new Error("Local provider URL must be a loopback HTTP origin.");
+    }
+    url = new URL("/api/chat", base).toString();
+    payload = { model, stream: false, messages: [{ role: "system", content: instructions }, ...messages] };
+  } else {
+    model = provider === "xai"
+      ? process.env.XAI_MODEL?.trim() || "grok-4-fast-non-reasoning"
+      : process.env.DEEPSEEK_MODEL?.trim() || "deepseek-chat";
+    url = provider === "xai"
+      ? "https://api.x.ai/v1/chat/completions"
+      : "https://api.deepseek.com/chat/completions";
+    headers.authorization = `Bearer ${apiKey}`;
+    payload = { model, messages: [{ role: "system", content: instructions }, ...messages] };
+  }
+  const response = await fetch(url, {
+    method: "POST", headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(30_000),
+  });
+  if (!response.ok) throw new Error("Model provider request failed.");
+  const data: unknown = await response.json();
+  const result = data as ChatResult & AnthropicResult & GeminiResult & { message?: { content?: string } };
+  const message = provider === "anthropic"
+    ? result.content?.filter((part) => part.type === "text").map((part) => part.text ?? "").join("\n")
+    : provider === "gemini"
+      ? result.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("\n")
+      : provider === "local"
+        ? result.message?.content
+        : result.choices?.[0]?.message?.content;
+  if (typeof message !== "string" || !message.trim()) throw new Error("Model provider returned no text.");
+  return { message: message.trim(), providerMode: provider, model, verification: "not-run" };
+}
+
 export async function GET() {
   return NextResponse.json({
     schemaVersion: "c1.mirrorme.router.status.v1",
     status: "ready",
     providerConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
     browserSessionKeySupported: true,
+    supportedProviders: ["openai", "anthropic", "gemini", "xai", "deepseek", "local"],
     fallbackEnabled: process.env.MIRRORME_FALLBACK_MODE !== "disabled",
     authentication: "local-prototype-session",
     persistence: "consented-browser-localStorage",
@@ -263,34 +342,41 @@ export async function POST(request: NextRequest) {
 
   const roles = selectRoles(validated.data);
   const sources = findWebsiteSources(validated.data.messages.at(-1)?.content ?? "");
+  const selection = request.headers.get("x-mirrorme-provider") || "openai";
+  if (!["openai", "anthropic", "gemini", "xai", "deepseek", "local"].includes(selection)) {
+    return NextResponse.json({ error: "Unsupported provider.", code: "INVALID_PROVIDER" }, { status: 400 });
+  }
+  const selected = selection as ProviderId;
   const suppliedKey = request.headers.get("x-mirrorme-provider-key")?.trim();
-  if (suppliedKey && (suppliedKey.length > 512 || /[\r\n]/.test(suppliedKey))) {
+  if (suppliedKey && (selected === "local" || suppliedKey.length > 512 || /[\r\n]/.test(suppliedKey))) {
     return NextResponse.json({ error: "Invalid provider key.", code: "INVALID_PROVIDER_KEY" }, { status: 400 });
   }
   const origin = request.headers.get("origin");
   if (suppliedKey && (!origin || origin !== request.nextUrl.origin)) {
     return NextResponse.json({ error: "Provider key requires a same-origin request.", code: "ORIGIN_REQUIRED" }, { status: 403 });
   }
-  const apiKey = suppliedKey || process.env.OPENAI_API_KEY?.trim();
+  const configuredKeys: Record<Exclude<ProviderId, "local">, string | undefined> = {
+    openai: process.env.OPENAI_API_KEY?.trim(),
+    anthropic: process.env.ANTHROPIC_API_KEY?.trim(),
+    gemini: process.env.GEMINI_API_KEY?.trim(),
+    xai: process.env.XAI_API_KEY?.trim(),
+    deepseek: process.env.DEEPSEEK_API_KEY?.trim(),
+  };
+  const apiKey = selected === "local" ? undefined : suppliedKey || configuredKeys[selected];
   let provider: ProviderResult;
-
-  if (!apiKey) {
+  if (!apiKey && (selected !== "local" || !process.env.OLLAMA_BASE_URL?.trim())) {
     if (process.env.MIRRORME_FALLBACK_MODE === "disabled") {
-      return NextResponse.json(
-        { error: "MirrorME model provider is not configured.", code: "PROVIDER_NOT_CONFIGURED" },
-        { status: 503 },
-      );
+      return NextResponse.json({ error: "MirrorME model provider is not configured.", code: "PROVIDER_NOT_CONFIGURED" }, { status: 503 });
     }
     provider = localRulesResponse(validated.data, sources);
   } else {
     try {
-      provider = await openAiResponse(validated.data, roles, sources, apiKey);
+      provider = selected === "openai"
+        ? await openAiResponse(validated.data, roles, sources, apiKey!)
+        : await otherProviderResponse(selected, validated.data, roles, sources, apiKey);
     } catch {
       if (process.env.MIRRORME_FALLBACK_MODE === "disabled") {
-        return NextResponse.json(
-          { error: "MirrorME model provider is temporarily unavailable.", code: "PROVIDER_UNAVAILABLE" },
-          { status: 502 },
-        );
+        return NextResponse.json({ error: "MirrorME model provider is temporarily unavailable.", code: "PROVIDER_UNAVAILABLE" }, { status: 502 });
       }
       provider = localRulesResponse(validated.data, sources, true);
     }

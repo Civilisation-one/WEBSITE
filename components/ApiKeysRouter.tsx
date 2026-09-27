@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-import { clearOpenAiKey, hasOpenAiKey, saveOpenAiKey } from "@/lib/mirrorme-provider-key";
+import { clearProviderKey, readProviderKey, readSelectedProvider, saveProviderKey, saveSelectedProvider, type ProviderId, type RemoteProvider } from "@/lib/mirrorme-provider-key";
 import SiteHeader from "@/components/SiteHeader";
 
 const providers = [
@@ -95,27 +95,39 @@ export default function ApiKeysRouter() {
   const [selectedProviderId, setSelectedProviderId] = useState("openai");
   const [policyId, setPolicyId] = useState<PolicyId>("verification");
   const [keyDraft, setKeyDraft] = useState("");
-  const [keySaved, setKeySaved] = useState(false);
+  const [savedProviders, setSavedProviders] = useState<ProviderId[]>([]);
   const [keyMessage, setKeyMessage] = useState("");
 
-  useEffect(() => setKeySaved(hasOpenAiKey()), []);
+  useEffect(() => {
+    setSavedProviders(providers.filter((provider) => provider.id !== "local" && readProviderKey(provider.id)).map((provider) => provider.id));
+    setSelectedProviderId(readSelectedProvider());
+  }, []);
+
+  function handleSelectProvider(provider: ProviderId) {
+    setSelectedProviderId(provider);
+    setKeyDraft("");
+    setKeyMessage("");
+    try { saveSelectedProvider(provider); } catch (error) { setKeyMessage(error instanceof Error ? error.message : "Could not save selection."); }
+  }
 
   function handleSaveKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      saveOpenAiKey(keyDraft);
+      if (selectedProviderId === "local") return;
+      saveProviderKey(selectedProviderId as RemoteProvider, keyDraft);
       setKeyDraft("");
-      setKeySaved(true);
-      setKeyMessage("Saved for this browser tab. MirrorME can now use OpenAI.");
+      setSavedProviders((current) => [...new Set([...current, selectedProviderId as ProviderId])]);
+      setKeyMessage("Key saved for this tab. MirrorME will use the selected provider.");
     } catch (error) {
       setKeyMessage(error instanceof Error ? error.message : "Could not save key.");
     }
   }
 
   function handleClearKey() {
-    clearOpenAiKey();
+    if (selectedProviderId === "local") return;
+    clearProviderKey(selectedProviderId as RemoteProvider);
     setKeyDraft("");
-    setKeySaved(false);
+    setSavedProviders((current) => current.filter((provider) => provider !== selectedProviderId));
     setKeyMessage("Key removed from this browser tab.");
   }
   const selectedProvider =
@@ -143,7 +155,7 @@ export default function ApiKeysRouter() {
               <span className="statusDot" aria-hidden="true" />
               <div>
                 <small>Prototype status</small>
-                <strong>{keySaved ? "OpenAI key saved for this tab" : "No browser key saved"}</strong>
+                <strong>{savedProviders.length ? `${savedProviders.length} provider key(s) saved for this tab` : "No browser key saved"}</strong>
               </div>
             </div>
             <dl>
@@ -170,8 +182,8 @@ export default function ApiKeysRouter() {
               <h2 id="providers-title">Credential connections</h2>
             </div>
             <p>
-              OpenAI can be connected to MirrorME for this browser tab. Other providers
-              remain reference entries.
+              Select a provider and save its key for this browser tab. MirrorME uses the
+              selected provider for requests. Local Ollama uses server configuration.
             </p>
           </header>
 
@@ -186,14 +198,14 @@ export default function ApiKeysRouter() {
                     type="button"
                     className={`providerCard${selected ? " selected" : ""}`}
                     aria-pressed={selected}
-                    onClick={() => setSelectedProviderId(provider.id)}
+                    onClick={() => handleSelectProvider(provider.id)}
                   >
                     <span className="providerMonogram" aria-hidden="true">
                       {provider.shortName}
                     </span>
                     <span>
                       <strong>{provider.name}</strong>
-                      <small>{provider.id === "openai" && keySaved ? "Saved in this tab" : provider.id === "openai" ? "Not saved in this tab" : "Not connected"}</small>
+                      <small>{provider.id === "local" ? "Server configured" : savedProviders.includes(provider.id) ? "Saved in this tab" : "Not saved in this tab"}</small>
                     </span>
                   </button>
                 );
@@ -223,23 +235,23 @@ export default function ApiKeysRouter() {
                 </div>
                 <div>
                   <dt>Connection state</dt>
-                  <dd>{selectedProvider.id === "openai" && keySaved ? "Saved in this tab for MirrorME" : "Not connected from this page"}</dd>
+                  <dd>{selectedProvider.id === "local" ? "Requires OLLAMA_BASE_URL on server" : savedProviders.includes(selectedProvider.id) ? "Saved in this tab for MirrorME" : "Not saved in this tab"}</dd>
                 </div>
               </dl>
-              {selectedProvider.id === "openai" ? (
+              {selectedProvider.id !== "local" ? (
                 <form className="providerKeyForm" onSubmit={handleSaveKey}>
-                  <label htmlFor="openai-key">OpenAI API key</label>
-                  <input id="openai-key" type="password" autoComplete="off" spellCheck={false}
+                  <label htmlFor="provider-key">{selectedProvider.name} API key</label>
+                  <input id="provider-key" type="password" autoComplete="off" spellCheck={false}
                     value={keyDraft} onChange={(event) => setKeyDraft(event.target.value)}
-                    placeholder={keySaved ? "Enter a new key to replace" : "Enter key"} maxLength={512} />
+                    placeholder={savedProviders.includes(selectedProvider.id) ? "Enter a new key to replace" : "Enter key"} maxLength={512} />
                   <div className="providerKeyActions">
                     <button type="submit" disabled={!keyDraft.trim()}>Save for this tab</button>
-                    {keySaved && <button type="button" onClick={handleClearKey}>Remove key</button>}
+                    {savedProviders.includes(selectedProvider.id) && <button type="button" onClick={handleClearKey}>Remove key</button>}
                   </div>
                   <p role="status">{keyMessage}</p>
-                  <p>Saved in this browser tab’s session storage, not an encrypted vault. Scripts on this origin can access it. MirrorME sends the key to this site’s API and sends goal memory and chat to OpenAI when routing. Closing the tab or removing the key clears it. For a deployed site, configure OPENAI_API_KEY on the server and use authenticated secret storage before offering persistent keys.</p>
+                  <p>Saved in this browser tab’s session storage, not an encrypted vault. Scripts on this origin can access it. MirrorME sends the selected key to this site’s API and sends goal memory and chat to the selected provider. Closing the tab or removing the key clears it. For deployment, use authenticated server-side secret storage before offering persistent keys.</p>
                 </form>
-              ) : <p>Provider connection is not implemented. The reference is informational.</p>}
+              ) : <p>Set OLLAMA_BASE_URL on the server to a trusted loopback Ollama endpoint, and optionally OLLAMA_MODEL. Selecting Local routes MirrorME to that server. No browser key is needed.</p>}
             </article>
           </div>
         </section>
@@ -348,7 +360,7 @@ export default function ApiKeysRouter() {
 
       <footer className="siteFooter">
         <span>© 2026 Civilisation.One</span>
-        <span>Prototype · Tab-scoped OpenAI key</span>
+        <span>Prototype · Tab-scoped provider keys</span>
       </footer>
     </div>
   );

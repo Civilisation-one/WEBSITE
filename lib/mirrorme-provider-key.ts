@@ -1,37 +1,57 @@
-const KEY = "c1.mirrorme.openai-api-key.tab.v1";
+export const remoteProviders = ["openai", "anthropic", "gemini", "xai", "deepseek"] as const;
+export type RemoteProvider = (typeof remoteProviders)[number];
+export type ProviderId = RemoteProvider | "local";
 
-export function hasOpenAiKey() {
-  try {
-    return Boolean(sessionStorage.getItem(KEY));
-  } catch {
-    return false;
-  }
+const prefix = "c1.mirrorme.provider-key.tab.v1.";
+const selectedKey = "c1.mirrorme.selected-provider.tab.v1";
+
+function isRemoteProvider(value: string): value is RemoteProvider {
+  return remoteProviders.some((id) => id === value);
 }
 
-export function readOpenAiKey() {
+export function readProviderKey(provider: ProviderId) {
+  if (provider === "local") return null;
   try {
-    return sessionStorage.getItem(KEY)?.trim() || null;
+    return sessionStorage.getItem(prefix + provider)?.trim() ||
+      (provider === "openai" ? sessionStorage.getItem("c1.mirrorme.openai-api-key.tab.v1")?.trim() : null) || null;
   } catch {
     return null;
   }
 }
 
-export function saveOpenAiKey(value: string) {
+export function saveProviderKey(provider: RemoteProvider, value: string) {
   const key = value.trim();
-  if (!key || key.length > 512 || /[\r\n]/.test(key)) {
-    throw new Error("Enter a valid OpenAI API key (up to 512 characters).");
-  }
+  if (!key || key.length > 512 || /[\r\n]/.test(key)) throw new Error("Enter a valid API key (up to 512 characters).");
   try {
-    sessionStorage.setItem(KEY, key);
+    sessionStorage.setItem(prefix + provider, key);
+    if (provider === "openai") sessionStorage.removeItem("c1.mirrorme.openai-api-key.tab.v1");
   } catch {
     throw new Error("Session storage is unavailable. The key was not saved.");
   }
 }
 
-export function clearOpenAiKey() {
+export function clearProviderKey(provider: RemoteProvider) {
   try {
-    sessionStorage.removeItem(KEY);
+    sessionStorage.removeItem(prefix + provider);
+    if (provider === "openai") sessionStorage.removeItem("c1.mirrorme.openai-api-key.tab.v1");
   } catch {
-    // Session storage may be disabled by the browser.
+    // Session storage may be disabled.
+  }
+}
+
+export function readSelectedProvider(): ProviderId {
+  try {
+    const value = sessionStorage.getItem(selectedKey);
+    return value && (isRemoteProvider(value) || value === "local") ? value : "openai";
+  } catch {
+    return "openai";
+  }
+}
+
+export function saveSelectedProvider(provider: ProviderId) {
+  try {
+    sessionStorage.setItem(selectedKey, provider);
+  } catch {
+    throw new Error("Session storage is unavailable. Provider selection was not saved.");
   }
 }
