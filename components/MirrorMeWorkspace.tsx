@@ -259,7 +259,7 @@ export default function MirrorMeWorkspace() {
 
   if (!session) {
     return (
-      <section className={styles.onboarding} aria-labelledby="local-session-title">
+      <section className={`${styles.onboarding} ${styles.sessionEntry}`} aria-labelledby="local-session-title">
         <div className={styles.onboardingIntro}>
           <p className={styles.sectionLabel}>Browser-local prototype</p>
           <h2 id="local-session-title">Start a MirrorME session</h2>
