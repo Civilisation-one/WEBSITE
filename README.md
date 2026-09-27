@@ -1,5 +1,5 @@
 # WEBSITE
-![Uploading image.png…]()
+<img width="3840" height="1080" alt="image" src="https://github.com/user-attachments/assets/5a6ec8ad-a90b-40a7-a9a0-69b52b542bdd" />
 
 [![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)]()
