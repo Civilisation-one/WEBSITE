@@ -21,6 +21,7 @@ import {
   storeInteraction,
 } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
+import { readOpenAiKey } from "@/lib/mirrorme-provider-key";
 
 const emptyDraft: MirrorMeMemoryDraft = {
   name: "",
@@ -145,9 +146,10 @@ export default function MirrorMeWorkspace() {
     setError("");
 
     try {
+      const apiKey = readOpenAiKey();
       const response = await fetch("/api/mirrorme", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...(apiKey ? { "x-mirrorme-provider-key": apiKey } : {}) },
         body: JSON.stringify({
           schemaVersion: "c1.mirrorme.router.request.v1",
           session: { sessionId: session.sessionId },
@@ -437,7 +439,7 @@ export default function MirrorMeWorkspace() {
               placeholder="What is the smallest useful step I can take this week?"
             />
             <div>
-              <span>No actions are executed. Memory is attached as provenance.</span>
+              <span>No actions are executed. Goal memory and chat are sent to this site’s API; when OpenAI is configured (in this tab or on the server), the API sends them to OpenAI.</span>
               <button type="submit" disabled={!input.trim() || submitting}>
                 {submitting ? "Routing…" : "Route request"}
               </button>
