@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import type {
   ChatMessage,
@@ -18,6 +17,7 @@ import {
   readMemory,
   readSession,
   saveMemory,
+  startSession,
   storeInteraction,
 } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
@@ -63,7 +63,6 @@ function shortValue(value: string) {
 }
 
 export default function MirrorMeWorkspace() {
-  const router = useRouter();
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<MirrorMeSession | null>(null);
   const [memory, setMemory] = useState<MirrorMeMemory | null>(null);
@@ -80,7 +79,7 @@ export default function MirrorMeWorkspace() {
   useEffect(() => {
     const activeSession = readSession();
     if (!activeSession) {
-      router.replace("/login");
+      setReady(true);
       return;
     }
 
@@ -91,7 +90,7 @@ export default function MirrorMeWorkspace() {
     setInteractions(readInteractions());
     setMessages(storedMemory ? [welcomeMessage(storedMemory)] : []);
     setReady(true);
-  }, [router]);
+  }, []);
 
   const latestAudit = useMemo(
     () => messages.findLast((message) => Boolean(message.audit))?.audit,
@@ -218,7 +217,20 @@ export default function MirrorMeWorkspace() {
 
   function handleEndSession() {
     endSession();
-    router.push("/login");
+    setSession(null);
+    setMessages([]);
+    setError("");
+  }
+
+  function handleStartSession() {
+    const newSession = startSession();
+    const storedMemory = readMemory();
+    setSession(newSession);
+    setMemory(storedMemory);
+    setDraft(storedMemory ? memoryToDraft(storedMemory) : emptyDraft);
+    setInteractions(readInteractions());
+    setMessages(storedMemory ? [welcomeMessage(storedMemory)] : []);
+    setError("");
   }
 
   function exportAuditLog() {
@@ -241,8 +253,25 @@ export default function MirrorMeWorkspace() {
     URL.revokeObjectURL(url);
   }
 
-  if (!ready || !session) {
+  if (!ready) {
     return <div className={styles.loading}>Checking local session…</div>;
+  }
+
+  if (!session) {
+    return (
+      <section className={styles.onboarding} aria-labelledby="local-session-title">
+        <div className={styles.onboardingIntro}>
+          <p className={styles.sectionLabel}>Browser-local prototype</p>
+          <h2 id="local-session-title">Start a MirrorME session</h2>
+          <p>This workspace stores consented goal memory in this browser. A local session is not a QID account or proof of identity.</p>
+          <div className={styles.boundaryNote}>
+            <strong>Privacy boundary</strong>
+            <span>Avoid passwords, health records, financial details and precise addresses. You can erase local memory from the workspace.</span>
+          </div>
+          <button type="button" onClick={handleStartSession}>Start local MirrorME</button>
+        </div>
+      </section>
+    );
   }
 
   if (!memory || editingMemory) {
