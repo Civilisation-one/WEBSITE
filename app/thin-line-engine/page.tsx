@@ -4,17 +4,40 @@ import ThinLineKnowledgeGraph from "@/components/ThinLineKnowledgeGraph";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-export const metadata: Metadata = {
   title: "The Thin Line Engine | Thin Line Theory & Knowledge",
   description:
     "A research prototype mapping distinction, persistence, topology, information and constrained dynamics. Explore the Thin Line research model, its mathematics, test programme and open questions.",
 };
 
 const concepts = [
-  { number: "01", title: "Distinction", status: "Definition", body: "Declare observables and a comparison rule before measuring a difference. A distinction is an operational statement about states, not evidence of a new force." },
-  { number: "02", title: "Persistence", status: "Measurable quantity", body: "Measure how long a record or pattern survives a stated perturbation. Report lifetime, recovery and uncertainty against matched controls." },
-  { number: "03", title: "Relations & topology", status: "Known mathematics", body: "Represent interactions on a graph or cell complex. Cycles, holonomy and Z₂ sectors give precise mathematical structures without assuming emergent spacetime." },
-  { number: "04", title: "Information flow", status: "Proposed test", body: "Conditional mutual information can test whether one observable predicts a later basin transition beyond the target's own history." },
+  {
+    number: "01",
+    title: "Distinction",
+    status: "Definition",
+    body:
+      "Declare observables and a comparison rule before measuring a difference. A distinction is an operational statement about states, not evidence of a new force.",
+  },
+  {
+    number: "02",
+    title: "Persistence",
+    status: "Measurable quantity",
+    body:
+      "Measure how long a record or pattern survives a stated perturbation. Report lifetime, recovery and uncertainty against matched controls.",
+  },
+  {
+    number: "03",
+    title: "Relations & topology",
+    status: "Known mathematics",
+    body:
+      "Represent interactions on a graph or cell complex. Cycles, holonomy and Z₂ sectors give precise mathematical structures without assuming emergent spacetime.",
+  },
+  {
+    number: "04",
+    title: "Information flow",
+    status: "Proposed test",
+    body:
+      "Conditional mutual information can test whether one observable predicts a later basin transition beyond the target's own history.",
+  },
 ];
 
 const stages = [
@@ -28,10 +51,13 @@ export default function ThinLineEnginePage() {
   return (
     <div className="siteFrame">
       <SiteHeader />
+
       <main className={styles.main}>
         <header className={styles.hero}>
           <p className="eyebrow">03 · Research prototype</p>
-          <h1>The Thin Line <em>Engine</em></h1>
+          <h1>
+            The Thin Line <em>Engine</em>
+          </h1>
           <p className={styles.lead}>
             A scientific map of distinction, persistence, topology, information,
             and constrained dynamics—clearly separating definitions, known
@@ -41,7 +67,9 @@ export default function ThinLineEnginePage() {
             <a href="#knowledge-map">Explore the knowledge map ↓</a>
             <a href="#research-status">View research status ↓</a>
           </div>
-          <div className={styles.heroMark} aria-hidden="true"><span /></div>
+          <div className={styles.heroMark} aria-hidden="true">
+            <span />
+          </div>
         </header>
 
         <section className={styles.intro} aria-labelledby="theory-title">
@@ -92,7 +120,11 @@ export default function ThinLineEnginePage() {
           </div>
         </section>
 
-        <section id="research-status" className={styles.research} aria-labelledby="research-title">
+        <section
+          id="research-status"
+          className={styles.research}
+          aria-labelledby="research-title"
+        >
           <div className={styles.researchHead}>
             <p className="eyebrow">Evidence pathway</p>
             <h2 id="research-title">What would count as progress?</h2>
@@ -102,6 +134,7 @@ export default function ThinLineEnginePage() {
               result.
             </p>
           </div>
+
           <ol>
             {stages.map((stage, index) => (
               <li key={stage.title}>
@@ -111,6 +144,7 @@ export default function ThinLineEnginePage() {
               </li>
             ))}
           </ol>
+
           <details className={styles.openQuestion}>
             <summary>
               Open physical claims <span>+</span>
