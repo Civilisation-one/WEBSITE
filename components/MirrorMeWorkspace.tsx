@@ -21,7 +21,7 @@ import {
   storeInteraction,
 } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
-import { readOpenAiKey } from "@/lib/mirrorme-provider-key";
+import { readProviderKey, readSelectedProvider } from "@/lib/mirrorme-provider-key";
 
 const emptyDraft: MirrorMeMemoryDraft = {
   name: "",
@@ -146,10 +146,11 @@ export default function MirrorMeWorkspace() {
     setError("");
 
     try {
-      const apiKey = readOpenAiKey();
+      const selectedProvider = readSelectedProvider();
+      const apiKey = readProviderKey(selectedProvider);
       const response = await fetch("/api/mirrorme", {
         method: "POST",
-        headers: { "content-type": "application/json", ...(apiKey ? { "x-mirrorme-provider-key": apiKey } : {}) },
+        headers: { "content-type": "application/json", "x-mirrorme-provider": selectedProvider, ...(apiKey ? { "x-mirrorme-provider-key": apiKey } : {}) },
         body: JSON.stringify({
           schemaVersion: "c1.mirrorme.router.request.v1",
           session: { sessionId: session.sessionId },
@@ -439,7 +440,7 @@ export default function MirrorMeWorkspace() {
               placeholder="What is the smallest useful step I can take this week?"
             />
             <div>
-              <span>No actions are executed. Goal memory and chat are sent to this site’s API; when OpenAI is configured (in this tab or on the server), the API sends them to OpenAI.</span>
+              <span>No actions are executed. Goal memory and chat are sent to this site’s API; when a selected external provider is configured, the API sends them to that provider.</span>
               <button type="submit" disabled={!input.trim() || submitting}>
                 {submitting ? "Routing…" : "Route request"}
               </button>
