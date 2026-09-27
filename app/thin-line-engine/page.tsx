@@ -4,7 +4,6 @@ import ThinLineKnowledgeGraph from "@/components/ThinLineKnowledgeGraph";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
-export const metadata: Metadata = {
   title: "The Thin Line Engine | Thin Line Theory & Knowledge",
   description:
     "A research prototype mapping distinction, persistence, topology, information and constrained dynamics. Explore the Thin Line research model, its mathematics, test programme and open questions.",
