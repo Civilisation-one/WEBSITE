@@ -10,6 +10,7 @@ const navigation = [
   { href: "/depin", label: "DePIN" },
   { href: "/thin-line-engine", label: "The Thin Line Engine" },
   { href: "/mirrorme", label: "MirrorME" },
+  { href: "/login", label: "QID Register" },
   { href: "/vireax", label: "VIREÁX" },
   { href: "/dashboard/civscore", label: "CivScore" },
 ] as const;
