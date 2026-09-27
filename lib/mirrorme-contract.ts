@@ -49,6 +49,11 @@ export type RouterAudit = {
     selectedRoles: string[];
     providerMode:
       | "openai"
+      | "anthropic"
+      | "gemini"
+      | "xai"
+      | "deepseek"
+      | "local"
       | "local-rules"
       | "local-rules-after-provider-error";
     model: string;
