@@ -29,6 +29,7 @@ export type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   audit?: RouterAudit;
+  sources?: WebsiteSourceReference[];
 };
 
 export type RouterAudit = {
@@ -77,5 +78,6 @@ export type StoredInteraction = {
   storedAt: string;
   request: string;
   response: string;
+  sources?: WebsiteSourceReference[];
   audit: RouterAudit;
 };
