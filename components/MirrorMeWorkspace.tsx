@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type {
   ChatMessage,
   MirrorMeMemory,
@@ -21,7 +21,7 @@ import {
   storeInteraction,
 } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
-import { readProviderKey, readSelectedProvider } from "@/lib/mirrorme-provider-key";
+import { getProviderSnapshot, getServerProviderSnapshot, readProviderKey, readSelectedProvider, subscribeProviderChanges } from "@/lib/mirrorme-provider-key";
 
 const emptyDraft: MirrorMeMemoryDraft = {
   name: "",
@@ -65,6 +65,7 @@ function shortValue(value: string) {
 
 export default function MirrorMeWorkspace() {
   const [ready, setReady] = useState(false);
+  const selectedProvider = useSyncExternalStore(subscribeProviderChanges, getProviderSnapshot, getServerProviderSnapshot).split("|")[0];
   const [session, setSession] = useState<MirrorMeSession | null>(null);
   const [memory, setMemory] = useState<MirrorMeMemory | null>(null);
   const [draft, setDraft] = useState<MirrorMeMemoryDraft>(emptyDraft);
@@ -431,7 +432,7 @@ export default function MirrorMeWorkspace() {
           </div>
 
           <form className={styles.promptForm} onSubmit={handleRouterRequest}>
-            <label htmlFor="mirrorme-request">Router request</label>
+            <label htmlFor="mirrorme-request">Router request · {selectedProvider} selected (<a href="/api-keys">change provider</a>)</label>
             <textarea
               id="mirrorme-request"
               value={input}

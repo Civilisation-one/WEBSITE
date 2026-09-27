@@ -1,7 +1,7 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
-import { clearProviderKey, readProviderKey, readSelectedProvider, saveProviderKey, saveSelectedProvider, type ProviderId, type RemoteProvider } from "@/lib/mirrorme-provider-key";
+import { type FormEvent, useState, useSyncExternalStore } from "react";
+import { clearProviderKey, getProviderSnapshot, getServerProviderSnapshot, saveProviderKey, saveSelectedProvider, subscribeProviderChanges, type ProviderId, type RemoteProvider } from "@/lib/mirrorme-provider-key";
 import SiteHeader from "@/components/SiteHeader";
 
 const providers = [
@@ -92,22 +92,21 @@ const orchestrationStages = [
 ] as const;
 
 export default function ApiKeysRouter() {
-  const [selectedProviderId, setSelectedProviderId] = useState("openai");
   const [policyId, setPolicyId] = useState<PolicyId>("verification");
   const [keyDraft, setKeyDraft] = useState("");
-  const [savedProviders, setSavedProviders] = useState<ProviderId[]>([]);
   const [keyMessage, setKeyMessage] = useState("");
 
-  useEffect(() => {
-    setSavedProviders(providers.filter((provider) => provider.id !== "local" && readProviderKey(provider.id)).map((provider) => provider.id));
-    setSelectedProviderId(readSelectedProvider());
-  }, []);
+  const providerSnapshot = useSyncExternalStore(
+    subscribeProviderChanges, getProviderSnapshot, getServerProviderSnapshot,
+  );
+  const [selectedProviderId, savedKeys] = providerSnapshot.split("|");
+  const savedProviders = savedKeys ? savedKeys.split(",") as ProviderId[] : [];
 
   function handleSelectProvider(provider: ProviderId) {
-    setSelectedProviderId(provider);
     setKeyDraft("");
     setKeyMessage("");
-    try { saveSelectedProvider(provider); } catch (error) { setKeyMessage(error instanceof Error ? error.message : "Could not save selection."); }
+    try { saveSelectedProvider(provider); }
+    catch (error) { setKeyMessage(error instanceof Error ? error.message : "Could not save selection."); }
   }
 
   function handleSaveKey(event: FormEvent<HTMLFormElement>) {
@@ -116,7 +115,6 @@ export default function ApiKeysRouter() {
       if (selectedProviderId === "local") return;
       saveProviderKey(selectedProviderId as RemoteProvider, keyDraft);
       setKeyDraft("");
-      setSavedProviders((current) => [...new Set([...current, selectedProviderId as ProviderId])]);
       setKeyMessage("Key saved for this tab. MirrorME will use the selected provider.");
     } catch (error) {
       setKeyMessage(error instanceof Error ? error.message : "Could not save key.");
@@ -127,7 +125,6 @@ export default function ApiKeysRouter() {
     if (selectedProviderId === "local") return;
     clearProviderKey(selectedProviderId as RemoteProvider);
     setKeyDraft("");
-    setSavedProviders((current) => current.filter((provider) => provider !== selectedProviderId));
     setKeyMessage("Key removed from this browser tab.");
   }
   const selectedProvider =
@@ -249,9 +246,9 @@ export default function ApiKeysRouter() {
                     {savedProviders.includes(selectedProvider.id) && <button type="button" onClick={handleClearKey}>Remove key</button>}
                   </div>
                   <p role="status">{keyMessage}</p>
-                  <p>Saved in this browser tab’s session storage, not an encrypted vault. Scripts on this origin can access it. MirrorME sends the selected key to this site’s API and sends goal memory and chat to the selected provider. Closing the tab or removing the key clears it. For deployment, use authenticated server-side secret storage before offering persistent keys.</p>
+                  <p>Saved in this browser tab’s session storage, not an encrypted vault. Scripts on this origin can access it. MirrorME sends the selected key to this site’s API and sends goal memory and chat to the selected provider. Removing the key clears it; closing the tab normally clears session storage. For deployment, use authenticated server-side secret storage before offering persistent keys.</p>
                 </form>
-              ) : <p>Set OLLAMA_BASE_URL on the server to a trusted loopback Ollama endpoint, and optionally OLLAMA_MODEL. Selecting Local routes MirrorME to that server. No browser key is needed.</p>}
+              ) : <p>Set OLLAMA_BASE_URL on the WEBSITE server to the trusted Ollama address (for example http://127.0.0.1:11434, or your Docker service URL) and optionally OLLAMA_MODEL. The model must be installed there. Selecting Local routes MirrorME to that server. No browser key is needed.</p>}
             </article>
           </div>
         </section>

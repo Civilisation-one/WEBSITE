@@ -30,6 +30,19 @@ type ProviderResult = {
   verification: RouterAudit["validation"]["verification"];
 };
 
+class ProviderRequestError extends Error {
+  constructor(public code: string, public httpStatus: number) { super(code); }
+}
+
+function checkProviderResponse(response: Response) {
+  if (response.ok) return;
+  const status = response.status;
+  if (status === 401 || status === 403) throw new ProviderRequestError("PROVIDER_AUTH_FAILED", 502);
+  if (status === 404 || status === 400) throw new ProviderRequestError("PROVIDER_MODEL_OR_REQUEST_INVALID", 502);
+  if (status === 429) throw new ProviderRequestError("PROVIDER_RATE_LIMITED", 503);
+  throw new ProviderRequestError("PROVIDER_UNAVAILABLE", 502);
+}
+
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 4_000;
 const MAX_TOTAL_MESSAGE_LENGTH = 24_000;
@@ -202,7 +215,7 @@ async function openAiResponse(
     signal: AbortSignal.timeout(30_000),
   });
 
-  if (!response.ok) throw new Error("Model provider request failed.");
+  checkProviderResponse(response);
   const result = (await response.json()) as {
     output_text?: unknown;
     output?: Array<{ content?: Array<{ type?: string; text?: unknown }> }>;
@@ -216,7 +229,7 @@ async function openAiResponse(
           ?.text;
 
   if (typeof outputText !== "string" || !outputText.trim()) {
-    throw new Error("Model provider returned no text.");
+    throw new ProviderRequestError("PROVIDER_EMPTY_RESPONSE", 502);
   }
 
   return {
@@ -263,17 +276,19 @@ async function otherProviderResponse(
   } else if (provider === "local") {
     model = process.env.OLLAMA_MODEL?.trim() || "llama3.2:3b";
     const configured = process.env.OLLAMA_BASE_URL?.trim();
-    if (!configured) throw new Error("Local provider not configured.");
-    const base = new URL(configured);
-    if (base.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(base.hostname) ||
-      base.username || base.password || base.pathname !== "/" || base.search || base.hash) {
-      throw new Error("Local provider URL must be a loopback HTTP origin.");
+    if (!configured) throw new ProviderRequestError("PROVIDER_NOT_CONFIGURED", 503);
+    let base: URL;
+    try { base = new URL(configured); }
+    catch { throw new ProviderRequestError("LOCAL_PROVIDER_URL_INVALID", 503); }
+    if (!["http:", "https:"].includes(base.protocol) || base.username || base.password ||
+      base.pathname !== "/" || base.search || base.hash) {
+      throw new ProviderRequestError("LOCAL_PROVIDER_URL_INVALID", 503);
     }
     url = new URL("/api/chat", base).toString();
     payload = { model, stream: false, messages: [{ role: "system", content: instructions }, ...messages] };
   } else {
     model = provider === "xai"
-      ? process.env.XAI_MODEL?.trim() || "grok-4-fast-non-reasoning"
+      ? process.env.XAI_MODEL?.trim() || "grok-4.3"
       : process.env.DEEPSEEK_MODEL?.trim() || "deepseek-chat";
     url = provider === "xai"
       ? "https://api.x.ai/v1/chat/completions"
@@ -284,7 +299,7 @@ async function otherProviderResponse(
   const response = await fetch(url, {
     method: "POST", headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(30_000),
   });
-  if (!response.ok) throw new Error("Model provider request failed.");
+  checkProviderResponse(response);
   const data: unknown = await response.json();
   const result = data as ChatResult & AnthropicResult & GeminiResult & { message?: { content?: string } };
   const message = provider === "anthropic"
@@ -294,7 +309,7 @@ async function otherProviderResponse(
       : provider === "local"
         ? result.message?.content
         : result.choices?.[0]?.message?.content;
-  if (typeof message !== "string" || !message.trim()) throw new Error("Model provider returned no text.");
+  if (typeof message !== "string" || !message.trim()) throw new ProviderRequestError("PROVIDER_EMPTY_RESPONSE", 502);
   return { message: message.trim(), providerMode: provider, model, verification: "not-run" };
 }
 
@@ -303,6 +318,14 @@ export async function GET() {
     schemaVersion: "c1.mirrorme.router.status.v1",
     status: "ready",
     providerConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+    providerConfiguredById: {
+      openai: Boolean(process.env.OPENAI_API_KEY?.trim()),
+      anthropic: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
+      gemini: Boolean(process.env.GEMINI_API_KEY?.trim()),
+      xai: Boolean(process.env.XAI_API_KEY?.trim()),
+      deepseek: Boolean(process.env.DEEPSEEK_API_KEY?.trim()),
+      local: Boolean(process.env.OLLAMA_BASE_URL?.trim()),
+    },
     browserSessionKeySupported: true,
     supportedProviders: ["openai", "anthropic", "gemini", "xai", "deepseek", "local"],
     fallbackEnabled: process.env.MIRRORME_FALLBACK_MODE !== "disabled",
@@ -365,8 +388,8 @@ export async function POST(request: NextRequest) {
   const apiKey = selected === "local" ? undefined : suppliedKey || configuredKeys[selected];
   let provider: ProviderResult;
   if (!apiKey && (selected !== "local" || !process.env.OLLAMA_BASE_URL?.trim())) {
-    if (process.env.MIRRORME_FALLBACK_MODE === "disabled") {
-      return NextResponse.json({ error: "MirrorME model provider is not configured.", code: "PROVIDER_NOT_CONFIGURED" }, { status: 503 });
+    if (selected !== "openai" || process.env.MIRRORME_FALLBACK_MODE === "disabled") {
+      return NextResponse.json({ error: `${selected} is not configured. Save its key in this tab or configure it on the server.`, code: "PROVIDER_NOT_CONFIGURED", provider: selected }, { status: 503, headers: { "cache-control": "no-store" } });
     }
     provider = localRulesResponse(validated.data, sources);
   } else {
@@ -374,11 +397,18 @@ export async function POST(request: NextRequest) {
       provider = selected === "openai"
         ? await openAiResponse(validated.data, roles, sources, apiKey!)
         : await otherProviderResponse(selected, validated.data, roles, sources, apiKey);
-    } catch {
-      if (process.env.MIRRORME_FALLBACK_MODE === "disabled") {
-        return NextResponse.json({ error: "MirrorME model provider is temporarily unavailable.", code: "PROVIDER_UNAVAILABLE" }, { status: 502 });
-      }
-      provider = localRulesResponse(validated.data, sources, true);
+    } catch (reason) {
+      const failure = reason instanceof ProviderRequestError ? reason : new ProviderRequestError("PROVIDER_CONNECTION_FAILED", 502);
+      const explanation: Record<string, string> = {
+        PROVIDER_AUTH_FAILED: "The provider rejected this API key or account permissions.",
+        PROVIDER_MODEL_OR_REQUEST_INVALID: "The provider rejected the model or request. Check the model configured on the server.",
+        PROVIDER_RATE_LIMITED: "The provider rate limit or quota was reached.",
+        PROVIDER_EMPTY_RESPONSE: "The provider returned no usable text.",
+        PROVIDER_NOT_CONFIGURED: "The local provider is not configured on the WEBSITE server.",
+        LOCAL_PROVIDER_URL_INVALID: "OLLAMA_BASE_URL must be a trusted HTTP(S) origin without credentials or a path.",
+        PROVIDER_CONNECTION_FAILED: "The WEBSITE server could not reach the selected provider.",
+      };
+      return NextResponse.json({ error: `${selected}: ${explanation[failure.code] ?? "The provider is unavailable."}`, code: failure.code, provider: selected }, { status: failure.httpStatus, headers: { "cache-control": "no-store" } });
     }
   }
 
