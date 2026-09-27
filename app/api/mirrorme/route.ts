@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { findWebsiteSources, type WebsiteSource } from "@/lib/mirrorme-website-sources";
 import type {
   MirrorMeMemory,
   RouterAudit,
@@ -137,7 +138,7 @@ function selectRoles(request: ValidatedRequest) {
   return roles;
 }
 
-function localRulesResponse(request: ValidatedRequest, afterProviderError = false): ProviderResult {
+function localRulesResponse(request: ValidatedRequest, sources: WebsiteSource[], afterProviderError = false): ProviderResult {
   const { memory } = request;
   const prefix = afterProviderError
     ? "The configured model provider was unavailable, so this is a deterministic local fallback."
@@ -145,7 +146,7 @@ function localRulesResponse(request: ValidatedRequest, afterProviderError = fals
   const obstacle = memory.obstacle.replace(/[.!?]+$/, "");
 
   return {
-    message: `${prefix}\n\nGoal alignment\nYour current 90-day marker is: ${memory.milestone90Days}\n\nImmediate next action\nCreate one 30-minute task that directly advances that milestone while reducing this obstacle: ${obstacle}. Give the task a visible output and a deadline within seven days.\n\nSeven-day check\n1. Define the smallest visible output.\n2. Reserve one focused work block.\n3. Record what changed and choose the next block.\n\nWhat single visible output could you complete this week?`,
+    message: `${prefix}\n\n${sources.length ? `Relevant website content (project descriptions, not independent evidence):\n${sources.map((source) => `- ${source.title} (${source.href}): ${source.summary}`).join("\n")}\n\n` : ""}Goal alignment\nYour current 90-day marker is: ${memory.milestone90Days}\n\nImmediate next action\nCreate one 30-minute task that directly advances that milestone while reducing this obstacle: ${obstacle}. Give the task a visible output and a deadline within seven days.\n\nSeven-day check\n1. Define the smallest visible output.\n2. Reserve one focused work block.\n3. Record what changed and choose the next block.\n\nWhat single visible output could you complete this week?`,
     providerMode: afterProviderError ? "local-rules-after-provider-error" : "local-rules",
     model: "mirrorme-rules-v1",
     verification: "deterministic-rules-only",
@@ -155,6 +156,7 @@ function localRulesResponse(request: ValidatedRequest, afterProviderError = fals
 async function openAiResponse(
   request: ValidatedRequest,
   roles: string[],
+  sources: WebsiteSource[],
   apiKey: string,
 ): Promise<ProviderResult> {
   const model = process.env.OPENAI_MODEL?.trim() || "gpt-5-mini";
@@ -173,6 +175,7 @@ async function openAiResponse(
     "Do not claim consciousness, professional authority, external verification, durable server memory, or execution of any action.",
     "Keep the response practical and concise. Include headings: Goal alignment, Immediate next action, Seven-day plan, and Reflection question.",
     `Consented goal-memory context: ${JSON.stringify(memoryContext)}`,
+    `Relevant Civilisation.One website excerpts (project descriptions, not verified evidence; cite exact page paths when used): ${JSON.stringify(sources.map(({ title, href, summary }) => ({ title, href, summary })))}`,
   ].join("\n");
 
   const response = await fetch("https://api.openai.com/v1/responses", {
@@ -258,6 +261,7 @@ export async function POST(request: NextRequest) {
   }
 
   const roles = selectRoles(validated.data);
+  const sources = findWebsiteSources(validated.data.messages.at(-1)?.content ?? "");
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   let provider: ProviderResult;
 
@@ -268,10 +272,10 @@ export async function POST(request: NextRequest) {
         { status: 503 },
       );
     }
-    provider = localRulesResponse(validated.data);
+    provider = localRulesResponse(validated.data, sources);
   } else {
     try {
-      provider = await openAiResponse(validated.data, roles, apiKey);
+      provider = await openAiResponse(validated.data, roles, sources, apiKey);
     } catch {
       if (process.env.MIRRORME_FALLBACK_MODE === "disabled") {
         return NextResponse.json(
@@ -279,7 +283,7 @@ export async function POST(request: NextRequest) {
           { status: 502 },
         );
       }
-      provider = localRulesResponse(validated.data, true);
+      provider = localRulesResponse(validated.data, sources, true);
     }
   }
 
@@ -314,6 +318,7 @@ export async function POST(request: NextRequest) {
   const response: RouterResponse = {
     schemaVersion: "c1.mirrorme.router.response.v1",
     message: provider.message,
+    sources: sources.map(({ title, href, summary }) => ({ title, href, summary })),
     audit,
   };
 
