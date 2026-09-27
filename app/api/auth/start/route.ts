@@ -10,6 +10,13 @@ export async function POST(request: NextRequest) {
   if (!email) return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
 
   const origin = process.env.APP_ORIGIN?.replace(/\/$/, "") ?? request.nextUrl.origin;
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+    console.error("QID registration unavailable: Supabase auth environment is incomplete");
+    return NextResponse.json(
+      { error: "Registration is not configured on this deployment. Contact the site administrator." },
+      { status: 503 },
+    );
+  }
   try {
     await requestMagicLink(email, `${origin}/auth/callback`);
     // The same response is returned for registration and login to avoid account enumeration.
