@@ -63,9 +63,12 @@ export type RouterAudit = {
   completedAt: string;
 };
 
+export type WebsiteSourceReference = { title: string; href: string; summary: string };
+
 export type RouterResponse = {
   schemaVersion: "c1.mirrorme.router.response.v1";
   message: string;
+  sources?: WebsiteSourceReference[];
   audit: RouterAudit;
 };
 
