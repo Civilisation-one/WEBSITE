@@ -1,0 +1,35 @@
+.workspace { display: grid; gap: 26px; }
+.banner, .notice { padding: 18px 22px; border: 1px solid rgba(217,174,100,.4); background: #142032; color: #efdbac; line-height: 1.6; }
+.notice a { color: #7bdeff; }
+.error { padding: 14px 18px; border: 1px solid #b96666; background: #371f2b; color: #fff; }
+.columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+.panel { padding: clamp(20px,3vw,34px); border: 1px solid rgba(87,145,190,.32); background: rgba(8,21,39,.9); }
+.panel h2 { margin: 0 0 12px; font-family: Georgia,serif; font-size: clamp(1.5rem,2.2vw,2.1rem); font-weight: 400; }
+.panel h3 { margin: 12px 0; font-size: 1.2rem; }
+.panel p { color: #b9c9d7; line-height: 1.6; }
+.form { display: grid; gap: 16px; margin-top: 22px; }
+.form label { display: grid; gap: 7px; color: #dceaf1; font-size: .9rem; }
+.form input:not([type=checkbox]), .form select, .form textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #40586c; background: #06111e; color: white; border-radius: 4px; font: inherit; }
+.form textarea { min-height: 90px; }
+.row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.check { display: flex !important; flex-direction: row; align-items: flex-start; gap: 10px !important; line-height: 1.5; }
+.check input { flex: none; margin-top: 4px; }
+.check span { display: grid; gap: 3px; }
+.check small { color: #a5b6c8; }
+.check a { color: #78d8fc; width: fit-content; }
+.workspace button { width: fit-content; padding: 11px 17px; border: 1px solid #6caac2; background: #104363; color: #fff; border-radius: 4px; cursor: pointer; }
+.workspace button:hover:not(:disabled) { background: #166080; }
+.workspace button:disabled { opacity: .45; cursor: not-allowed; }
+.list { max-height: 470px; margin: 18px 0; padding: 0; overflow: auto; list-style: none; }
+.list li { padding: 12px 0; border-bottom: 1px solid #2a4054; }
+.hint { display: block; margin-top: 12px; color: #b9c9d7; line-height: 1.5; }
+.briefs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.brief { min-width: 0; padding: 20px; border: 1px solid #35516c; background: #071527; }
+.brief > small { color: #a2b4c6; }
+.brief code { overflow-wrap: anywhere; }
+.brief details { margin: 14px 0; color: #c8d6e2; }
+.brief summary { cursor: pointer; }
+.brief .caveat { color: #e1bd82; }
+.status { padding: 12px; border: 1px solid #466f78; }
+@media (max-width: 850px) { .columns, .briefs { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
