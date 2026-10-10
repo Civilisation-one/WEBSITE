@@ -102,3 +102,37 @@ Highest-priority blockers:
 4. Build Lean 4 and audit proof placeholders.
 5. Run DePIN/Tessarq conformance tests against the pinned revision and retain artifacts.
 6. Produce a component-by-component matrix for all 284 baseline components: implemented+tested, partial, specified, planned or blocked, each linked to code and test evidence.
+
+
+## CI evidence update — 2026-10-10
+
+This section supersedes the earlier statement that CI runs had not been verified. The evidence below comes from the recorded GitHub Actions run URLs and issue-thread run summaries; the live Actions pages were not readable through this session, so their current post-comment status is not independently refreshed here.
+
+| Area | Run | Commit | Verified result | Remaining caveat |
+|---|---|---|---|---|
+| Website lint, types and unit tests | https://github.com/Civilisation-one/WEBSITE/actions/runs/38032139592 | `47418ab6771185c901c037c740725dc11ab589f1` | Passed: dependency installation, ESLint, TypeScript check, `npm test` | Production build was still in progress at last recorded inspection; workflow not fully green |
+| Website production dependency audit | Reported alongside website CI | — | Failed | High-severity advisories reported for `sharp < 0.35.5` (GHSA-wq5f-xc86-pv6w) and `source-map-js 1.0.0–1.2.1` (GHSA-68fv-2mgg-jv7q); update lockfile deliberately and rerun audit/tests |
+| Python app tests | https://github.com/Civilisation-one/WEBSITE/actions/runs/38032149022 | `a2c0fdc1c1ec4ebc8dbe2f96186c315f73e2ae59` | Passed: dependency installation, `python -m pytest -q`, `python -m compileall -q app.py` | This is the reported run result; not evidence of a full production deployment |
+
+The two CI runs above used different commit SHAs. Do not combine them into a claim that one identical repository revision passed both stacks. Re-run both suites against the same intended merge commit before release.
+
+## Acceptance-criteria tracking
+
+| Criterion | Status | Evidence / remaining work |
+|---|---|---|
+| P0/P1 workflow owner, path and reproducible test | Partial | This document identifies key code paths and tests, but a complete owner-assigned P0/P1 register remains outstanding |
+| Evidence-backed status per audited component | Partial | Static source findings and the canonical 284-component/23-domain baseline are available; exhaustive component-by-component mapping remains outstanding |
+| Security-sensitive gaps documented safely | In progress | API identity/session binding, browser key handling and secure-cookie defaults documented; no secrets reproduced |
+| No unsupported production-readiness claim | Satisfied for this audit | Audit explicitly distinguishes static inspection, test evidence and production readiness |
+| Exact files, runs, commits or reproducible failures linked | Partial | CI run links and selected paths are recorded; further repository families, Lean 4, protocol and integration evidence must be attached |
+
+## Immediate remediation queue
+
+1. **P0 — API identity/session binding:** implement server-side authentication/session resolution and authorization in the MirrorMe API; add regression tests for anonymous calls, forged session IDs and cross-profile access.
+2. **P0 — Production cookie posture:** fail closed when production is configured with insecure cookies or missing HTTPS/session security settings; add configuration tests.
+3. **P1 — Dependency advisories:** update the vulnerable transitive dependency tree with a reviewed lockfile change, then run install, lint, typecheck, unit tests, production build and production audit.
+4. **P1 — Evidence consistency:** obtain a fully completed website workflow and run the Python suite on the same candidate commit; record run IDs, commit SHA and each job result.
+5. **P1 — Audit completeness:** map all 284 canonical IDs to repository/path, maturity state, owner, reproducible test, evidence link and blocker; mark unavailable evidence as `unknown`, never as implemented.
+6. **P1 — Integration proof:** add versioned DePIN/Tessarq crypto-profile conformance vectors and record Lean 4 build/proof status with theorem-level evidence.
+
+**Release decision:** HOLD. The available evidence does not establish a fully green website workflow, resolved dependency advisories, authenticated production MirrorMe access, or complete cross-repository coverage.
