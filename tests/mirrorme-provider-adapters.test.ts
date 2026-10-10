@@ -45,7 +45,7 @@ for (const item of cases) {
     assert.equal(result.model, "test-model");
     assert.match(result.text, /result$/);
     assert.ok(requestedUrl.startsWith("http"));
-    const serializedHeaders = JSON.stringify(requestHeaders);
+    const serializedHeaders = JSON.stringify(requestHeaders ?? {});
     if (item.apiKey) assert.ok(serializedHeaders.includes(item.apiKey));
   });
 }
