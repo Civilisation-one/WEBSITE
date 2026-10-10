@@ -15,7 +15,7 @@ The pipeline supports five independently invoked stages:
 4. **Verification** — check claims using available mechanisms and explicitly classify model-only review.
 5. **Synthesis** — synthesize stage outputs and disclose unresolved uncertainty.
 
-Adapters implement `ModelAdapter`, normalizing a provider/model pair to the same invocation/result shape. The adapter is injected into the pipeline; vendor credentials stay outside the contract and audit payload.
+Adapters implement `ModelAdapter`, normalizing a provider/model pair to the same invocation/result shape. `lib/mirrorme-provider-adapters.ts` currently supplies HTTP adapters for OpenAI, Anthropic, Gemini, xAI, DeepSeek, Ollama, and administrator-configured OpenAI-compatible endpoints. Credentials are supplied to adapters by server-side configuration and are excluded from the contract and audit payload. These adapters are not yet wired to the public route.
 
 ## Execution controls
 
@@ -48,7 +48,7 @@ Do not enable this pipeline for public production traffic until all of the follo
 
 ## Regression tests
 
-`tests/mirrorme-orchestrator.test.ts` covers distinct stage invocation, critic context/instructions, parallel initial stages, fail-closed behavior, missing routes, budget enforcement and invalid configuration.
+`tests/mirrorme-orchestrator.test.ts` covers distinct stage invocation, critic context/instructions, parallel initial stages, fail-closed behavior, missing routes, budget enforcement and invalid configuration. `tests/mirrorme-provider-adapters.test.ts` covers provider response normalization, secret-safe error handling, server-key requirements and compatible-endpoint protocol restrictions.
 
 ## Acceptance criteria
 
@@ -57,7 +57,7 @@ Do not enable this pipeline for public production traffic until all of the follo
 - [x] Critic sees prior outputs and is explicitly tasked to challenge them.
 - [x] Stage provenance and non-secret audit metadata.
 - [x] Regression tests for core orchestration behavior.
-- [ ] Concrete adapters wired to all existing provider HTTP implementations.
+- [x] Provider-neutral HTTP adapters for all existing providers plus compatible endpoints (unit-tested normalization).\n- [ ] Adapters wired to the public route with server-only credential resolution.
 - [ ] Public route integrated behind authenticated, rate-limited server controls.
 - [ ] Provider integration tests and full CI/build/security gates green.
 - [ ] Independent verification mechanisms with attached artifacts.
