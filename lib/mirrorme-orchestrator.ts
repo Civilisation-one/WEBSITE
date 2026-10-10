@@ -61,7 +61,6 @@ export async function orchestrateMirrorMe(
   const outcomes: StageOutcome[] = [];
   const outputs: Partial<Record<OrchestrationStage, string>> = {};
   let estimatedCostUsd = 0;
-  let fallback: OrchestrationAudit["fallback"] = "none";
   const unresolvedUncertainty: string[] = [];
   const stageTimeouts = new Map<OrchestrationStage, AbortController>();
 
@@ -145,7 +144,7 @@ export async function orchestrateMirrorMe(
         ["reasoning", "research", "critic", "verification", "synthesis"].indexOf(b.stage)),
       verification: "model-review-only",
       unresolvedUncertainty,
-      fallback,
+      fallback: "none",
       authority: "ADVISORY_ONLY",
       executionPerformed: false,
     };
@@ -153,8 +152,6 @@ export async function orchestrateMirrorMe(
   } catch (error) {
     for (const controller of stageTimeouts.values()) controller.abort(new Error("orchestration cancelled"));
     // Fail closed: do not synthesize a partial result or silently fall back to one provider.
-    fallback = "none";
-    void fallback;
     throw error instanceof OrchestrationError ? error :
       new OrchestrationError("STAGE_FAILED", "Orchestration stopped without producing a final answer.");
   }
