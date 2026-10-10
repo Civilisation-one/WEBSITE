@@ -10,7 +10,7 @@ Civilisation.One is intended to be a modular, evidence-driven public-benefit eco
 
 **Operating principle:** Generate ideas freely. Test them rigorously. Verify claims independently. Authorise actions explicitly. Record outcomes transparently.
 
-This document defines intended scope. It does not claim every capability is implemented or production-ready.
+This document is a delivery-oriented companion to the existing canonical register `data/Civilisation_One_Canonical_Component_Register_v2.0 (1).md` and the paired platform documentation v2.0. The canonical register remains authoritative for the 284 named baseline components across 23 domains and for controlled release/version rules. This document does not replace that controlled release set; reconcile and release the documents together before treating this scope as normative. It does not claim every capability is implemented or production-ready.
 
 ## Architecture principles
 
@@ -87,7 +87,7 @@ flowchart TB
 - Blockchain: retain and test the existing Tessarq/Quantum-Chain direction before considering redesign.
 - Deployment: containers, CI/CD, secrets management, monitoring, backups and tested recovery.
 
-The repository's actual implementation and dependency constraints take precedence over aspirational stack choices.
+The repository's actual implementation and dependency constraints take precedence over aspirational stack choices. Existing canonical documentation states that the complete Civilisation.One network is not deployed and that some dashboard/protocol links remain placeholders; current status must be rechecked against code and CI before each release.
 
 ## Evidence and verification lifecycle
 
