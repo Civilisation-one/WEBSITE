@@ -1,6 +1,7 @@
 name: Python app CI
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "python-app/**"
