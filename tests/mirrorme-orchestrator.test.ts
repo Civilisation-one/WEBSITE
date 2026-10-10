@@ -40,16 +40,25 @@ test("executes distinct reasoning, research, critic, verification and synthesis 
 test("runs reasoning and research concurrently in parallel-research mode", async () => {
   const request = baseRequest();
   request.mode = "parallel-research";
-  const start = Date.now();
+  const entered = new Set<string>();
+  let release!: () => void;
+  const bothEntered = new Promise<void>((resolve) => { release = resolve; });
   const resolve: (provider: string, model: string) => ModelAdapter = (provider, model) => ({
     provider, model,
     async invoke(input) {
-      if (input.stage === "reasoning" || input.stage === "research") await new Promise((done) => setTimeout(done, 40));
+      if (input.stage === "reasoning" || input.stage === "research") {
+        entered.add(input.stage);
+        if (entered.size === 2) release();
+        await Promise.race([
+          bothEntered,
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error("stages did not overlap")), 250)),
+        ]);
+      }
       return { provider, model, text: input.stage };
     },
   });
   await orchestrateMirrorMe(request, resolve);
-  assert.ok(Date.now() - start < 150, "initial independent stages should overlap");
+  assert.deepEqual([...entered].sort(), ["reasoning", "research"]);
 });
 
 test("fails closed when a required stage fails", async () => {
