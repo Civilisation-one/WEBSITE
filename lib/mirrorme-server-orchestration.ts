@@ -6,9 +6,10 @@ import {
 import { createHttpModelAdapter, type HttpAdapterConfig, type HttpProviderId } from "./mirrorme-provider-adapters";
 import type { AdapterResolver } from "./mirrorme-orchestrator";
 
-const providers: readonly HttpProviderId[] = ["openai", "anthropic", "gemini", "xai", "deepseek", "ollama"];
+type RoutedProvider = Exclude<HttpProviderId, "compatible">;
+const providers: readonly RoutedProvider[] = ["openai", "anthropic", "gemini", "xai", "deepseek", "ollama"];
 
-const defaults: Record<HttpProviderId, { model: string; keyEnv?: string; modelEnv?: string }> = {
+const defaults: Record<RoutedProvider, { model: string; keyEnv?: string; modelEnv?: string }> = {
   openai: { model: "gpt-5-mini", keyEnv: "OPENAI_API_KEY", modelEnv: "OPENAI_MODEL" },
   anthropic: { model: "claude-haiku-4-5", keyEnv: "ANTHROPIC_API_KEY", modelEnv: "ANTHROPIC_MODEL" },
   gemini: { model: "gemini-2.5-flash", keyEnv: "GEMINI_API_KEY", modelEnv: "GEMINI_MODEL" },
@@ -29,7 +30,7 @@ export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRo
     if (!configuredProvider && !defaultProvider) {
       throw new Error("Every MirrorME stage needs an explicit provider, or MIRRORME_DEFAULT_PROVIDER must be set.");
     }
-    const provider = (configuredProvider || defaultProvider) as HttpProviderId;
+    const provider = (configuredProvider || defaultProvider) as RoutedProvider;
     if (!providers.includes(provider)) throw new Error("MirrorME orchestration provider configuration is invalid.");
     const providerDefaults = defaults[provider];
     const model = process.env[envName(stage, "MODEL")]?.trim() ||
@@ -48,8 +49,8 @@ export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRo
 export function createMirrorMeServerAdapterResolver(): AdapterResolver {
   const adapters = new Map<string, ReturnType<typeof createHttpModelAdapter>>();
   return (providerName, model) => {
-    if (!providers.includes(providerName as HttpProviderId)) return undefined;
-    const provider = providerName as HttpProviderId;
+    if (!providers.includes(providerName as RoutedProvider)) return undefined;
+    const provider = providerName as RoutedProvider;
     const providerDefaults = defaults[provider];
     const apiKey = providerDefaults.keyEnv ? process.env[providerDefaults.keyEnv]?.trim() : undefined;
     if (providerDefaults.keyEnv && !apiKey) return undefined;
