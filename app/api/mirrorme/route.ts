@@ -330,12 +330,12 @@ export async function GET() {
       deepseek: Boolean(process.env.DEEPSEEK_API_KEY?.trim()),
       local: Boolean(process.env.OLLAMA_BASE_URL?.trim()),
     },
-    browserSessionKeySupported: true,
+    browserSessionKeySupported: process.env.NODE_ENV !== "production" && process.env.MIRRORME_ORCHESTRATION_ENABLED !== "true",
     supportedProviders: ["openai", "anthropic", "gemini", "xai", "deepseek", "local"],
     fallbackEnabled: process.env.MIRRORME_FALLBACK_MODE !== "disabled",
-    authentication: "local-prototype-session",
+    authentication: process.env.NODE_ENV === "production" ? "supabase-access-token-cookie-required" : "supabase-cookie-or-explicit-local-prototype",
     persistence: "consented-browser-localStorage",
-    orchestration: "role-routed-single-provider",
+    orchestration: process.env.MIRRORME_ORCHESTRATION_ENABLED === "true" ? "five-stage-multi-model" : "role-routed-single-provider",
     executionAuthority: "none",
   });
 }
@@ -347,7 +347,7 @@ export async function POST(request: NextRequest) {
     process.env.NODE_ENV !== "production" &&
     process.env.MIRRORME_ALLOW_LOCAL_PROTOTYPE === "true";
   const origin = request.headers.get("origin");
-  if (process.env.NODE_ENV === "production" && origin !== request.nextUrl.origin) {
+  if ((process.env.NODE_ENV === "production" || Boolean(request.cookies.get("cv1_access_token")?.value)) && origin !== request.nextUrl.origin) {
     return NextResponse.json({ error: "A same-origin request is required.", code: "ORIGIN_REQUIRED" }, { status: 403 });
   }
 
@@ -451,8 +451,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The request is too large for multi-stage processing.", code: "ORCHESTRATION_INPUT_TOO_LARGE" }, { status: 413, headers: { "cache-control": "no-store" } });
     }
 
+    let routes: ReturnType<typeof resolveMirrorMeStageRoutes>;
     try {
-      const routes = resolveMirrorMeStageRoutes();
+      routes = resolveMirrorMeStageRoutes();
+    } catch {
+      return NextResponse.json({ error: "Multi-model orchestration is not configured with distinct server-side model routes.", code: "ORCHESTRATION_NOT_CONFIGURED" }, { status: 503, headers: { "cache-control": "no-store" } });
+    }
+
+    try {
       const result = await orchestrateMirrorMe({
         task,
         mode: "parallel-research",
@@ -525,7 +531,6 @@ export async function POST(request: NextRequest) {
   if (suppliedKey && (selected === "local" || suppliedKey.length > 512 || /[\r\n]/.test(suppliedKey))) {
     return NextResponse.json({ error: "Invalid provider key.", code: "INVALID_PROVIDER_KEY" }, { status: 400 });
   }
-  const origin = request.headers.get("origin");
   if (suppliedKey && (!origin || origin !== request.nextUrl.origin)) {
     return NextResponse.json({ error: "Provider key requires a same-origin request.", code: "ORIGIN_REQUIRED" }, { status: 403 });
   }
