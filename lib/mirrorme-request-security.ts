@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 export type RateLimitResult = "allowed" | "limited" | "unavailable";
 
 const WINDOW_SECONDS = 60;
-const LIMIT = 20;
+const LIMIT = 10;
 const localWindows = new Map<string, { count: number; resetAt: number }>();
 
 function hashKey(value: string) {
