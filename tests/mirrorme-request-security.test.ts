@@ -63,3 +63,25 @@ test("distributed rate limiting fails closed on store errors", async () => {
     if (previousToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = previousToken;
   }
 });
+
+test("distributed rate limiting refuses a plaintext Redis endpoint", async () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousUrl = process.env.UPSTASH_REDIS_REST_URL;
+  const previousToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  try {
+    process.env.NODE_ENV = "test";
+    process.env.UPSTASH_REDIS_REST_URL = "http://redis.example.test";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "test-secret";
+    let called = false;
+    const fetchImpl = async () => {
+      called = true;
+      return new Response(JSON.stringify({ result: 1 }), { status: 200 });
+    };
+    assert.equal(await consumeMirrorMeRateLimit("user:123", { fetchImpl }), "unavailable");
+    assert.equal(called, false);
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previousNodeEnv;
+    if (previousUrl === undefined) delete process.env.UPSTASH_REDIS_REST_URL; else process.env.UPSTASH_REDIS_REST_URL = previousUrl;
+    if (previousToken === undefined) delete process.env.UPSTASH_REDIS_REST_TOKEN; else process.env.UPSTASH_REDIS_REST_TOKEN = previousToken;
+  }
+});
