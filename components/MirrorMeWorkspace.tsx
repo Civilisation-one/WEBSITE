@@ -69,6 +69,7 @@ export default function MirrorMeWorkspace() {
   const [authenticationRequired, setAuthenticationRequired] = useState(false);
   const [orchestrationEnabled, setOrchestrationEnabled] = useState(false);
   const [browserKeysSupported, setBrowserKeysSupported] = useState(false);
+  const [providerStatusAvailable, setProviderStatusAvailable] = useState(false);
   const [providerConfiguredById, setProviderConfiguredById] = useState<Record<string, boolean>>({});
   const [providerProcessingConsent, setProviderProcessingConsent] = useState(false);
   const selectedProvider = useSyncExternalStore(subscribeProviderChanges, getProviderSnapshot, getServerProviderSnapshot).split("|")[0];
@@ -103,6 +104,7 @@ export default function MirrorMeWorkspace() {
           browserSessionKeySupported?: unknown;
           providerConfiguredById?: unknown;
         };
+        setProviderStatusAvailable(true);
         setOrchestrationEnabled(status.orchestration === "five-stage-multi-model");
         setAuthenticationRequired(status.authenticationRequired === true);
         setBrowserKeysSupported(status.browserSessionKeySupported === true);
@@ -134,7 +136,7 @@ export default function MirrorMeWorkspace() {
     () => messages.findLast((message) => Boolean(message.audit))?.audit,
     [messages],
   );
-  const needsProviderConsent = orchestrationEnabled ||
+  const needsProviderConsent = !providerStatusAvailable || orchestrationEnabled ||
     (selectedProvider === "local"
       ? providerConfiguredById.local === true
       : providerConfiguredById[selectedProvider] === true || Boolean(readProviderKey(selectedProvider as ProviderId)));
