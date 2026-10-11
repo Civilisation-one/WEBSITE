@@ -16,9 +16,10 @@ function hashKey(value: string) {
  */
 export async function consumeMirrorMeRateLimit(
   identity: string,
-  options: { fetchImpl?: typeof fetch; now?: number } = {},
+  options: { fetchImpl?: typeof fetch; now?: number; production?: boolean } = {},
 ): Promise<RateLimitResult> {
   const now = options.now ?? Date.now();
+  const production = options.production ?? process.env.NODE_ENV === "production";
   const url = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/$/, "");
   const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
 
@@ -53,7 +54,7 @@ export async function consumeMirrorMeRateLimit(
     }
   }
 
-  if (process.env.NODE_ENV === "production") return "unavailable";
+  if (production) return "unavailable";
 
   const key = hashKey(identity);
   const existing = localWindows.get(key);
