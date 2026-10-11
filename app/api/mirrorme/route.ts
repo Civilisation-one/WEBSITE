@@ -336,6 +336,7 @@ export async function GET() {
     authentication: process.env.NODE_ENV === "production" ? "supabase-access-token-cookie-required" : "supabase-cookie-or-explicit-local-prototype",
     persistence: "consented-browser-localStorage",
     orchestration: process.env.MIRRORME_ORCHESTRATION_ENABLED === "true" ? "five-stage-multi-model" : "role-routed-single-provider",
+    authenticationRequired: process.env.NODE_ENV === "production" || process.env.MIRRORME_ORCHESTRATION_ENABLED === "true",
     executionAuthority: "none",
   });
 }
@@ -418,6 +419,12 @@ export async function POST(request: NextRequest) {
       { error: validated.error, code: "VALIDATION_FAILED" },
       { status: 400 },
     );
+  }
+  if (orchestrationEnabled && (!isRecord(body) || body.providerProcessingConsent !== true)) {
+    return NextResponse.json({
+      error: "Explicit consent is required before sending this conversation and goal context to multiple configured model providers.",
+      code: "MULTI_PROVIDER_CONSENT_REQUIRED",
+    }, { status: 403, headers: { "cache-control": "no-store" } });
   }
 
   if (authenticatedUserId) {
