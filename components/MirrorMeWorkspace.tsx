@@ -65,6 +65,10 @@ function shortValue(value: string) {
 
 export default function MirrorMeWorkspace() {
   const [ready, setReady] = useState(false);
+  const [accountAuthenticated, setAccountAuthenticated] = useState(false);
+  const [authenticationRequired, setAuthenticationRequired] = useState(false);
+  const [orchestrationEnabled, setOrchestrationEnabled] = useState(false);
+  const [providerProcessingConsent, setProviderProcessingConsent] = useState(false);
   const selectedProvider = useSyncExternalStore(subscribeProviderChanges, getProviderSnapshot, getServerProviderSnapshot).split("|")[0];
   const [session, setSession] = useState<MirrorMeSession | null>(null);
   const [memory, setMemory] = useState<MirrorMeMemory | null>(null);
@@ -79,6 +83,27 @@ export default function MirrorMeWorkspace() {
   const [forgetArmed, setForgetArmed] = useState(false);
 
   useEffect(() => {
+    void fetch("/api/auth/me", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((body: unknown) => {
+        if (body && typeof body === "object" && "authenticated" in body) {
+          setAccountAuthenticated((body as { authenticated?: unknown }).authenticated === true);
+        }
+      })
+      .catch(() => setAccountAuthenticated(false));
+    void fetch("/api/mirrorme", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((body: unknown) => {
+        if (!body || typeof body !== "object") return;
+        const status = body as { orchestration?: unknown; authenticationRequired?: unknown };
+        setOrchestrationEnabled(status.orchestration === "five-stage-multi-model");
+        setAuthenticationRequired(status.authenticationRequired === true);
+      })
+      .catch(() => {
+        // The API enforces its own controls; failure to read status never relaxes them.
+        setAuthenticationRequired(true);
+      });
+
     const activeSession = readSession();
     if (!activeSession) {
       setReady(true);
@@ -133,6 +158,14 @@ export default function MirrorMeWorkspace() {
     event.preventDefault();
     const request = input.trim();
     if (!request || !session || !memory || submitting) return;
+    if (authenticationRequired && !accountAuthenticated) {
+      setError("Sign in to your Civilisation.One account before using the MirrorME API.");
+      return;
+    }
+    if (orchestrationEnabled && !providerProcessingConsent) {
+      setError("Consent is required before sending this conversation to multiple configured model providers.");
+      return;
+    }
 
     const userMessage: ChatMessage = {
       id: createId(),
@@ -149,14 +182,20 @@ export default function MirrorMeWorkspace() {
     try {
       const selectedProvider = readSelectedProvider();
       const apiKey = readProviderKey(selectedProvider);
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (!orchestrationEnabled) {
+        headers["x-mirrorme-provider"] = selectedProvider;
+        if (apiKey) headers["x-mirrorme-provider-key"] = apiKey;
+      }
       const response = await fetch("/api/mirrorme", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-mirrorme-provider": selectedProvider, ...(apiKey ? { "x-mirrorme-provider-key": apiKey } : {}) },
+        headers,
         body: JSON.stringify({
           schemaVersion: "c1.mirrorme.router.request.v1",
           session: { sessionId: session.sessionId },
           memory,
           messages: requestMessages.map(({ role, content }) => ({ role, content })),
+          ...(orchestrationEnabled ? { providerProcessingConsent } : {}),
         }),
       });
       const body: unknown = await response.json().catch(() => null);
@@ -431,8 +470,14 @@ export default function MirrorMeWorkspace() {
             {submitting && <div className={`${styles.message} ${styles.assistant}`}><small>Router</small><p>Validating and routing request…</p></div>}
           </div>
 
+          {authenticationRequired && !accountAuthenticated && (
+            <p className={styles.error}>Sign in is required for this API route. <a href="/login">Sign in to Civilisation.One</a>.</p>
+          )}
           <form className={styles.promptForm} onSubmit={handleRouterRequest}>
-            <label htmlFor="mirrorme-request">Router request · {selectedProvider} selected (<a href="/api-keys">change provider</a>)</label>
+            <label htmlFor="mirrorme-request">
+              Router request · {orchestrationEnabled ? "multi-model route" : `${selectedProvider} selected`}
+              {!orchestrationEnabled && <> (<a href="/api-keys">change provider</a>)</>}
+            </label>
             <textarea
               id="mirrorme-request"
               value={input}
@@ -440,9 +485,28 @@ export default function MirrorMeWorkspace() {
               onChange={(event) => setInput(event.target.value)}
               placeholder="What is the smallest useful step I can take this week?"
             />
+            {orchestrationEnabled && (
+              <label className={styles.consent}>
+                <input
+                  type="checkbox"
+                  checked={providerProcessingConsent}
+                  onChange={(event) => setProviderProcessingConsent(event.target.checked)}
+                />
+                <span>
+                  I consent to sending this conversation and the selected goal-memory fields to the server-configured model providers for reasoning, research, criticism, review and synthesis. Providers may be operated by different companies. I will not include secrets or sensitive personal data. Agreement between models is not proof that a claim is true.
+                </span>
+              </label>
+            )}
             <div>
-              <span>No actions are executed. Goal memory and chat are sent to this site’s API; when a selected external provider is configured, the API sends them to that provider.</span>
-              <button type="submit" disabled={!input.trim() || submitting}>
+              <span>
+                No external actions are executed. Goal memory and chat go to this site’s API. {orchestrationEnabled
+                  ? "With your consent, the API sends this request to each configured model provider; the critic and verification stages are model review, not independent proof."
+                  : "When an external provider is configured, the API sends the request to that provider."}
+              </span>
+              <button
+                type="submit"
+                disabled={!input.trim() || submitting || (authenticationRequired && !accountAuthenticated) || (orchestrationEnabled && !providerProcessingConsent)}
+              >
                 {submitting ? "Routing…" : "Route request"}
               </button>
             </div>
