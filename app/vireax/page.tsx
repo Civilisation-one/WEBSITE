@@ -4,7 +4,7 @@ import VireaxWorkspace from "@/components/VireaxWorkspace";
 
 export const metadata: Metadata = {
   title: "VIREÁX Agent",
-  description: "A consent-based collective observation and human review workspace.",
+  description: "An authenticated advisory pilot for structured reasoning review, consent-based observations, and human decisions.",
 };
 export default function VireaxPage() {
   return (
@@ -12,9 +12,9 @@ export default function VireaxPage() {
       <SiteHeader />
       <main className="mirrorMePage">
         <header className="mirrorMePageHeader">
-          <p className="eyebrow">Civilisation.One · Collective intelligence pilot</p>
+          <p className="eyebrow">Civilisation.One · Reasoning and collective intelligence pilot</p>
           <h1>VIREÁX</h1>
-          <p>The Crystalline Collective Intelligence. Connect observations across sectors, inspect their provenance, and record human decisions. This prototype does not execute actions.</p>
+          <p>Reflect claims faithfully, challenge them independently, inspect supplied evidence, and record human decisions. This advisory prototype does not execute actions or claim independent scientific verification.</p>
         </header>
         <VireaxWorkspace />
       </main>

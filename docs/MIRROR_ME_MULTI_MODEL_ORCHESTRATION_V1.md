@@ -11,7 +11,7 @@ The pipeline supports five independently invoked stages:
 
 1. **Reasoning** — decompose the task and produce a provisional answer.
 2. **Research** — identify evidence needs and uncertainty. A model without retrieval cannot claim that it independently retrieved evidence.
-3. **Critic** — receives the earlier outputs and a distinct instruction to challenge assumptions, unsupported claims, counterexamples, and errors.
+3. **Critic** — receives only the original task/evidence packet during its independent first pass, with a distinct instruction to challenge assumptions, unsupported claims, counterexamples, and errors.
 4. **Verification** — check claims using available mechanisms and explicitly classify model-only review.
 5. **Synthesis** — synthesize stage outputs and disclose unresolved uncertainty.
 
@@ -19,7 +19,8 @@ Adapters implement `ModelAdapter`, normalizing a provider/model pair to the same
 
 ## Execution controls
 
-- Sequential or parallel initial reasoning/research stages.
+- Sequential, parallel reasoning/research, or concurrent independent reasoning/research/critic first-pass modes.
+- First-pass reasoning, research and critic stages receive no peer conclusions. Verification and synthesis receive the available first-pass outputs.
 - Global deadline and per-stage timeout with abort signalling.
 - Output length caps and estimated-cost budget.
 - Missing adapters and failed required stages fail closed; no silent single-provider fallback.
@@ -54,7 +55,7 @@ Do not enable this pipeline for public production traffic until all of the follo
 
 - [x] Versioned provider-neutral contract.
 - [x] Executable multi-stage pipeline with independent stage calls.
-- [x] Critic sees prior outputs and is explicitly tasked to challenge them.
+- [x] Critic is explicitly tasked to challenge the claim; independent-first-pass mode withholds peer conclusions until all first-pass work completes.
 - [x] Stage provenance and non-secret audit metadata.
 - [x] Regression tests for core orchestration behavior.
 - [x] Provider-neutral HTTP adapters for all existing providers plus compatible endpoints (unit-tested normalization).\n- [ ] Adapters wired to the public route with server-only credential resolution.

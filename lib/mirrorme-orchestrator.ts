@@ -20,9 +20,9 @@ export class OrchestrationError extends Error {
 }
 
 const instructions: Record<OrchestrationStage, string> = {
-  reasoning: "REASONING STAGE: decompose the task, state assumptions, and propose a provisional answer. Do not claim research, criticism, or verification has occurred.",
-  research: "RESEARCH STAGE: identify evidence needed, provide sourceable claims and uncertainty. Never invent citations. If no retrieval tool is available, explicitly say evidence was not independently retrieved.",
-  critic: "INDEPENDENT CRITIC STAGE: critically evaluate the proposed reasoning and research outputs below. Identify concrete errors, unsupported claims, counterexamples, missing assumptions, and what would change your conclusion. Do not merely rewrite or endorse the proposal.",
+  reasoning: "REASONING STAGE: independently reconstruct the task, state assumptions, and propose a provisional answer. Do not claim research, criticism, or verification has occurred.",
+  research: "RESEARCH STAGE: independently identify evidence needs, sourceable claims and uncertainty from the supplied task packet. Never invent citations. If no retrieval tool is available, explicitly say evidence was not independently retrieved.",
+  critic: "INDEPENDENT CRITIC STAGE: analyse the original task and supplied evidence without seeing other agents' conclusions. Identify concrete errors, unsupported claims, counterexamples, missing assumptions, and what would change your conclusion. Do not merely rewrite or endorse another analysis.",
   verification: "VERIFICATION STAGE: check the proposal and critic's objections. Use only checks available in this stage; distinguish direct calculation/tests from model judgement. List unresolved claims; do not describe model agreement as independent verification.",
   synthesis: "SYNTHESIS GATE: produce a useful answer from the preceding stages. Resolve only disagreements supported by reasoning or checks; disclose material unresolved uncertainty and never claim external verification unless supplied as evidence.",
 };
@@ -78,11 +78,14 @@ export async function orchestrateMirrorMe(
     const stageStarted = Date.now();
     const timer = setTimeout(() => controller.abort(new Error("stage timeout")), timeoutMs);
     try {
+      const priorOutputs = ["reasoning", "research", "critic"].includes(stage)
+        ? {}
+        : { ...outputs };
       const invocation = adapter.invoke({
         task: request.task,
         stage,
         instruction: instructions[stage],
-        priorOutputs: { ...outputs },
+        priorOutputs,
         signal: controller.signal,
       });
       const result: ModelInvocationResult = await Promise.race([
@@ -123,15 +126,23 @@ export async function orchestrateMirrorMe(
   }
 
   try {
-    if (request.mode === "parallel-research") {
+    if (request.mode === "independent-first-pass") {
+      const settled = await Promise.allSettled([
+        runStage("reasoning"),
+        runStage("research"),
+        runStage("critic"),
+      ]);
+      const failed = settled.find((item) => item.status === "rejected");
+      if (failed?.status === "rejected") throw failed.reason;
+    } else if (request.mode === "parallel-research") {
       const settled = await Promise.allSettled([runStage("reasoning"), runStage("research")]);
       const failed = settled.find((item) => item.status === "rejected");
       if (failed?.status === "rejected") throw failed.reason;
     } else {
       await runStage("reasoning");
       await runStage("research");
+      await runStage("critic");
     }
-    await runStage("critic");
     await runStage("verification");
     const synthesis = await runStage("synthesis");
     // Model review is not independent evidence; no tool-backed verification is claimed here.
@@ -148,7 +159,7 @@ export async function orchestrateMirrorMe(
       authority: "ADVISORY_ONLY",
       executionPerformed: false,
     };
-    return { schemaVersion: MIRRORME_ORCHESTRATION_SCHEMA, answer: synthesis, audit };
+    return { schemaVersion: MIRRORME_ORCHESTRATION_SCHEMA, answer: synthesis, stageOutputs: { ...outputs }, audit };
   } catch (error) {
     for (const controller of stageTimeouts.values()) controller.abort(new Error("orchestration cancelled"));
     // Fail closed: do not synthesize a partial result or silently fall back to one provider.

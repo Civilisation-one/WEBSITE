@@ -15,7 +15,7 @@ export const orchestrationStages = [
 ] as const;
 
 export type OrchestrationStage = (typeof orchestrationStages)[number];
-export type ExecutionMode = "sequential" | "parallel-research";
+export type ExecutionMode = "sequential" | "parallel-research" | "independent-first-pass";
 export type VerificationStatus =
   | "not-run"
   | "model-review-only"
@@ -89,5 +89,7 @@ export type OrchestrationRequest = {
 export type OrchestrationResponse = {
   schemaVersion: typeof MIRRORME_ORCHESTRATION_SCHEMA;
   answer: string;
+  /** Task result available to the caller; raw outputs stay out of the audit record. */
+  stageOutputs: Partial<Record<OrchestrationStage, string>>;
   audit: OrchestrationAudit;
 };

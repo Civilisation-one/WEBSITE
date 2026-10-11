@@ -33,8 +33,10 @@ test("executes distinct reasoning, research, critic, verification and synthesis 
   assert.equal(result.answer, "synthesis output");
   assert.equal(result.audit.verification, "model-review-only");
   assert.equal(result.audit.executionPerformed, false);
-  assert.match(mock.calls.find((call) => call.stage === "critic")?.instruction ?? "", /critically evaluate/i);
-  assert.equal(mock.calls.find((call) => call.stage === "critic")?.prior.reasoning, "reasoning output");
+  assert.match(mock.calls.find((call) => call.stage === "critic")?.instruction ?? "", /independent critic/i);
+  assert.deepEqual(mock.calls.find((call) => call.stage === "critic")?.prior, {});
+  assert.equal(result.stageOutputs.reasoning, "reasoning output");
+  assert.equal(result.stageOutputs.synthesis, "synthesis output");
 });
 
 test("runs reasoning and research concurrently in parallel-research mode", async () => {
@@ -59,6 +61,34 @@ test("runs reasoning and research concurrently in parallel-research mode", async
   });
   await orchestrateMirrorMe(request, resolve);
   assert.deepEqual([...entered].sort(), ["reasoning", "research"]);
+});
+
+test("runs the independent reasoning, research, and critic first pass concurrently", async () => {
+  const request = baseRequest();
+  request.mode = "independent-first-pass";
+  const entered = new Set<string>();
+  const tasks = new Set<string>();
+  let release!: () => void;
+  const allEntered = new Promise<void>((resolve) => { release = resolve; });
+  const resolve: (provider: string, model: string) => ModelAdapter = (provider, model) => ({
+    provider, model,
+    async invoke(input) {
+      if (["reasoning", "research", "critic"].includes(input.stage)) {
+        assert.deepEqual(input.priorOutputs, {});
+        entered.add(input.stage);
+        tasks.add(input.task);
+        if (entered.size === 3) release();
+        await Promise.race([
+          allEntered,
+          new Promise<never>((_, reject) => setTimeout(() => reject(new Error("independent stages did not overlap")), 250)),
+        ]);
+      }
+      return { provider, model, text: input.stage };
+    },
+  });
+  await orchestrateMirrorMe(request, resolve);
+  assert.deepEqual([...entered].sort(), ["critic", "reasoning", "research"]);
+  assert.deepEqual([...tasks], [request.task]);
 });
 
 test("fails closed when a required stage fails", async () => {
