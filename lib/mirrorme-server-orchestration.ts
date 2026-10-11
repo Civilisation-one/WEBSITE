@@ -22,10 +22,14 @@ function envName(stage: OrchestrationStage, suffix: "PROVIDER" | "MODEL") {
 }
 
 export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRoute> {
-  const defaultProvider = process.env.MIRRORME_DEFAULT_PROVIDER?.trim().toLowerCase() || "openai";
+  const defaultProvider = process.env.MIRRORME_DEFAULT_PROVIDER?.trim().toLowerCase();
   const routes = {} as Record<OrchestrationStage, ModelRoute>;
   for (const stage of orchestrationStages) {
-    const provider = (process.env[envName(stage, "PROVIDER")]?.trim().toLowerCase() || defaultProvider) as HttpProviderId;
+    const configuredProvider = process.env[envName(stage, "PROVIDER")]?.trim().toLowerCase();
+    if (!configuredProvider && !defaultProvider) {
+      throw new Error("Every MirrorME stage needs an explicit provider, or MIRRORME_DEFAULT_PROVIDER must be set.");
+    }
+    const provider = (configuredProvider || defaultProvider) as HttpProviderId;
     if (!providers.includes(provider)) throw new Error("MirrorME orchestration provider configuration is invalid.");
     const providerDefaults = defaults[provider];
     const model = process.env[envName(stage, "MODEL")]?.trim() ||
@@ -33,6 +37,10 @@ export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRo
       providerDefaults.model;
     if (!model || model.length > 200) throw new Error("MirrorME orchestration model configuration is invalid.");
     routes[stage] = { provider, model };
+  }
+  const uniqueRoutes = new Set(Object.values(routes).map((route) => `${route.provider}/${route.model}`));
+  if (uniqueRoutes.size < 2) {
+    throw new Error("Multi-model orchestration requires at least two distinct configured provider/model routes.");
   }
   return routes;
 }
