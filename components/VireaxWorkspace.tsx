@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import type { Brief, Decision, Observation, Sector, Visibility } from "@/lib/vireax";
 import styles from "./VireaxWorkspace.module.css";
 
@@ -94,10 +94,22 @@ export default function VireaxWorkspace() {
     }
   }
 
+  const chosenSectors = useMemo(
+    () => new Set(data.observations.filter((o) => selected.includes(o.id)).map((o) => o.sector)),
+    [data.observations, selected],
+  );
+  const decisionsByBrief = useMemo(() => {
+    const byBrief = new Map<string, Decision>();
+    for (const decision of data.decisions) {
+      byBrief.set(decision.brief_id, decision);
+    }
+    return byBrief;
+  }, [data.decisions]);
+
   if (state === "loading") return <p>Loading VIREÁX…</p>;
   if (state === "login") return <p className={styles.notice}>Sign in with your Civilisation.One account to use the agent. <Link href="/login">Go to sign in</Link>.</p>;
   if (state === "error") return <p role="alert" className={styles.notice}>{error} <button onClick={() => void load()}>Retry</button></p>;
-  const chosenSectors = new Set(data.observations.filter((o) => selected.includes(o.id)).map((o) => o.sector));
+
   return (
     <div className={styles.workspace}>
       <div className={styles.banner}>Pilot · Authenticated · Explicit sharing · No automatic physical actions. A review approval records intent only; it does not authorise deployment.</div>
@@ -139,7 +151,7 @@ export default function VireaxWorkspace() {
         <h2>3 · Review and decide</h2>
         {data.briefs.length === 0 && <p>No briefs yet. Select observations above to create one.</p>}
         <div className={styles.briefs}>{data.briefs.map((brief) => {
-          const decision = data.decisions.find((item) => item.brief_id === brief.id);
+          const decision = decisionsByBrief.get(brief.id);
           return <article key={brief.id} className={styles.brief}>
             <small>{new Date(brief.created_at).toLocaleString()} · {brief.observation_ids.length} source records</small>
             <h3>Cross-sector brief</h3>

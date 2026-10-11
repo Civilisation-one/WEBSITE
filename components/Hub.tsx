@@ -83,11 +83,39 @@ const platformFlow = [
 const statements = [
   {
     title: "Purpose",
-    body: "Civilisation.One advances universal education, scientific verification, and ethical AI through open, decentralised collaboration.",
+    body: "Civilisation.One is a developing public-benefit ecosystem for education, science, engineering, and human–AI collaboration. We aim to connect people and knowledge through open standards, shared infrastructure, accountable governance, and verifiable evidence.",
   },
   {
     title: "Decentralisation by Design",
-    body: "No single node controls knowledge or direction. Governance emerges through transparent standards and mutual verification.",
+    body: "Distributed governance is an objective, not an established property of the platform. Powers, access boundaries, appeals, and changes must be documented and verifiable before decentralisation is claimed.",
+  },
+  {
+    title: "AI and human authority",
+    body: "AI-generated output is a proposal, not verified knowledge or permission to act. Important actions require the applicable human approval, system policy, and access controls.",
+  },
+  {
+    title: "Evidence and verification",
+    body: "Claims should identify their evidence, assumptions, provenance, and limitations. Agreement between AI models is not independent scientific verification; tests, calculations, appropriate evidence, or external review are needed.",
+  },
+  {
+    title: "Working software",
+    body: "Implemented and demonstrated in a reproducible environment. This label applies only to the named capability, not automatically to the whole platform or its production readiness.",
+  },
+  {
+    title: "Tested prototype",
+    body: "A limited implementation with documented tests and known limitations.",
+  },
+  {
+    title: "Specification",
+    body: "An architecture or contract is defined, but the capability is not yet fully implemented.",
+  },
+  {
+    title: "Research hypothesis",
+    body: "A claim requiring mathematical, computational, or empirical evaluation under an appropriate, declared standard.",
+  },
+  {
+    title: "Planned",
+    body: "An intended future capability without sufficient implementation evidence.",
   },
   {
     title: "Open Knowledge & Verifiability",

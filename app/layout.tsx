@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     template: "%s | Civilisation.One",
   },
   description:
-    "A decentralised platform for learning, simulation, scientific verification and ethical AI.",
+    "A developing public-benefit ecosystem for education, science, engineering, and human–AI collaboration, with a commitment to transparent evidence and accountable development.",
   icons: {
     icon: "/civilisation-one-logo.jpg",
     shortcut: "/civilisation-one-logo.jpg",
