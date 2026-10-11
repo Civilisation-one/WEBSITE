@@ -336,7 +336,9 @@ export async function GET() {
     authentication: process.env.NODE_ENV === "production" ? "supabase-access-token-cookie-required" : "supabase-cookie-or-explicit-local-prototype",
     persistence: "consented-browser-localStorage",
     orchestration: process.env.MIRRORME_ORCHESTRATION_ENABLED === "true" ? "five-stage-multi-model" : "role-routed-single-provider",
-    authenticationRequired: process.env.NODE_ENV === "production" || process.env.MIRRORME_ORCHESTRATION_ENABLED === "true",
+    authenticationRequired: process.env.NODE_ENV === "production" ||
+      process.env.MIRRORME_ORCHESTRATION_ENABLED === "true" ||
+      process.env.MIRRORME_ALLOW_LOCAL_PROTOTYPE !== "true",
     executionAuthority: "none",
   });
 }
