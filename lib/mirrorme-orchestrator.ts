@@ -78,7 +78,10 @@ export async function orchestrateMirrorMe(
     const stageStarted = Date.now();
     const timer = setTimeout(() => controller.abort(new Error("stage timeout")), timeoutMs);
     try {
-      const priorOutputs = ["reasoning", "research", "critic"].includes(stage)
+      // The first-pass reasoning and research calls are independent. The critic
+      // receives those proposals but is instructed to test them, not endorse them.
+      const priorOutputs = stage === "reasoning" || stage === "research" ||
+        (stage === "critic" && request.mode === "independent-first-pass")
         ? {}
         : { ...outputs };
       const invocation = adapter.invoke({

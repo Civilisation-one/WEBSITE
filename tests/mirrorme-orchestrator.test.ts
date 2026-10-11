@@ -34,7 +34,10 @@ test("executes distinct reasoning, research, critic, verification and synthesis 
   assert.equal(result.audit.verification, "model-review-only");
   assert.equal(result.audit.executionPerformed, false);
   assert.match(mock.calls.find((call) => call.stage === "critic")?.instruction ?? "", /independent critic/i);
-  assert.deepEqual(mock.calls.find((call) => call.stage === "critic")?.prior, {});
+  assert.deepEqual(mock.calls.find((call) => call.stage === "critic")?.prior, {
+    reasoning: "reasoning output",
+    research: "research output",
+  });
   assert.equal(result.stageOutputs.reasoning, "reasoning output");
   assert.equal(result.stageOutputs.synthesis, "synthesis output");
 });

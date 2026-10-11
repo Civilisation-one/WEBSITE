@@ -143,6 +143,8 @@ export function createHttpModelAdapter(config: HttpAdapterConfig): ModelAdapter 
         headers,
         body: JSON.stringify(payload),
         signal: input.signal,
+        redirect: "error",
+        cache: "no-store",
       });
       const text = await readText(response, config.provider);
       return { provider: config.provider, model: config.model, text };

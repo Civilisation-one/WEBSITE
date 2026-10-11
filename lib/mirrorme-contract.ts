@@ -44,7 +44,7 @@ export type RouterAudit = {
   };
   route: {
     policy: "verification-first";
-    orchestrationMode: "role-routed-single-provider";
+    orchestrationMode: "role-routed-single-provider" | "five-stage-multi-model";
     coordinator: "MKone Coordinator";
     selectedRoles: string[];
     providerMode:
@@ -55,13 +55,14 @@ export type RouterAudit = {
       | "deepseek"
       | "local"
       | "local-rules"
-      | "local-rules-after-provider-error";
+      | "local-rules-after-provider-error"
+      | "multi-model-orchestration";
     model: string;
   };
   validation: {
     input: "passed";
     provenance: "attached";
-    verification: "not-run" | "deterministic-rules-only";
+    verification: "not-run" | "deterministic-rules-only" | "model-review-only";
   };
   authority: "ADVISORY_ONLY";
   executionPerformed: false;
