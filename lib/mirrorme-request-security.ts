@@ -24,7 +24,11 @@ export async function consumeMirrorMeRateLimit(
 
   if (url && token) {
     try {
-      const response = await (options.fetchImpl ?? fetch)(url, {
+      const redisUrl = new URL(url);
+      if (redisUrl.protocol !== "https:" || redisUrl.username || redisUrl.password || redisUrl.hash) {
+        return "unavailable";
+      }
+      const response = await (options.fetchImpl ?? fetch)(redisUrl.toString(), {
         method: "POST",
         headers: {
           authorization: `Bearer ${token}`,
