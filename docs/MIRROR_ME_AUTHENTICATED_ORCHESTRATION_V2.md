@@ -27,7 +27,7 @@ Supported server route providers are OpenAI, Anthropic, Gemini, xAI, DeepSeek, a
 
 ## Data handling and consent
 
-With orchestration enabled, the browser must send `providerProcessingConsent: true` for each request. The interface explains that the conversation and selected goal fields are sent to every configured model provider. The route omits the preferred name and broad location from the orchestration task to minimise disclosure, but user-written messages may still contain personal data. Do not enable this feature until the deployment's privacy notice, provider agreements, retention terms and user-facing consent language have been reviewed.
+Before any configured remote provider or Ollama endpoint receives data, the browser must send `providerProcessingConsent: true` for that request. The interface explains whether the request is sent to one provider or all configured model providers. The route omits the preferred name and broad location from the orchestration task to minimise disclosure, but user-written messages may still contain personal data. Do not enable provider-backed processing until the deployment's privacy notice, provider agreements, retention terms and user-facing consent language have been reviewed.
 
 The user's goal memory and interaction ledger remain browser-local; this change does not create server-side persistent memory. The authenticated Supabase user ID is used for account rate limiting and is hashed for the response's memory reference. A client-provided local profile ID is not trusted for account binding.
 
