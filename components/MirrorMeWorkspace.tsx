@@ -21,7 +21,7 @@ import {
   storeInteraction,
 } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
-import { getProviderSnapshot, getServerProviderSnapshot, readProviderKey, readSelectedProvider, subscribeProviderChanges } from "@/lib/mirrorme-provider-key";
+import { getProviderSnapshot, getServerProviderSnapshot, readProviderKey, readSelectedProvider, subscribeProviderChanges, type ProviderId } from "@/lib/mirrorme-provider-key";
 
 const emptyDraft: MirrorMeMemoryDraft = {
   name: "",
@@ -137,7 +137,7 @@ export default function MirrorMeWorkspace() {
   const needsProviderConsent = orchestrationEnabled ||
     (selectedProvider === "local"
       ? providerConfiguredById.local === true
-      : providerConfiguredById[selectedProvider] === true || Boolean(readProviderKey(selectedProvider)));
+      : providerConfiguredById[selectedProvider] === true || Boolean(readProviderKey(selectedProvider as ProviderId)));
 
   useEffect(() => {
     setProviderProcessingConsent(false);
