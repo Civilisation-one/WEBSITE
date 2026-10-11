@@ -551,6 +551,15 @@ export async function POST(request: NextRequest) {
     deepseek: process.env.DEEPSEEK_API_KEY?.trim(),
   };
   const apiKey = selected === "local" ? undefined : suppliedKey || configuredKeys[selected];
+  const providerWillReceiveData = selected === "local"
+    ? Boolean(process.env.OLLAMA_BASE_URL?.trim())
+    : Boolean(apiKey);
+  if (providerWillReceiveData && (!isRecord(body) || body.providerProcessingConsent !== true)) {
+    return NextResponse.json({
+      error: "Explicit consent is required before sending chat and goal context to the configured model provider.",
+      code: "PROVIDER_PROCESSING_CONSENT_REQUIRED",
+    }, { status: 403, headers: { "cache-control": "no-store" } });
+  }
   let provider: ProviderResult;
   if (!apiKey && (selected !== "local" || !process.env.OLLAMA_BASE_URL?.trim())) {
     if (selected !== "openai" || process.env.MIRRORME_FALLBACK_MODE === "disabled") {
