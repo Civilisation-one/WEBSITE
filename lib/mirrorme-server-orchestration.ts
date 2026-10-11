@@ -18,7 +18,7 @@ const defaults: Record<HttpProviderId, { model: string; keyEnv?: string; modelEn
 };
 
 function envName(stage: OrchestrationStage, suffix: "PROVIDER" | "MODEL") {
-  return `MIRRORME_${stage.replace(/(^|-)([a-z])/g, (_, _dash, char: string) => char.toUpperCase()).replace(/-/g, "_").toUpperCase()}_${suffix}`;
+  return `MIRRORME_${stage.toUpperCase().replace(/-/g, "_")}_${suffix}`;
 }
 
 export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRoute> {
