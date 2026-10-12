@@ -43,18 +43,23 @@ export default function QidLogin() {
     event.preventDefault();
     setError("");
     setState("sending");
-    const response = await fetch("/api/auth/start", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email }),
-    });
-    const body = (await response.json().catch(() => ({}))) as { error?: string };
-    if (!response.ok) {
-      setError(body.error ?? "Unable to send the sign-in email.");
+    try {
+      const response = await fetch("/api/auth/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(body.error ?? "Unable to send the sign-in email.");
+        setState("ready");
+        return;
+      }
+      setState("sent");
+    } catch {
+      setError("Unable to reach the registration service. Check your connection and try again.");
       setState("ready");
-      return;
     }
-    setState("sent");
   }
 
   function enterPlatform() {
