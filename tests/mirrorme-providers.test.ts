@@ -3,6 +3,9 @@ import test from "node:test";
 import { NextRequest } from "next/server";
 import { POST } from "../app/api/mirrorme/route";
 
+// This file exercises provider routing in the explicitly enabled local test prototype.
+process.env.MIRRORME_ALLOW_LOCAL_PROTOTYPE = "true";
+
 const memory = {
   schemaVersion: "c1.mirrorme.memory.v1",
   profileId: "demo-profile", name: "Demo", location: "UK", dreamGoal: "Learn engineering",
