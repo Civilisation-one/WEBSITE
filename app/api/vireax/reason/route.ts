@@ -19,6 +19,7 @@ import {
   vireaxStageInstruction,
 } from "@/lib/vireax-reasoning";
 import { verifiedUser } from "@/lib/vireax-db";
+import { consumeMirrorMeRateLimit } from "@/lib/mirrorme-request-security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -142,7 +143,14 @@ export async function POST(request: NextRequest) {
   if (Number.isFinite(contentLength) && contentLength > maxBodyLength) return noStore({ error: "Request is too large." }, 413);
 
   try {
-    await authenticate(request);
+    const user = await authenticate(request);
+    const limit = await consumeMirrorMeRateLimit("vireax:user:" + user.id);
+    if (limit === "limited") {
+      return noStore({ error: "VIREÁX request limit reached. Try again in a minute." }, 429);
+    }
+    if (limit === "unavailable") {
+      return noStore({ error: "VIREÁX is temporarily unavailable because request protection could not be verified." }, 503);
+    }
     const rawBody = await request.text();
     if (new TextEncoder().encode(rawBody).byteLength > maxBodyLength) return noStore({ error: "Request is too large." }, 413);
     let body: unknown;
