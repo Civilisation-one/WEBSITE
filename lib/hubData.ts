@@ -1,7 +1,17 @@
 import type { SpherePayload } from "@/types/hub";
+
+const PAYLOAD_TTL_MS = 30_000;
+let cachedPayload: SpherePayload | null = null;
+let lastPayloadRefresh = 0;
+
 export function calculateScore(k:number,m:number){return Number(Math.sqrt(Math.max(0,Math.min(6.66,k))*Math.max(0,Math.min(6.66,m))).toFixed(2))}
 export function scoreBand(s:number){return s<.5?"Fragmented":s<1?"Structured":s<1.5?"Integrated":s<=2?"Wisdom":"Theoretical"}
 export function createPayload():SpherePayload {
+ const now = Date.now();
+ if (cachedPayload && now - lastPayloadRefresh < PAYLOAD_TTL_MS) {
+   return cachedPayload;
+ }
+
  const nodes = [
   ["uk-r","UK Research Node","Europe","research",1.31,94,87,50,29,"research-project:ouum"],
   ["eu-g","European Governance","Europe","governance",1.18,91,72,55,32,"country-profile:eu-cluster"],
@@ -14,8 +24,11 @@ export function createPayload():SpherePayload {
   ["mm-b","MirrorME Cluster B","Privacy zone","mirrorme",.89,93,69,42,43,"mirrorme-cluster:anon-b",true]
  ].map(v=>({id:v[0],label:v[1],region:v[2],kind:v[3],score:v[4],trust:v[5],activity:v[6],x:v[7],y:v[8],objectRef:v[9],anonymized:v[10]}) as SpherePayload["nodes"][number]);
  const kardashev=.63,marek=.91;
- return {generatedAt:new Date().toISOString(),globalScore:calculateScore(kardashev,marek),kardashev,marek,nodeCount:12847,activeFlows:2416,trustIndex:91.4,nodes,alerts:[
+ const payload: SpherePayload = {generatedAt:new Date().toISOString(),globalScore:calculateScore(kardashev,marek),kardashev,marek,nodeCount:12847,activeFlows:2416,trustIndex:91.4,nodes,alerts:[
   {id:"a1",severity:"success",title:"Research flow verified",detail:"OUUM provenance chain passed validation.",time:"4m"},
   {id:"a2",severity:"info",title:"MirrorME handshake",detail:"18 privacy-safe identities synchronized.",time:"12m"},
   {id:"a3",severity:"warning",title:"Asymmetry gap",detail:"Two nodes require wisdom-score review.",time:"31m"}]};
+ cachedPayload = payload;
+ lastPayloadRefresh = now;
+ return payload;
 }
