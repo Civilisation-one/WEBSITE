@@ -1,0 +1,311 @@
+{
+  "_notice": "EXAMPLE FEED. Probabilities, impacts and thresholds below are ILLUSTRATIVE placeholders to exercise the module, not Civilisation.One assessments. Only the UN survey perception figures are real (UN Global Risk Report 2026). All example estimates are 'advisory' (not independently verified), so levels show ⚪ until verified estimates arrive through the GTIMS-001 gate.",
+  "thresholds": [
+    {
+      "id": "THR-GEO-1y-v0",
+      "category": "geopolitical",
+      "horizon": "1y",
+      "elevated": 0.05,
+      "high": 0.15,
+      "critical": 0.4,
+      "minConfidence": 0.4,
+      "registeredAt": "2026-11-27T00:00:00Z",
+      "rationale": "ILLUSTRATIVE placeholder"
+    },
+    {
+      "id": "THR-NAT-1y-v0",
+      "category": "natural_hazard",
+      "horizon": "1y",
+      "elevated": 0.1,
+      "high": 0.3,
+      "critical": 0.6,
+      "minConfidence": 0.5,
+      "registeredAt": "2026-11-27T00:00:00Z",
+      "rationale": "ILLUSTRATIVE placeholder"
+    },
+    {
+      "id": "THR-INF-1y-v0",
+      "category": "infrastructure",
+      "horizon": "1y",
+      "elevated": 0.1,
+      "high": 0.3,
+      "critical": 0.6,
+      "minConfidence": 0.4,
+      "registeredAt": "2026-11-27T00:00:00Z",
+      "rationale": "ILLUSTRATIVE placeholder"
+    }
+  ],
+  "records": [
+    {
+      "id": "EXAMPLE-GEO-001",
+      "gtims": "GTIMS-001/0.1.0",
+      "title": "Large-scale interstate war (example)",
+      "definition": "Armed conflict between states causing >= 10,000 battle deaths within the horizon.",
+      "category": "geopolitical",
+      "baseline": "Placeholder baseline text.",
+      "regions": [
+        "GLOBAL"
+      ],
+      "probabilities": [
+        {
+          "horizon": "1y",
+          "low": 0.03,
+          "mid": 0.08,
+          "high": 0.18,
+          "kind": "expert",
+          "method": "ILLUSTRATIVE — not an assessment",
+          "sourceIds": [
+            "src-placeholder"
+          ],
+          "issuedAt": "2026-11-27T00:00:00Z",
+          "standing": "advisory",
+          "calibrated": false
+        }
+      ],
+      "impact": {
+        "deaths": {
+          "low": 10000,
+          "mid": 100000,
+          "high": 1000000
+        },
+        "irreversible": false
+      },
+      "exposure": {
+        "description": "Placeholder"
+      },
+      "vulnerability": {
+        "value": {
+          "low": 0.3,
+          "mid": 0.5,
+          "high": 0.7
+        },
+        "method": "ILLUSTRATIVE"
+      },
+      "preparedness": {
+        "value": {
+          "low": 0.2,
+          "mid": 0.4,
+          "high": 0.6
+        },
+        "method": "ILLUSTRATIVE"
+      },
+      "trend": "deteriorating",
+      "confidence": 0.5,
+      "observed": [],
+      "perception": [
+        {
+          "instrument": "UN Global Risk Report 2026 survey",
+          "wave": "2026-02-19..2026-04-24",
+          "metric": "share expecting significant impact within 1 year",
+          "value": 0.36,
+          "unit": "share",
+          "sampleSize": 1300,
+          "population": "stakeholders from government, business, civil society, academia, UN system; 155 countries",
+          "sourceIds": [
+            "un-grr-2026"
+          ]
+        },
+        {
+          "instrument": "UN Global Risk Report 2026 survey",
+          "wave": "2026-02-19..2026-04-24",
+          "metric": "share expecting significant impact within 7 years",
+          "value": 0.76,
+          "unit": "share",
+          "sampleSize": 1300,
+          "population": "stakeholders from government, business, civil society, academia, UN system; 155 countries",
+          "sourceIds": [
+            "un-grr-2026"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "un-grr-2026",
+          "title": "Global Risk Report 2026",
+          "url": "https://www.un.org/global-risk-report",
+          "publisher": "United Nations",
+          "tier": "official_report",
+          "retrievedAt": "2026-11-27T00:00:00Z"
+        },
+        {
+          "id": "src-placeholder",
+          "title": "Placeholder source",
+          "publisher": "n/a",
+          "tier": "unverified",
+          "retrievedAt": "2026-11-27T00:00:00Z"
+        }
+      ],
+      "dependencies": [
+        {
+          "targetThreatId": "EXAMPLE-INF-001",
+          "relation": "amplifies",
+          "strength": 0.6,
+          "sourceIds": [
+            "src-placeholder"
+          ]
+        }
+      ],
+      "counterevidence": [],
+      "infoHazardReviewed": true,
+      "updatedAt": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": "EXAMPLE-INF-001",
+      "gtims": "GTIMS-001/0.1.0",
+      "title": "Regional energy grid failure (example)",
+      "definition": "Loss of grid supply to >= 10M people for >= 72 hours.",
+      "category": "infrastructure",
+      "baseline": "Placeholder baseline text.",
+      "regions": [
+        "GLOBAL"
+      ],
+      "probabilities": [
+        {
+          "horizon": "1y",
+          "low": 0.05,
+          "mid": 0.12,
+          "high": 0.25,
+          "kind": "model",
+          "method": "ILLUSTRATIVE — not an assessment",
+          "sourceIds": [
+            "src-placeholder"
+          ],
+          "issuedAt": "2026-11-27T00:00:00Z",
+          "standing": "advisory",
+          "calibrated": false
+        }
+      ],
+      "impact": {
+        "deaths": {
+          "low": 100,
+          "mid": 2000,
+          "high": 20000
+        },
+        "economicLossUsd": {
+          "low": 1000000000.0,
+          "mid": 20000000000.0,
+          "high": 100000000000.0
+        },
+        "irreversible": false
+      },
+      "exposure": {
+        "population": 10000000,
+        "description": "Placeholder"
+      },
+      "vulnerability": {
+        "value": {
+          "low": 0.2,
+          "mid": 0.4,
+          "high": 0.6
+        },
+        "method": "ILLUSTRATIVE"
+      },
+      "preparedness": {
+        "value": {
+          "low": 0.4,
+          "mid": 0.6,
+          "high": 0.8
+        },
+        "method": "ILLUSTRATIVE"
+      },
+      "trend": "stable",
+      "confidence": 0.6,
+      "observed": [],
+      "perception": [],
+      "sources": [
+        {
+          "id": "src-placeholder",
+          "title": "Placeholder source",
+          "publisher": "n/a",
+          "tier": "unverified",
+          "retrievedAt": "2026-11-27T00:00:00Z"
+        }
+      ],
+      "dependencies": [],
+      "counterevidence": [
+        {
+          "claim": "Placeholder counter-claim",
+          "sourceIds": [
+            "src-placeholder"
+          ],
+          "addressed": true,
+          "response": "Placeholder"
+        }
+      ],
+      "infoHazardReviewed": true,
+      "updatedAt": "2026-11-27T00:00:00Z"
+    },
+    {
+      "id": "EXAMPLE-NAT-001",
+      "gtims": "GTIMS-001/0.1.0",
+      "title": "Large asteroid impact (example)",
+      "definition": "Impact by an object >= 1 km diameter.",
+      "category": "natural_hazard",
+      "baseline": "Placeholder baseline text.",
+      "regions": [
+        "GLOBAL"
+      ],
+      "probabilities": [
+        {
+          "horizon": "1y",
+          "low": 0,
+          "mid": 1e-06,
+          "high": 1e-05,
+          "kind": "statistical",
+          "method": "ILLUSTRATIVE — not an assessment",
+          "sourceIds": [
+            "src-placeholder"
+          ],
+          "issuedAt": "2026-11-27T00:00:00Z",
+          "standing": "advisory",
+          "calibrated": false
+        }
+      ],
+      "impact": {
+        "deaths": {
+          "low": 100000000.0,
+          "mid": 1000000000.0,
+          "high": 4000000000.0
+        },
+        "irreversible": true
+      },
+      "exposure": {
+        "population": 8200000000,
+        "description": "Global"
+      },
+      "vulnerability": {
+        "value": {
+          "low": 0.8,
+          "mid": 0.9,
+          "high": 1
+        },
+        "method": "ILLUSTRATIVE"
+      },
+      "preparedness": {
+        "value": {
+          "low": 0.05,
+          "mid": 0.1,
+          "high": 0.2
+        },
+        "method": "ILLUSTRATIVE"
+      },
+      "trend": "improving",
+      "confidence": 0.7,
+      "observed": [],
+      "perception": [],
+      "sources": [
+        {
+          "id": "src-placeholder",
+          "title": "Placeholder source",
+          "publisher": "n/a",
+          "tier": "unverified",
+          "retrievedAt": "2026-11-27T00:00:00Z"
+        }
+      ],
+      "dependencies": [],
+      "counterevidence": [],
+      "infoHazardReviewed": true,
+      "updatedAt": "2026-11-27T00:00:00Z"
+    }
+  ]
+}
