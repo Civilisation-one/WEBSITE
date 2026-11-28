@@ -8,7 +8,7 @@ BIN_DIR="${HOME}/.local/bin"
 APP_DIR="${HOME}/.local/share/applications"
 ICON_DIR="${HOME}/.local/share/icons/hicolor/256x256/apps"
 DESKTOP_FILE="${APP_DIR}/civilisation-one.desktop"
-ICON_FILE="${ICON_DIR}/civilisation-one.png"
+ICON_FILE="${ICON_DIR}/civilisation-one.jpg"
 LAUNCHER="${BIN_DIR}/civilisation-one"
 
 say() { printf '[Civilisation.One] %s\n' "$*"; }
@@ -20,7 +20,7 @@ done
 
 node_version="$(node -p 'process.versions.node')"
 node_major="${node_version%%.*}"
-node_minor="$(node_version#*.); node_minor="${node_minor%%.*}"
+node_minor="${node_version#*.}"\nnode_minor="${node_minor%%.*}"
 if (( node_major < 20 || (node_major == 20 && node_minor < 9) )); then
   fail "Node.js 20.9+ is required; found $node_version."
 fi
