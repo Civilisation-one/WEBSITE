@@ -20,7 +20,8 @@ done
 
 node_version="$(node -p 'process.versions.node')"
 node_major="${node_version%%.*}"
-node_minor="${node_version#*.}"\nnode_minor="${node_minor%%.*}"
+node_minor="${node_version#*.}"
+node_minor="${node_minor%%.*}"
 if (( node_major < 20 || (node_major == 20 && node_minor < 9) )); then
   fail "Node.js 20.9+ is required; found $node_version."
 fi
