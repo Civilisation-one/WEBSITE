@@ -1,0 +1,22 @@
+appId: one.civilisation.globalhub
+productName: Civilisation.One
+electronVersion: 39.0.0
+directories:
+  output: release
+  buildResources: build
+files:
+  - electron/main.cjs
+  - .next/standalone/**/*
+  - .next/static/**/*
+  - public/**/*
+  - package.json
+asar: true
+asarUnpack:
+  - .next/standalone/**/*
+linux:
+  target:
+    - AppImage
+  category: Science
+  synopsis: Civilisation.One Global Hub
+  description: Evidence-led global knowledge and collaboration platform.
+  artifactName: ${productName}-${version}-${arch}.${ext}
