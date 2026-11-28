@@ -28,7 +28,10 @@ function waitForServer(url, attempts = 60) {
 
 async function startServer() {
   const appRoot = app.getAppPath();
-  const serverPath = path.join(appRoot, ".next", "standalone", "server.js");
+  const packagedRoot = appRoot.endsWith(".asar")
+    ? path.join(path.dirname(appRoot), "app.asar.unpacked")
+    : appRoot;
+  const serverPath = path.join(packagedRoot, ".next", "standalone", "server.js");
   serverProcess = spawn(process.execPath, [serverPath], {
     env: {
       ...process.env,
