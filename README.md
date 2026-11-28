@@ -54,6 +54,21 @@ PennyLane
 D-Wave
 ```
 
+## Linux AppImage (Desktop Application)
+
+A standalone Linux desktop build is produced by GitHub Actions. It bundles the Global Hub website with an Electron desktop shell, so users do not need to install Node.js or clone the source repository.
+
+- Open the repository's **Actions → Linux AppImage** workflow and select **Run workflow**, or push a version tag such as `v0.1.0`.
+- Download the `civilisation-one-linux-x64` workflow artifact when the build completes.
+- Make the downloaded file executable and launch it:
+
+```bash
+chmod +x Civilisation.One-0.1.0-x86_64.AppImage
+./Civilisation.One-0.1.0-x86_64.AppImage
+```
+
+AppImage desktop integration depends on the Linux desktop environment; users can also pin the running application or create a launcher manually. The existing source-based installer remains available below.
+
 ## Linux Desktop Installation
 
 Install the production Global Hub locally and create an application-menu entry plus a Desktop shortcut (where the Desktop folder is available). The shortcut starts the local web server and opens the Hub in your browser.
