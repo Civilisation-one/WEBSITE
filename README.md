@@ -54,6 +54,30 @@ PennyLane
 D-Wave
 ```
 
+## Linux Desktop Installation
+
+Install the production Global Hub locally and create an application-menu entry plus a Desktop shortcut (where the Desktop folder is available). The shortcut starts the local web server and opens the Hub in your browser.
+
+**Requirements:** Git, curl, npm, and Node.js 20.9 or newer.
+
+Review the installer before running it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Civilisation-one/WEBSITE/main/scripts/install-linux.sh -o install-civilisation-one.sh
+less install-civilisation-one.sh
+bash install-civilisation-one.sh
+```
+
+Or, if you have reviewed and trust the installer, run it directly:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Civilisation-one/WEBSITE/main/scripts/install-linux.sh | bash
+```
+
+The installer clones or updates the repository, installs npm dependencies, builds the production website, adds a launcher and menu entry, and copies a desktop shortcut if your Desktop folder exists. It uses your home directory and does not require root privileges.
+
+Click **Civilisation.One** in your application menu or Desktop to open the Hub at `http://127.0.0.1:3000/hub`.
+
 ## Install
 
 ```bash
