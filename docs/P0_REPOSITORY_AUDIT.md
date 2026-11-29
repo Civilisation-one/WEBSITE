@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-10-10  
 **Audit type:** Read-only source/configuration review through the GitHub connector  
-**Scope:** WEBSITE, MirrorME/API boundary, Python application security, CI, canonical register, DePIN–Tessarq compatibility, Lean 4 evidence boundary  
+**Scope:** WEBSITE, MirrorME/API boundary, Python application security, CI, canonical register, DePIN–CIV1 compatibility, Lean 4 evidence boundary  
 **Status:** Initial static audit; not a full code execution, penetration test, dependency audit, or release approval.
 
 ## Executive summary
@@ -15,7 +15,7 @@ Highest-priority blockers:
 2. **Browser provider-key handling:** the API-keys UI says keys are stored in tab session storage, readable by same-origin scripts, and sent to the site API. This is prototype-level, not a secure production secret vault.
 3. **Python session cookie default:** C1_COOKIE_SECURE defaults to false; production must set it to true behind HTTPS and verify all cookie/CSRF controls.
 4. **CI evidence:** workflow definitions exist, but no successful CI run was verified in this audit.
-5. **Cross-repository compatibility:** DePIN explicitly distinguishes MVP Ed25519/SHA-256 from Tessarq ML-DSA-65/SHA3-256. Preserve the versioned adapter and conformance-test boundary.
+5. **Cross-repository compatibility:** DePIN explicitly distinguishes MVP Ed25519/SHA-256 from CIV1 ML-DSA-65/SHA3-256. Preserve the versioned adapter and conformance-test boundary.
 
 ## Findings
 
@@ -65,9 +65,9 @@ Highest-priority blockers:
 
 **Required action:** Keep the register authoritative. Reconcile new scope/backlog documents with the paired controlled documents before declaring them normative. Add a release gate for version/date/release-set consistency.
 
-### P1-3 — DePIN ↔ Tessarq cryptographic compatibility
+### P1-3 — DePIN ↔ CIV1 cryptographic compatibility
 
-**Evidence:** DePIN docs/TESSARQ_INTEGRATION.md and docs/TESSARQ_PROTOCOL_PROFILE.md distinguish MVP Ed25519/SHA-256 from native Tessarq ML-DSA-65/SHA3-256. They correctly state that consensus finality does not prove a physical-world claim true.
+**Evidence:** DePIN docs/CIV1_INTEGRATION.md and docs/CIV1_PROTOCOL_PROFILE.md distinguish MVP Ed25519/SHA-256 from native CIV1 ML-DSA-65/SHA3-256. They correctly state that consensus finality does not prove a physical-world claim true.
 
 **Required action:** Preserve the incompatibility boundary; run conformance vectors against the pinned Quantum-Chain revision; preserve original evidence/signatures across any adapter; do not claim production-grade physical verification without independent evaluators and operational evidence.
 
@@ -83,7 +83,7 @@ Highest-priority blockers:
 - Python CI workflow.
 - app/api/mirrorme/route.ts, ApiKeysRouter search excerpt and python-app/app.py.
 - Canonical component register and scope/backlog documents.
-- DePIN Tessarq integration/protocol profile and Quantum-Chain README.
+- DePIN CIV1 integration/protocol profile and Quantum-Chain README.
 - Lean 4 README and lakefile.toml.
 
 ## Not performed / not claimed
@@ -100,7 +100,7 @@ Highest-priority blockers:
 2. Add fail-closed production configuration checks for secure cookies and provider-key mode.
 3. Run and record WEBSITE and Python CI results on the exact commit.
 4. Build Lean 4 and audit proof placeholders.
-5. Run DePIN/Tessarq conformance tests against the pinned revision and retain artifacts.
+5. Run DePIN/CIV1 conformance tests against the pinned revision and retain artifacts.
 6. Produce a component-by-component matrix for all 284 baseline components: implemented+tested, partial, specified, planned or blocked, each linked to code and test evidence.
 
 
@@ -133,6 +133,6 @@ The two CI runs above used different commit SHAs. Do not combine them into a cla
 3. **P1 — Dependency advisories:** update the vulnerable transitive dependency tree with a reviewed lockfile change, then run install, lint, typecheck, unit tests, production build and production audit.
 4. **P1 — Evidence consistency:** obtain a fully completed website workflow and run the Python suite on the same candidate commit; record run IDs, commit SHA and each job result.
 5. **P1 — Audit completeness:** map all 284 canonical IDs to repository/path, maturity state, owner, reproducible test, evidence link and blocker; mark unavailable evidence as `unknown`, never as implemented.
-6. **P1 — Integration proof:** add versioned DePIN/Tessarq crypto-profile conformance vectors and record Lean 4 build/proof status with theorem-level evidence.
+6. **P1 — Integration proof:** add versioned DePIN/CIV1 crypto-profile conformance vectors and record Lean 4 build/proof status with theorem-level evidence.
 
 **Release decision:** HOLD. The available evidence does not establish a fully green website workflow, resolved dependency advisories, authenticated production MirrorMe access, or complete cross-repository coverage.
