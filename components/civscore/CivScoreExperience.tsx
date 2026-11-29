@@ -16,12 +16,10 @@ const initialNodes = normaliseCivScoreNodes(rawNodes);
 
 export default function CivScoreExperience() {
   const [nodes, setNodes] = useState(initialNodes);
-  if (nodes.length === 0) return <GlobeEmptyState />;
-
   return (
     <div className="civscoreWorkspace">
       <CountryNodeEditor nodes={nodes} onChange={setNodes} />
-      <CivScoreGlobe nodes={nodes} />
+      {nodes.length > 0 ? <CivScoreGlobe nodes={nodes} /> : <GlobeEmptyState />}
     </div>
   );
 }
