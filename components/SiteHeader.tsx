@@ -6,11 +6,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const navigation = [
-  { href: "/api-keys", label: "API Keys" },
   { href: "/depin", label: "DePIN" },
   { href: "/mirrorme", label: "MirrorME" },
-  { href: "/#audiences", label: "Pitches" },
-  { href: "/dashboard/civscore", label: "Global Hub" },
   { href: "/dashboard/civscore", label: "CivScore" },
 ] as const;
 
