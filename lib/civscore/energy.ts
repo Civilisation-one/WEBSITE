@@ -1,5 +1,6 @@
 import energyData from "../../data/civscore-energy.json";
-import { annualEnergyToWatts, calculateKardashev } from "../kkf";
+import globalEnergyData from "../../data/civscore-global-energy.json";
+import { annualEnergyToWatts, calculateEnergyIndex, calculateKardashev } from "../kkf";
 import type { KardashevResult } from "../kkf";
 import { validateStatisticRecord, type StatisticRecord } from "../connectors/statistics";
 
@@ -77,4 +78,20 @@ export function countryEnergyStatisticRecord(iso2: string | null): StatisticReco
       transformation_version: "1.0",
     },
   });
+}
+
+export interface GlobalEnergyPoint {
+  year: number;
+  primaryEnergyTWh: number;
+  /** Classical energy index K_E of the world energy system. */
+  energyIndex: number;
+}
+
+/** World K_E per year: the only collective global value KKF-002 can publish today. */
+export function globalEnergyKSeries(): GlobalEnergyPoint[] {
+  return globalEnergyData.series.map(({ year, primaryEnergyTWh }) => ({
+    year,
+    primaryEnergyTWh,
+    energyIndex: calculateEnergyIndex(annualEnergyToWatts(primaryEnergyTWh)),
+  }));
 }

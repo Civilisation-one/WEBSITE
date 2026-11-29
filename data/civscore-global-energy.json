@@ -1,0 +1,258 @@
+{
+  "source": {
+    "dataset": "Our World in Data — Energy dataset",
+    "variable": "primary_energy_consumption",
+    "unit": "TWh per year",
+    "method": "Primary energy consumption, substitution method",
+    "upstream": [
+      "Energy Institute — Statistical Review of World Energy",
+      "U.S. Energy Information Administration — International Energy Data"
+    ],
+    "url": "https://github.com/owid/energy-data",
+    "license": "CC BY 4.0",
+    "retrievedAt": "2026-11-29",
+    "entity": "World"
+  },
+  "series": [
+    {
+      "year": 1965,
+      "primaryEnergyTWh": 43360.309
+    },
+    {
+      "year": 1966,
+      "primaryEnergyTWh": 45732.449
+    },
+    {
+      "year": 1967,
+      "primaryEnergyTWh": 47410.555
+    },
+    {
+      "year": 1968,
+      "primaryEnergyTWh": 50246.746
+    },
+    {
+      "year": 1969,
+      "primaryEnergyTWh": 53700.402
+    },
+    {
+      "year": 1970,
+      "primaryEnergyTWh": 57177.613
+    },
+    {
+      "year": 1971,
+      "primaryEnergyTWh": 59438.562
+    },
+    {
+      "year": 1972,
+      "primaryEnergyTWh": 62703.992
+    },
+    {
+      "year": 1973,
+      "primaryEnergyTWh": 66337.648
+    },
+    {
+      "year": 1974,
+      "primaryEnergyTWh": 66696.508
+    },
+    {
+      "year": 1975,
+      "primaryEnergyTWh": 67157.297
+    },
+    {
+      "year": 1976,
+      "primaryEnergyTWh": 70744.766
+    },
+    {
+      "year": 1977,
+      "primaryEnergyTWh": 73306.172
+    },
+    {
+      "year": 1978,
+      "primaryEnergyTWh": 76179.039
+    },
+    {
+      "year": 1979,
+      "primaryEnergyTWh": 78698.641
+    },
+    {
+      "year": 1980,
+      "primaryEnergyTWh": 78010.562
+    },
+    {
+      "year": 1981,
+      "primaryEnergyTWh": 77654.789
+    },
+    {
+      "year": 1982,
+      "primaryEnergyTWh": 77277.594
+    },
+    {
+      "year": 1983,
+      "primaryEnergyTWh": 78599.125
+    },
+    {
+      "year": 1984,
+      "primaryEnergyTWh": 82129.477
+    },
+    {
+      "year": 1985,
+      "primaryEnergyTWh": 84332.883
+    },
+    {
+      "year": 1986,
+      "primaryEnergyTWh": 86200.781
+    },
+    {
+      "year": 1987,
+      "primaryEnergyTWh": 89321.43
+    },
+    {
+      "year": 1988,
+      "primaryEnergyTWh": 92666.555
+    },
+    {
+      "year": 1989,
+      "primaryEnergyTWh": 94454.031
+    },
+    {
+      "year": 1990,
+      "primaryEnergyTWh": 95856.289
+    },
+    {
+      "year": 1991,
+      "primaryEnergyTWh": 96516.406
+    },
+    {
+      "year": 1992,
+      "primaryEnergyTWh": 97104.883
+    },
+    {
+      "year": 1993,
+      "primaryEnergyTWh": 97894.812
+    },
+    {
+      "year": 1994,
+      "primaryEnergyTWh": 99137.25
+    },
+    {
+      "year": 1995,
+      "primaryEnergyTWh": 101315.359
+    },
+    {
+      "year": 1996,
+      "primaryEnergyTWh": 104245.836
+    },
+    {
+      "year": 1997,
+      "primaryEnergyTWh": 105269.266
+    },
+    {
+      "year": 1998,
+      "primaryEnergyTWh": 105852.398
+    },
+    {
+      "year": 1999,
+      "primaryEnergyTWh": 107613.984
+    },
+    {
+      "year": 2000,
+      "primaryEnergyTWh": 110416.398
+    },
+    {
+      "year": 2001,
+      "primaryEnergyTWh": 111493.289
+    },
+    {
+      "year": 2002,
+      "primaryEnergyTWh": 113894.43
+    },
+    {
+      "year": 2003,
+      "primaryEnergyTWh": 117849.602
+    },
+    {
+      "year": 2004,
+      "primaryEnergyTWh": 123841.742
+    },
+    {
+      "year": 2005,
+      "primaryEnergyTWh": 127936.719
+    },
+    {
+      "year": 2006,
+      "primaryEnergyTWh": 131481.203
+    },
+    {
+      "year": 2007,
+      "primaryEnergyTWh": 135617.984
+    },
+    {
+      "year": 2008,
+      "primaryEnergyTWh": 137229.406
+    },
+    {
+      "year": 2009,
+      "primaryEnergyTWh": 135033.219
+    },
+    {
+      "year": 2010,
+      "primaryEnergyTWh": 141602.047
+    },
+    {
+      "year": 2011,
+      "primaryEnergyTWh": 144913.297
+    },
+    {
+      "year": 2012,
+      "primaryEnergyTWh": 147002.422
+    },
+    {
+      "year": 2013,
+      "primaryEnergyTWh": 149599.734
+    },
+    {
+      "year": 2014,
+      "primaryEnergyTWh": 151239.172
+    },
+    {
+      "year": 2015,
+      "primaryEnergyTWh": 152357.625
+    },
+    {
+      "year": 2016,
+      "primaryEnergyTWh": 154221.484
+    },
+    {
+      "year": 2017,
+      "primaryEnergyTWh": 157625.312
+    },
+    {
+      "year": 2018,
+      "primaryEnergyTWh": 161806.125
+    },
+    {
+      "year": 2019,
+      "primaryEnergyTWh": 163694.609
+    },
+    {
+      "year": 2020,
+      "primaryEnergyTWh": 157993.891
+    },
+    {
+      "year": 2021,
+      "primaryEnergyTWh": 166043.5
+    },
+    {
+      "year": 2022,
+      "primaryEnergyTWh": 169061.531
+    },
+    {
+      "year": 2023,
+      "primaryEnergyTWh": 172238.781
+    },
+    {
+      "year": 2024,
+      "primaryEnergyTWh": 176737.094
+    }
+  ]
+}

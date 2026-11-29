@@ -1949,10 +1949,11 @@ button:focus-visible {
 }
 
 .civscoreNodeInfo {
-  bottom: 26px;
-  left: clamp(16px, 3vw, 42px);
+  /* Right column, below the globe controls; the bottom-left holds the global panel. */
+  top: 124px;
+  right: clamp(16px, 3vw, 42px);
   width: min(390px, calc(100% - 32px));
-  max-height: min(72vh, 620px);
+  max-height: min(calc(100% - 172px), 620px);
   overflow-y: auto;
   padding: 18px;
   border: 1px solid rgba(217, 174, 100, 0.42);
@@ -2048,6 +2049,194 @@ button:focus-visible {
   margin: 10px 0 0;
 }
 
+.civscoreGlobal {
+  position: absolute;
+  bottom: 24px;
+  left: clamp(16px, 3vw, 42px);
+  z-index: 2;
+  width: min(330px, calc(100% - 32px));
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(67, 206, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(4, 15, 28, 0.9);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(14px);
+}
+
+.civscoreGlobalHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.civscoreGlobalHero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 4px;
+}
+
+.civscoreGlobalHero strong {
+  color: var(--text);
+  font: 400 2.1rem / 1 Georgia, "Times New Roman", serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.civscoreGlobalHero span {
+  display: grid;
+  gap: 2px;
+  color: #b8c7d6;
+  font-size: 0.72rem;
+}
+
+.civscoreGlobalHero small {
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.civscoreGlobalChart {
+  position: relative;
+}
+
+.civscoreGlobalChart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.civscoreGlobalGrid line {
+  stroke: rgba(184, 199, 214, 0.12);
+  stroke-width: 1;
+}
+
+.civscoreGlobalGrid text,
+.civscoreGlobalAxis {
+  fill: rgba(184, 199, 214, 0.6);
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.civscoreGlobalLine {
+  fill: none;
+  stroke: #43ceff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.civscoreGlobalDot,
+.civscoreGlobalCrosshair circle {
+  fill: #43ceff;
+  stroke: rgb(4, 15, 28);
+  stroke-width: 2;
+}
+
+.civscoreGlobalLabel {
+  fill: var(--text);
+  font-size: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.civscoreGlobalCrosshair line {
+  stroke: rgba(240, 191, 104, 0.6);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.civscoreGlobalTooltip {
+  position: absolute;
+  top: -6px;
+  z-index: 1;
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(3, 12, 23, 0.96);
+  color: #d1dbe5;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+}
+
+.civscoreGlobalTooltip strong {
+  color: var(--gold-soft);
+}
+
+.civscoreGlobalUnavailable {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.civscoreGlobalUnavailable div {
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.civscoreGlobalUnavailable dt {
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+
+.civscoreGlobalUnavailable dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.civscoreGlobalSource {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 0.6rem;
+  line-height: 1.45;
+}
+
+.civscoreGlobalTable {
+  margin-top: 6px;
+  font-size: 0.66rem;
+}
+
+.civscoreGlobalTable summary {
+  color: var(--gold-soft);
+  cursor: pointer;
+}
+
+.civscoreGlobalTable table {
+  display: block;
+  max-height: 140px;
+  overflow-y: auto;
+  margin-top: 6px;
+  border-collapse: collapse;
+  color: #d1dbe5;
+  font-variant-numeric: tabular-nums;
+}
+
+.civscoreGlobalTable th,
+.civscoreGlobalTable td {
+  padding: 2px 12px 2px 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+@media (max-height: 640px) {
+  .civscoreGlobalSource,
+  .civscoreGlobalTable,
+  .civscoreGlobalUnavailable {
+    display: none;
+  }
+}
+
 .civscoreNodeCount {
   right: clamp(16px, 3vw, 42px);
   bottom: 24px;
@@ -2103,9 +2292,28 @@ button:focus-visible {
   }
 
   .civscoreNodeInfo {
+    top: auto;
+    right: auto;
     bottom: 16px;
     left: 12px;
     width: calc(100% - 24px);
+    max-height: min(72vh, 620px);
+  }
+
+  .civscoreGlobal {
+    bottom: 12px;
+    left: 12px;
+    width: min(300px, calc(100% - 24px));
+    padding: 10px 12px;
+  }
+
+  .civscoreGlobalHero strong {
+    font-size: 1.6rem;
+  }
+
+  .civscoreGlobalSource,
+  .civscoreGlobalTable {
+    display: none;
   }
 
   .civscoreNodeCount {
@@ -2756,5 +2964,11 @@ button:focus-visible {
 
   .kkfEquation b {
     transform: rotate(90deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .civscoreNodeCount {
+    display: none;
   }
 }

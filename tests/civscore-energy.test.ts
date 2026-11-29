@@ -36,3 +36,27 @@ test("nodes without sourced energy data stay unavailable", () => {
   assert.equal(calculateCountryEnergyK("XK").status, "UNAVAILABLE");
   assert.equal(calculateCountryEnergyK(null).energyIndex, null);
 });
+
+test("global K_E series covers consecutive years and rises with world energy use", async () => {
+  const { globalEnergyKSeries } = await import("../lib/civscore/energy");
+  const series = globalEnergyKSeries();
+  assert.ok(series.length >= 50);
+  series.forEach((point, i) => {
+    if (i) assert.equal(point.year, series[i - 1].year + 1);
+    assert.ok(point.energyIndex > 0.5 && point.energyIndex < 1);
+  });
+  assert.ok(series.at(-1)!.energyIndex > series[0].energyIndex);
+});
+
+test("global panel publishes only K_E and marks M and asymmetry unavailable", async () => {
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { default: GlobalScorePanel } = await import("../components/civscore/GlobalScorePanel");
+  const markup = renderToStaticMarkup(createElement(GlobalScorePanel));
+  assert.match(markup, /Collective global CivScore/);
+  assert.match(markup, /World K_E · Energy/);
+  assert.match(markup, /Global Kowalski M<\/dt><dd>Unavailable/);
+  assert.match(markup, /Asymmetry<\/dt><dd>Unavailable/);
+  assert.match(markup, /Our World in Data/);
+  assert.doesNotMatch(markup, /NaN|undefined/);
+});

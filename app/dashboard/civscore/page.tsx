@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CivScoreExperience from "@/components/civscore/CivScoreExperience";
+import GlobalScorePanel from "@/components/civscore/GlobalScorePanel";
 import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function CivScorePage() {
         >
           <CivScoreExperience />
         </section>
+        <GlobalScorePanel />
       </main>
     </div>
   );
