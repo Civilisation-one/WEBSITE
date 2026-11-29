@@ -72,7 +72,7 @@
 - [ ] Reconcile resource measurements, validated receipts and accounting.
 - [ ] Test Sybil, replay, fabricated metrics, collusion and duplicate submissions.
 
-## Epic 7 — Tessarq / blockchain settlement (C1-07)
+## Epic 7 — CIV1 / blockchain settlement (C1-07)
 
 - [ ] Confirm the pinned upstream commit and protocol compatibility manifest.
 - [ ] Test native transaction and receipt formats end-to-end.
