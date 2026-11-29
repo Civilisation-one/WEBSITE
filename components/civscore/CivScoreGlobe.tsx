@@ -75,6 +75,12 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
 
   useEffect(() => {
     if (!selectedNode) return;
+    const currentNode = nodes.find((node) => node.id === selectedNode.id);
+    if (currentNode !== selectedNode) setSelectedNode(currentNode ?? null);
+  }, [nodes, selectedNode]);
+
+  useEffect(() => {
+    if (!selectedNode) return;
 
     globeRef.current?.pointOfView(
       {
