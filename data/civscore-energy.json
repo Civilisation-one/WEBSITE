@@ -1,0 +1,972 @@
+{
+  "source": {
+    "dataset": "Our World in Data — Energy dataset",
+    "variable": "primary_energy_consumption",
+    "unit": "TWh per year",
+    "method": "Primary energy consumption, substitution method",
+    "upstream": [
+      "Energy Institute — Statistical Review of World Energy",
+      "U.S. Energy Information Administration — International Energy Data"
+    ],
+    "url": "https://github.com/owid/energy-data",
+    "license": "CC BY 4.0",
+    "retrievedAt": "2026-11-29"
+  },
+  "countries": {
+    "DZ": {
+      "iso3": "DZA",
+      "year": 2024,
+      "primaryEnergyTWh": 760.133
+    },
+    "AO": {
+      "iso3": "AGO",
+      "year": 2023,
+      "primaryEnergyTWh": 98.502
+    },
+    "BJ": {
+      "iso3": "BEN",
+      "year": 2023,
+      "primaryEnergyTWh": 26.763
+    },
+    "BW": {
+      "iso3": "BWA",
+      "year": 2023,
+      "primaryEnergyTWh": 23.583
+    },
+    "BF": {
+      "iso3": "BFA",
+      "year": 2023,
+      "primaryEnergyTWh": 23.492
+    },
+    "BI": {
+      "iso3": "BDI",
+      "year": 2023,
+      "primaryEnergyTWh": 3.794
+    },
+    "CV": {
+      "iso3": "CPV",
+      "year": 2023,
+      "primaryEnergyTWh": 3.061
+    },
+    "CM": {
+      "iso3": "CMR",
+      "year": 2023,
+      "primaryEnergyTWh": 35.518
+    },
+    "CF": {
+      "iso3": "CAF",
+      "year": 2023,
+      "primaryEnergyTWh": 1.441
+    },
+    "TD": {
+      "iso3": "TCD",
+      "year": 2023,
+      "primaryEnergyTWh": 8.502
+    },
+    "KM": {
+      "iso3": "COM",
+      "year": 2023,
+      "primaryEnergyTWh": 1.779
+    },
+    "CG": {
+      "iso3": "COG",
+      "year": 2023,
+      "primaryEnergyTWh": 13.32
+    },
+    "CD": {
+      "iso3": "COD",
+      "year": 2023,
+      "primaryEnergyTWh": 40.462
+    },
+    "DJ": {
+      "iso3": "DJI",
+      "year": 2023,
+      "primaryEnergyTWh": 3.524
+    },
+    "EG": {
+      "iso3": "EGY",
+      "year": 2024,
+      "primaryEnergyTWh": 1125.86
+    },
+    "GQ": {
+      "iso3": "GNQ",
+      "year": 2023,
+      "primaryEnergyTWh": 29.514
+    },
+    "ER": {
+      "iso3": "ERI",
+      "year": 2023,
+      "primaryEnergyTWh": 3.028
+    },
+    "SZ": {
+      "iso3": "SWZ",
+      "year": 2023,
+      "primaryEnergyTWh": 6.788
+    },
+    "ET": {
+      "iso3": "ETH",
+      "year": 2023,
+      "primaryEnergyTWh": 89.23
+    },
+    "GA": {
+      "iso3": "GAB",
+      "year": 2023,
+      "primaryEnergyTWh": 16.095
+    },
+    "GM": {
+      "iso3": "GMB",
+      "year": 2023,
+      "primaryEnergyTWh": 2.159
+    },
+    "GH": {
+      "iso3": "GHA",
+      "year": 2023,
+      "primaryEnergyTWh": 103.904
+    },
+    "GN": {
+      "iso3": "GIN",
+      "year": 2023,
+      "primaryEnergyTWh": 22.103
+    },
+    "GW": {
+      "iso3": "GNB",
+      "year": 2023,
+      "primaryEnergyTWh": 1.484
+    },
+    "CI": {
+      "iso3": "CIV",
+      "year": 2023,
+      "primaryEnergyTWh": 77.54
+    },
+    "KE": {
+      "iso3": "KEN",
+      "year": 2023,
+      "primaryEnergyTWh": 88.98
+    },
+    "LS": {
+      "iso3": "LSO",
+      "year": 2023,
+      "primaryEnergyTWh": 5.499
+    },
+    "LR": {
+      "iso3": "LBR",
+      "year": 2023,
+      "primaryEnergyTWh": 2.933
+    },
+    "LY": {
+      "iso3": "LBY",
+      "year": 2023,
+      "primaryEnergyTWh": 215.914
+    },
+    "MG": {
+      "iso3": "MDG",
+      "year": 2023,
+      "primaryEnergyTWh": 16.603
+    },
+    "MW": {
+      "iso3": "MWI",
+      "year": 2023,
+      "primaryEnergyTWh": 11.083
+    },
+    "ML": {
+      "iso3": "MLI",
+      "year": 2023,
+      "primaryEnergyTWh": 30.001
+    },
+    "MR": {
+      "iso3": "MRT",
+      "year": 2023,
+      "primaryEnergyTWh": 20.805
+    },
+    "MU": {
+      "iso3": "MUS",
+      "year": 2023,
+      "primaryEnergyTWh": 22.465
+    },
+    "MA": {
+      "iso3": "MAR",
+      "year": 2024,
+      "primaryEnergyTWh": 276.349
+    },
+    "MZ": {
+      "iso3": "MOZ",
+      "year": 2023,
+      "primaryEnergyTWh": 57.067
+    },
+    "NA": {
+      "iso3": "NAM",
+      "year": 2023,
+      "primaryEnergyTWh": 18.874
+    },
+    "NE": {
+      "iso3": "NER",
+      "year": 2023,
+      "primaryEnergyTWh": 13.586
+    },
+    "NG": {
+      "iso3": "NGA",
+      "year": 2023,
+      "primaryEnergyTWh": 533.847
+    },
+    "RW": {
+      "iso3": "RWA",
+      "year": 2023,
+      "primaryEnergyTWh": 7.393
+    },
+    "ST": {
+      "iso3": "STP",
+      "year": 2023,
+      "primaryEnergyTWh": 0.601
+    },
+    "SN": {
+      "iso3": "SEN",
+      "year": 2023,
+      "primaryEnergyTWh": 43.988
+    },
+    "SC": {
+      "iso3": "SYC",
+      "year": 2023,
+      "primaryEnergyTWh": 3.707
+    },
+    "SL": {
+      "iso3": "SLE",
+      "year": 2023,
+      "primaryEnergyTWh": 5.706
+    },
+    "SO": {
+      "iso3": "SOM",
+      "year": 2023,
+      "primaryEnergyTWh": 3.49
+    },
+    "ZA": {
+      "iso3": "ZAF",
+      "year": 2024,
+      "primaryEnergyTWh": 1362.492
+    },
+    "SS": {
+      "iso3": "SSD",
+      "year": 2023,
+      "primaryEnergyTWh": 7.041
+    },
+    "SD": {
+      "iso3": "SDN",
+      "year": 2023,
+      "primaryEnergyTWh": 90.126
+    },
+    "TZ": {
+      "iso3": "TZA",
+      "year": 2023,
+      "primaryEnergyTWh": 79.88
+    },
+    "TG": {
+      "iso3": "TGO",
+      "year": 2023,
+      "primaryEnergyTWh": 12.373
+    },
+    "TN": {
+      "iso3": "TUN",
+      "year": 2023,
+      "primaryEnergyTWh": 120.689
+    },
+    "UG": {
+      "iso3": "UGA",
+      "year": 2023,
+      "primaryEnergyTWh": 32.117
+    },
+    "ZM": {
+      "iso3": "ZMB",
+      "year": 2023,
+      "primaryEnergyTWh": 50.199
+    },
+    "ZW": {
+      "iso3": "ZWE",
+      "year": 2023,
+      "primaryEnergyTWh": 51.986
+    },
+    "AG": {
+      "iso3": "ATG",
+      "year": 2023,
+      "primaryEnergyTWh": 3.011
+    },
+    "AR": {
+      "iso3": "ARG",
+      "year": 2024,
+      "primaryEnergyTWh": 983.105
+    },
+    "BS": {
+      "iso3": "BHS",
+      "year": 2023,
+      "primaryEnergyTWh": 12.223
+    },
+    "BB": {
+      "iso3": "BRB",
+      "year": 2023,
+      "primaryEnergyTWh": 5.651
+    },
+    "BZ": {
+      "iso3": "BLZ",
+      "year": 2023,
+      "primaryEnergyTWh": 3.705
+    },
+    "BO": {
+      "iso3": "BOL",
+      "year": 2023,
+      "primaryEnergyTWh": 105.283
+    },
+    "BR": {
+      "iso3": "BRA",
+      "year": 2024,
+      "primaryEnergyTWh": 3919.054
+    },
+    "CA": {
+      "iso3": "CAN",
+      "year": 2024,
+      "primaryEnergyTWh": 3886.195
+    },
+    "CL": {
+      "iso3": "CHL",
+      "year": 2024,
+      "primaryEnergyTWh": 518.732
+    },
+    "CO": {
+      "iso3": "COL",
+      "year": 2024,
+      "primaryEnergyTWh": 615.888
+    },
+    "CR": {
+      "iso3": "CRI",
+      "year": 2023,
+      "primaryEnergyTWh": 45.973
+    },
+    "CU": {
+      "iso3": "CUB",
+      "year": 2023,
+      "primaryEnergyTWh": 84.196
+    },
+    "DM": {
+      "iso3": "DMA",
+      "year": 2023,
+      "primaryEnergyTWh": 0.709
+    },
+    "DO": {
+      "iso3": "DOM",
+      "year": 2023,
+      "primaryEnergyTWh": 130.608
+    },
+    "EC": {
+      "iso3": "ECU",
+      "year": 2024,
+      "primaryEnergyTWh": 230.721
+    },
+    "SV": {
+      "iso3": "SLV",
+      "year": 2023,
+      "primaryEnergyTWh": 45.158
+    },
+    "GD": {
+      "iso3": "GRD",
+      "year": 2023,
+      "primaryEnergyTWh": 1.431
+    },
+    "GT": {
+      "iso3": "GTM",
+      "year": 2023,
+      "primaryEnergyTWh": 90.81
+    },
+    "GY": {
+      "iso3": "GUY",
+      "year": 2023,
+      "primaryEnergyTWh": 11.151
+    },
+    "HT": {
+      "iso3": "HTI",
+      "year": 2023,
+      "primaryEnergyTWh": 11.89
+    },
+    "HN": {
+      "iso3": "HND",
+      "year": 2023,
+      "primaryEnergyTWh": 51.916
+    },
+    "JM": {
+      "iso3": "JAM",
+      "year": 2023,
+      "primaryEnergyTWh": 35.034
+    },
+    "MX": {
+      "iso3": "MEX",
+      "year": 2024,
+      "primaryEnergyTWh": 2310.191
+    },
+    "NI": {
+      "iso3": "NIC",
+      "year": 2023,
+      "primaryEnergyTWh": 21.319
+    },
+    "PA": {
+      "iso3": "PAN",
+      "year": 2023,
+      "primaryEnergyTWh": 101.938
+    },
+    "PY": {
+      "iso3": "PRY",
+      "year": 2023,
+      "primaryEnergyTWh": 51.616
+    },
+    "PE": {
+      "iso3": "PER",
+      "year": 2024,
+      "primaryEnergyTWh": 374.393
+    },
+    "KN": {
+      "iso3": "KNA",
+      "year": 2023,
+      "primaryEnergyTWh": 1.116
+    },
+    "LC": {
+      "iso3": "LCA",
+      "year": 2023,
+      "primaryEnergyTWh": 2.497
+    },
+    "VC": {
+      "iso3": "VCT",
+      "year": 2023,
+      "primaryEnergyTWh": 1.106
+    },
+    "SR": {
+      "iso3": "SUR",
+      "year": 2023,
+      "primaryEnergyTWh": 11.224
+    },
+    "TT": {
+      "iso3": "TTO",
+      "year": 2024,
+      "primaryEnergyTWh": 159.807
+    },
+    "US": {
+      "iso3": "USA",
+      "year": 2024,
+      "primaryEnergyTWh": 26528.611
+    },
+    "UY": {
+      "iso3": "URY",
+      "year": 2023,
+      "primaryEnergyTWh": 45.432
+    },
+    "VE": {
+      "iso3": "VEN",
+      "year": 2024,
+      "primaryEnergyTWh": 698.546
+    },
+    "AF": {
+      "iso3": "AFG",
+      "year": 2023,
+      "primaryEnergyTWh": 41.06
+    },
+    "AM": {
+      "iso3": "ARM",
+      "year": 2023,
+      "primaryEnergyTWh": 47.176
+    },
+    "AZ": {
+      "iso3": "AZE",
+      "year": 2024,
+      "primaryEnergyTWh": 208.152
+    },
+    "BH": {
+      "iso3": "BHR",
+      "year": 2023,
+      "primaryEnergyTWh": 258.89
+    },
+    "BD": {
+      "iso3": "BGD",
+      "year": 2024,
+      "primaryEnergyTWh": 529.073
+    },
+    "BT": {
+      "iso3": "BTN",
+      "year": 2023,
+      "primaryEnergyTWh": 14.769
+    },
+    "BN": {
+      "iso3": "BRN",
+      "year": 2023,
+      "primaryEnergyTWh": 54.254
+    },
+    "KH": {
+      "iso3": "KHM",
+      "year": 2023,
+      "primaryEnergyTWh": 79.988
+    },
+    "CN": {
+      "iso3": "CHN",
+      "year": 2024,
+      "primaryEnergyTWh": 48987.102
+    },
+    "CY": {
+      "iso3": "CYP",
+      "year": 2024,
+      "primaryEnergyTWh": 33.348
+    },
+    "GE": {
+      "iso3": "GEO",
+      "year": 2023,
+      "primaryEnergyTWh": 62.574
+    },
+    "IN": {
+      "iso3": "IND",
+      "year": 2024,
+      "primaryEnergyTWh": 11336.057
+    },
+    "ID": {
+      "iso3": "IDN",
+      "year": 2024,
+      "primaryEnergyTWh": 2984.731
+    },
+    "IR": {
+      "iso3": "IRN",
+      "year": 2024,
+      "primaryEnergyTWh": 3589.786
+    },
+    "IQ": {
+      "iso3": "IRQ",
+      "year": 2024,
+      "primaryEnergyTWh": 736.781
+    },
+    "IL": {
+      "iso3": "ISR",
+      "year": 2024,
+      "primaryEnergyTWh": 277.774
+    },
+    "JP": {
+      "iso3": "JPN",
+      "year": 2024,
+      "primaryEnergyTWh": 4794.816
+    },
+    "JO": {
+      "iso3": "JOR",
+      "year": 2023,
+      "primaryEnergyTWh": 110.327
+    },
+    "KZ": {
+      "iso3": "KAZ",
+      "year": 2024,
+      "primaryEnergyTWh": 862.112
+    },
+    "KW": {
+      "iso3": "KWT",
+      "year": 2024,
+      "primaryEnergyTWh": 525.025
+    },
+    "KG": {
+      "iso3": "KGZ",
+      "year": 2023,
+      "primaryEnergyTWh": 57.174
+    },
+    "LA": {
+      "iso3": "LAO",
+      "year": 2023,
+      "primaryEnergyTWh": 77.418
+    },
+    "LB": {
+      "iso3": "LBN",
+      "year": 2023,
+      "primaryEnergyTWh": 72.935
+    },
+    "MY": {
+      "iso3": "MYS",
+      "year": 2024,
+      "primaryEnergyTWh": 1381.98
+    },
+    "MV": {
+      "iso3": "MDV",
+      "year": 2023,
+      "primaryEnergyTWh": 7.844
+    },
+    "MN": {
+      "iso3": "MNG",
+      "year": 2023,
+      "primaryEnergyTWh": 67.522
+    },
+    "MM": {
+      "iso3": "MMR",
+      "year": 2023,
+      "primaryEnergyTWh": 133.013
+    },
+    "NP": {
+      "iso3": "NPL",
+      "year": 2023,
+      "primaryEnergyTWh": 57.468
+    },
+    "KP": {
+      "iso3": "PRK",
+      "year": 2023,
+      "primaryEnergyTWh": 184.504
+    },
+    "OM": {
+      "iso3": "OMN",
+      "year": 2024,
+      "primaryEnergyTWh": 446.875
+    },
+    "PK": {
+      "iso3": "PAK",
+      "year": 2024,
+      "primaryEnergyTWh": 888.373
+    },
+    "PH": {
+      "iso3": "PHL",
+      "year": 2024,
+      "primaryEnergyTWh": 652.563
+    },
+    "QA": {
+      "iso3": "QAT",
+      "year": 2024,
+      "primaryEnergyTWh": 653.95
+    },
+    "SA": {
+      "iso3": "SAU",
+      "year": 2024,
+      "primaryEnergyTWh": 3290.424
+    },
+    "SG": {
+      "iso3": "SGP",
+      "year": 2024,
+      "primaryEnergyTWh": 1053.921
+    },
+    "KR": {
+      "iso3": "KOR",
+      "year": 2024,
+      "primaryEnergyTWh": 3616.218
+    },
+    "LK": {
+      "iso3": "LKA",
+      "year": 2024,
+      "primaryEnergyTWh": 111.341
+    },
+    "SY": {
+      "iso3": "SYR",
+      "year": 2023,
+      "primaryEnergyTWh": 93.83
+    },
+    "TJ": {
+      "iso3": "TJK",
+      "year": 2023,
+      "primaryEnergyTWh": 49.302
+    },
+    "TH": {
+      "iso3": "THA",
+      "year": 2024,
+      "primaryEnergyTWh": 1420.819
+    },
+    "TL": {
+      "iso3": "TLS",
+      "year": 2023,
+      "primaryEnergyTWh": 2.769
+    },
+    "TM": {
+      "iso3": "TKM",
+      "year": 2024,
+      "primaryEnergyTWh": 371.164
+    },
+    "TR": {
+      "iso3": "TUR",
+      "year": 2024,
+      "primaryEnergyTWh": 2093.058
+    },
+    "AE": {
+      "iso3": "ARE",
+      "year": 2024,
+      "primaryEnergyTWh": 1522.037
+    },
+    "UZ": {
+      "iso3": "UZB",
+      "year": 2024,
+      "primaryEnergyTWh": 695.576
+    },
+    "VN": {
+      "iso3": "VNM",
+      "year": 2024,
+      "primaryEnergyTWh": 1476.252
+    },
+    "YE": {
+      "iso3": "YEM",
+      "year": 2023,
+      "primaryEnergyTWh": 34.487
+    },
+    "AL": {
+      "iso3": "ALB",
+      "year": 2023,
+      "primaryEnergyTWh": 22.583
+    },
+    "AT": {
+      "iso3": "AUT",
+      "year": 2024,
+      "primaryEnergyTWh": 412.337
+    },
+    "BY": {
+      "iso3": "BLR",
+      "year": 2024,
+      "primaryEnergyTWh": 313.657
+    },
+    "BE": {
+      "iso3": "BEL",
+      "year": 2024,
+      "primaryEnergyTWh": 644.116
+    },
+    "BA": {
+      "iso3": "BIH",
+      "year": 2023,
+      "primaryEnergyTWh": 85.156
+    },
+    "BG": {
+      "iso3": "BGR",
+      "year": 2024,
+      "primaryEnergyTWh": 191.794
+    },
+    "HR": {
+      "iso3": "HRV",
+      "year": 2024,
+      "primaryEnergyTWh": 103.144
+    },
+    "CZ": {
+      "iso3": "CZE",
+      "year": 2024,
+      "primaryEnergyTWh": 392.823
+    },
+    "DK": {
+      "iso3": "DNK",
+      "year": 2024,
+      "primaryEnergyTWh": 196.253
+    },
+    "EE": {
+      "iso3": "EST",
+      "year": 2024,
+      "primaryEnergyTWh": 55.764
+    },
+    "FI": {
+      "iso3": "FIN",
+      "year": 2024,
+      "primaryEnergyTWh": 334.594
+    },
+    "FR": {
+      "iso3": "FRA",
+      "year": 2024,
+      "primaryEnergyTWh": 2519.901
+    },
+    "DE": {
+      "iso3": "DEU",
+      "year": 2024,
+      "primaryEnergyTWh": 3195.441
+    },
+    "GR": {
+      "iso3": "GRC",
+      "year": 2024,
+      "primaryEnergyTWh": 321.187
+    },
+    "HU": {
+      "iso3": "HUN",
+      "year": 2024,
+      "primaryEnergyTWh": 260.792
+    },
+    "IS": {
+      "iso3": "ISL",
+      "year": 2024,
+      "primaryEnergyTWh": 62.817
+    },
+    "IE": {
+      "iso3": "IRL",
+      "year": 2024,
+      "primaryEnergyTWh": 181.792
+    },
+    "IT": {
+      "iso3": "ITA",
+      "year": 2024,
+      "primaryEnergyTWh": 1696.287
+    },
+    "LV": {
+      "iso3": "LVA",
+      "year": 2024,
+      "primaryEnergyTWh": 38.79
+    },
+    "LT": {
+      "iso3": "LTU",
+      "year": 2024,
+      "primaryEnergyTWh": 73.366
+    },
+    "LU": {
+      "iso3": "LUX",
+      "year": 2024,
+      "primaryEnergyTWh": 39.742
+    },
+    "MT": {
+      "iso3": "MLT",
+      "year": 2023,
+      "primaryEnergyTWh": 37.898
+    },
+    "MD": {
+      "iso3": "MDA",
+      "year": 2023,
+      "primaryEnergyTWh": 36.51
+    },
+    "ME": {
+      "iso3": "MNE",
+      "year": 2023,
+      "primaryEnergyTWh": 11.773
+    },
+    "NL": {
+      "iso3": "NLD",
+      "year": 2024,
+      "primaryEnergyTWh": 926.465
+    },
+    "MK": {
+      "iso3": "MKD",
+      "year": 2024,
+      "primaryEnergyTWh": 29.569
+    },
+    "NO": {
+      "iso3": "NOR",
+      "year": 2024,
+      "primaryEnergyTWh": 555.626
+    },
+    "PL": {
+      "iso3": "POL",
+      "year": 2024,
+      "primaryEnergyTWh": 1125.569
+    },
+    "PT": {
+      "iso3": "PRT",
+      "year": 2024,
+      "primaryEnergyTWh": 270.242
+    },
+    "RO": {
+      "iso3": "ROU",
+      "year": 2024,
+      "primaryEnergyTWh": 355.471
+    },
+    "RU": {
+      "iso3": "RUS",
+      "year": 2024,
+      "primaryEnergyTWh": 9049.149
+    },
+    "RS": {
+      "iso3": "SRB",
+      "year": 2023,
+      "primaryEnergyTWh": 178.353
+    },
+    "SK": {
+      "iso3": "SVK",
+      "year": 2024,
+      "primaryEnergyTWh": 181.077
+    },
+    "SI": {
+      "iso3": "SVN",
+      "year": 2024,
+      "primaryEnergyTWh": 79.156
+    },
+    "ES": {
+      "iso3": "ESP",
+      "year": 2024,
+      "primaryEnergyTWh": 1624.246
+    },
+    "SE": {
+      "iso3": "SWE",
+      "year": 2024,
+      "primaryEnergyTWh": 610.004
+    },
+    "CH": {
+      "iso3": "CHE",
+      "year": 2024,
+      "primaryEnergyTWh": 339.266
+    },
+    "UA": {
+      "iso3": "UKR",
+      "year": 2024,
+      "primaryEnergyTWh": 601.054
+    },
+    "GB": {
+      "iso3": "GBR",
+      "year": 2024,
+      "primaryEnergyTWh": 1936.96
+    },
+    "AU": {
+      "iso3": "AUS",
+      "year": 2024,
+      "primaryEnergyTWh": 1672.114
+    },
+    "FJ": {
+      "iso3": "FJI",
+      "year": 2023,
+      "primaryEnergyTWh": 6.872
+    },
+    "KI": {
+      "iso3": "KIR",
+      "year": 2023,
+      "primaryEnergyTWh": 0.333
+    },
+    "FM": {
+      "iso3": "FSM",
+      "year": 2023,
+      "primaryEnergyTWh": 0.499
+    },
+    "NR": {
+      "iso3": "NRU",
+      "year": 2023,
+      "primaryEnergyTWh": 0.348
+    },
+    "NZ": {
+      "iso3": "NZL",
+      "year": 2024,
+      "primaryEnergyTWh": 233.124
+    },
+    "PG": {
+      "iso3": "PNG",
+      "year": 2023,
+      "primaryEnergyTWh": 26.738
+    },
+    "WS": {
+      "iso3": "WSM",
+      "year": 2023,
+      "primaryEnergyTWh": 1.491
+    },
+    "SB": {
+      "iso3": "SLB",
+      "year": 2023,
+      "primaryEnergyTWh": 1.326
+    },
+    "TO": {
+      "iso3": "TON",
+      "year": 2023,
+      "primaryEnergyTWh": 0.713
+    },
+    "VU": {
+      "iso3": "VUT",
+      "year": 2023,
+      "primaryEnergyTWh": 1.215
+    },
+    "PS": {
+      "iso3": "PSE",
+      "year": 2023,
+      "primaryEnergyTWh": 23.764
+    },
+    "TW": {
+      "iso3": "TWN",
+      "year": 2024,
+      "primaryEnergyTWh": 1253.847
+    },
+    "EH": {
+      "iso3": "ESH",
+      "year": 2023,
+      "primaryEnergyTWh": 1.171
+    },
+    "NU": {
+      "iso3": "NIU",
+      "year": 2023,
+      "primaryEnergyTWh": 0.036
+    },
+    "CK": {
+      "iso3": "COK",
+      "year": 2023,
+      "primaryEnergyTWh": 0.438
+    }
+  }
+}

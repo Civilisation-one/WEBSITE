@@ -1881,7 +1881,7 @@ button:focus-visible {
 }
 
 .civscoreNodePicker {
-  top: 152px;
+  top: 172px;
   left: clamp(16px, 3vw, 42px);
   width: min(280px, calc(100% - 132px));
   display: grid;
@@ -2384,6 +2384,123 @@ button:focus-visible {
   line-height: 1.6;
 }
 
+.kkfScale {
+  min-width: 0;
+  margin-top: 22px;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid var(--line);
+  background: rgba(7, 17, 32, 0.56);
+}
+
+.kkfScale h2 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 4vw, 3rem) Georgia, "Times New Roman", serif;
+}
+
+.kkfScale > p:not(.eyebrow) {
+  max-width: 850px;
+  color: #b8c7d6;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+.kkfScaleTableWrap {
+  margin-top: 24px;
+  overflow-x: auto;
+}
+
+.kkfScaleTable {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.kkfScaleTable th,
+.kkfScaleTable td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.kkfScaleTable thead th {
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kkfScaleTable tbody th,
+.kkfScaleTable td:first-of-type {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.kkfScaleTable td {
+  color: #b8c7d6;
+}
+
+.kkfScaleTable b,
+.kkfBands h3 b {
+  margin-right: 6px;
+  color: var(--gold-soft);
+  font: 1.1rem Georgia, "Times New Roman", serif;
+}
+
+.kkfBandGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.kkfBands {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--gold-soft);
+  background: rgba(3, 12, 23, 0.7);
+}
+
+.kkfBands.kkfTheoretical {
+  border-top-style: dashed;
+  border-top-color: var(--muted);
+}
+
+.kkfBands h3 {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.kkfBands ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #d1dbe5;
+  font-size: 0.86rem;
+}
+
+.kkfBands li {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 12px;
+}
+
+.kkfBands li span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.kkfBandNote {
+  margin: 14px 0 0;
+  color: var(--warning);
+  font-size: 0.76rem;
+}
+
 .kkfFooter {
   flex-wrap: wrap;
   margin-top: 28px;
@@ -2406,8 +2523,221 @@ button:focus-visible {
   color: var(--blue);
 }
 
+.kkfOutputs.connectorCounts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 22px;
+}
+
+.connectorCatalogue {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line);
+  background: rgba(7, 17, 32, 0.56);
+}
+
+.connectorTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.connectorTabs button {
+  margin-bottom: -1px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.connectorTabs button:hover {
+  color: var(--text);
+}
+
+.connectorTabs button[aria-selected="true"] {
+  border-bottom-color: var(--gold-soft);
+  color: var(--gold-soft);
+}
+
+.connectorTabs button:focus-visible,
+.connectorSearch input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.connectorNote,
+.connectorQuality p {
+  max-width: 850px;
+  margin: 0 0 16px;
+  color: #b8c7d6;
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.connectorSearch {
+  display: grid;
+  gap: 6px;
+  max-width: 380px;
+}
+
+.connectorSearch span {
+  color: var(--gold-soft);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.connectorSearch input {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(66, 217, 255, 0.34);
+  border-radius: 8px;
+  background: rgba(4, 15, 28, 0.92);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.connectorTable {
+  min-width: 860px;
+}
+
+.connectorTable tbody th {
+  white-space: normal;
+  min-width: 190px;
+}
+
+.connectorTable a {
+  color: var(--text);
+  text-decoration-color: rgba(240, 191, 104, 0.45);
+  text-underline-offset: 3px;
+}
+
+.connectorTable a:hover {
+  color: var(--blue);
+}
+
+.connectorTable small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.connectorStatus {
+  display: inline-block;
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.connectorStatusLIVE { border-color: #43ceff; color: #43ceff; }
+.connectorStatusVERIFIED { border-color: #39b98a; color: #39b98a; }
+.connectorStatusUNVERIFIED,
+.connectorStatusSIMULATED { border-color: var(--warning); color: var(--warning); }
+.connectorStatusDISPUTED { border-color: #ff7a7a; color: #ff7a7a; }
+
+.connectorEmpty {
+  color: var(--muted);
+}
+
+.connectorQuality {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.connectorQuality section {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: rgba(3, 12, 23, 0.7);
+}
+
+.connectorQuality h3 {
+  margin: 0 0 10px;
+  font: 400 1.35rem Georgia, "Times New Roman", serif;
+}
+
+.connectorStatusList {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.connectorStatusList div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.connectorStatusList dd {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: #d1dbe5;
+  font-size: 0.82rem;
+}
+
+.connectorStatusList dd b {
+  color: var(--gold-soft);
+}
+
+.connectorList {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 18px;
+  color: #d1dbe5;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.connectorPipelineSection {
+  grid-column: 1 / -1;
+}
+
+.connectorPipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text) !important;
+  font: 1.05rem Georgia, "Times New Roman", serif !important;
+}
+
+.connectorPipeline b {
+  margin-left: 8px;
+  color: var(--gold-soft);
+}
+
+@media (max-width: 760px) {
+  .kkfOutputs.connectorCounts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .connectorQuality {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 760px) {
   .kkfAxisGrid,
+  .kkfBandGrid,
   .kkfOutputs {
     grid-template-columns: 1fr;
   }

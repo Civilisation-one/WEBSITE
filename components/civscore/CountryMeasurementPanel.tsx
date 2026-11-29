@@ -1,13 +1,15 @@
 import {
-  calculateAsymmetry,
-  calculateKardashev,
+  calculateAsymmetryFromResults,
   calculateKowalski,
   KKF_VERSION,
 } from "@/lib/kkf";
+import {
+  calculateCountryEnergyK,
+  ENERGY_SOURCE,
+  getCountryEnergyRecord,
+} from "@/lib/civscore/energy";
 
 const kowalski = calculateKowalski(null);
-const kardashev = calculateKardashev(null);
-const asymmetry = calculateAsymmetry(null, null);
 
 function Metric({
   label,
@@ -29,14 +31,23 @@ function Metric({
 
 /**
  * Country nodes are institutional/geographic records, not individual humans.
- * Until validated country-level cohort and technology datasets are connected,
- * the KKF engine deliberately returns unavailable rather than fabricated scores.
+ * Only the energy component K_E of the national energy system is sourced; M,
+ * the technology capability domains and asymmetry stay unavailable rather
+ * than fabricated.
  */
 export default function CountryMeasurementPanel({
   countryName,
+  iso2,
 }: {
   countryName: string;
+  iso2: string | null;
 }) {
+  const energyRecord = getCountryEnergyRecord(iso2);
+  const kardashev = calculateCountryEnergyK(iso2);
+  const asymmetry = calculateAsymmetryFromResults(kardashev, kowalski);
+  const averageGigawatts =
+    kardashev.controlledPowerWatts === null ? null : kardashev.controlledPowerWatts / 1e9;
+
   return (
     <section
       className="civscoreMeasurement"
@@ -44,7 +55,9 @@ export default function CountryMeasurementPanel({
     >
       <div className="civscoreMeasurementHeader">
         <span className="civscoreEyebrow">{KKF_VERSION} · Independent measurements</span>
-        <span className="civscoreMeasurementStatus">DATA NOT CONNECTED</span>
+        <span className="civscoreMeasurementStatus">
+          {kardashev.energyIndex === null ? "DATA NOT CONNECTED" : "ENERGY DATA ONLY"}
+        </span>
       </div>
       <div className="civscoreMetricGrid">
         <Metric
@@ -53,9 +66,13 @@ export default function CountryMeasurementPanel({
           detail="Requires a validated population-cohort method; a country is not itself a human subject."
         />
         <Metric
-          label="Kardashev K · Technology"
+          label="Kardashev K_E · Energy"
           value={kardashev.energyIndex === null ? "Unavailable" : kardashev.energyIndex.toFixed(3)}
-          detail="Requires sourced measurements of actual controlled energy and separately assessed technology domains."
+          detail={
+            energyRecord && averageGigawatts !== null
+              ? `${energyRecord.primaryEnergyTWh.toLocaleString("en-GB", { maximumFractionDigits: 0 })} TWh primary energy in ${energyRecord.year} (≈ ${averageGigawatts.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW average). Source: Our World in Data, ${ENERGY_SOURCE.license}. AI, computing and other technology domains are not yet assessed.`
+              : "No sourced national energy-use figure is available for this node."
+          }
         />
         <Metric
           label="Asymmetry"
