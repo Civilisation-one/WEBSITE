@@ -2167,3 +2167,264 @@ button:focus-visible {
   font-size: 0.77rem;
   line-height: 1.6;
 }
+
+/* KKF-002 framework page */
+.kkfPage {
+  width: min(1320px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: clamp(48px, 7vw, 92px) 0 72px;
+}
+
+.kkfHeader {
+  max-width: 920px;
+  margin-bottom: 42px;
+}
+
+.kkfHeader h1 {
+  margin: 0;
+  font: 400 clamp(2.8rem, 7vw, 6rem) / 0.98 Georgia, "Times New Roman", serif;
+  letter-spacing: -0.045em;
+}
+
+.kkfHeader h1 span,
+.kkfAxisStatus {
+  color: var(--gold-soft);
+}
+
+.kkfHeader > p:not(.eyebrow),
+.kkfAxis > p:not(.kkfSubtitle),
+.kkfInteraction > p:not(.eyebrow) {
+  color: #b8c7d6;
+  line-height: 1.7;
+}
+
+.kkfHeader > p:not(.eyebrow),
+.kkfInteraction > p:not(.eyebrow) {
+  max-width: 850px;
+}
+
+.kkfStatus,
+.kkfAxis,
+.kkfInteraction,
+.kkfMethod {
+  border: 1px solid var(--line);
+  background: rgba(7, 17, 32, 0.76);
+}
+
+.kkfStatus {
+  display: grid;
+  gap: 5px;
+  max-width: 660px;
+  margin-top: 28px;
+  padding: 16px 18px;
+  border-color: rgba(240, 191, 104, 0.45);
+  background: rgba(240, 191, 104, 0.07);
+}
+
+.kkfStatus strong {
+  color: var(--warning);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kkfStatus span,
+.kkfAxis > p:not(.kkfSubtitle),
+.kkfInteraction > p:not(.eyebrow) {
+  font-size: 0.9rem;
+}
+
+.kkfAxisGrid,
+.kkfOutputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.kkfAxis,
+.kkfInteraction,
+.kkfMethod {
+  min-width: 0;
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.kkfLiving {
+  border-top: 2px solid #39b98a;
+}
+
+.kkfTechnology {
+  border-top: 2px solid #43ceff;
+}
+
+.kkfAxisTop,
+.kkfFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kkfAxisLetter {
+  font: 400 3.5rem / 1 Georgia, "Times New Roman", serif;
+}
+
+.kkfLiving .kkfAxisLetter {
+  color: #39b98a;
+}
+
+.kkfTechnology .kkfAxisLetter {
+  color: #43ceff;
+}
+
+.kkfAxisStatus {
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+}
+
+.kkfAxis h2,
+.kkfInteraction h2,
+.kkfMethod h2 {
+  margin: 18px 0 5px;
+  font: 400 clamp(1.5rem, 3vw, 2.25rem) Georgia, "Times New Roman", serif;
+}
+
+.kkfSubtitle {
+  margin: 0 0 18px;
+  color: var(--gold-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.kkfAxis > p:not(.kkfSubtitle) {
+  min-height: 84px;
+}
+
+.kkfAxis ul,
+.kkfMethod ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin: 24px 0 0;
+  padding-left: 18px;
+  color: #d1dbe5;
+  font-size: 0.88rem;
+  text-transform: capitalize;
+}
+
+.kkfInteraction,
+.kkfMethod {
+  margin-top: 22px;
+  background: rgba(7, 17, 32, 0.56);
+}
+
+.kkfInteraction h2,
+.kkfMethod h2 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 4vw, 3rem) Georgia, "Times New Roman", serif;
+}
+
+.kkfEquation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.kkfEquation span {
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  background: rgba(3, 12, 23, 0.8);
+  font-size: 0.82rem;
+}
+
+.kkfEquation b {
+  color: var(--gold-soft);
+}
+
+.kkfInvariant {
+  color: var(--gold-soft) !important;
+  font: 1.15rem Georgia, "Times New Roman", serif;
+  letter-spacing: 0.08em;
+}
+
+.kkfOutputs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.kkfOutputs > .eyebrow {
+  grid-column: 1 / -1;
+}
+
+.kkfOutputs > div {
+  display: grid;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: rgba(7, 17, 32, 0.66);
+}
+
+.kkfOutputs strong {
+  color: var(--gold-soft);
+  font: 2rem Georgia, "Times New Roman", serif;
+}
+
+.kkfOutputs span {
+  color: #b8c7d6;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+.kkfMethod ul {
+  grid-template-columns: 1fr;
+  line-height: 1.6;
+}
+
+.kkfFooter {
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.kkfFooter span {
+  flex: 1 1 100%;
+}
+
+.kkfFooter a {
+  color: var(--gold-soft);
+  text-decoration: none;
+}
+
+.kkfFooter a:hover {
+  color: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .kkfAxisGrid,
+  .kkfOutputs {
+    grid-template-columns: 1fr;
+  }
+
+  .kkfAxis > p:not(.kkfSubtitle) {
+    min-height: 0;
+  }
+
+  .kkfAxis ul {
+    grid-template-columns: 1fr;
+  }
+
+  .kkfEquation {
+    flex-direction: column;
+  }
+
+  .kkfEquation b {
+    transform: rotate(90deg);
+  }
+}

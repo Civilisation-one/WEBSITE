@@ -1,0 +1,47 @@
+name: Linux AppImage
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build-appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build standalone website
+        run: |
+          npm run build
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          cp -a .next/static .next/standalone/.next/static
+          if [ -d public ]; then cp -a public .next/standalone/public; fi
+
+      - name: Package AppImage
+        run: |
+          npm install --no-save electron-builder@26.0.12
+          npx electron-builder --linux AppImage --x64 --config electron-builder.yml
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: civilisation-one-linux-x64
+          path: release/*.AppImage
+          if-no-files-found: error
+          retention-days: 30

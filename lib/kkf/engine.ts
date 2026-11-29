@@ -11,6 +11,7 @@ import {
 export const KKF_VERSION = "KKF-002";
 export const KOWALSKI_EMPIRICAL_MAX = 2;
 export const DISPLAY_MAX = 6.66;
+export const MINIMUM_KOWALSKI_COVERAGE = 1;
 
 function isFiniteInRange(value: number, min: number, max: number): boolean {
   return Number.isFinite(value) && value >= min && value <= max;
@@ -20,7 +21,19 @@ export function calculateEnergyIndex(controlledPowerWatts: number): number {
   if (!Number.isFinite(controlledPowerWatts) || controlledPowerWatts <= 0) {
     throw new RangeError("controlledPowerWatts must be a finite positive number");
   }
+  // Classical continuous Kardashev extension: K=0 at 10^6 W.
+  // Do not clamp the raw result: retain out-of-display-range measurements.
   return (Math.log10(controlledPowerWatts) - 6) / 10;
+}
+
+export function classifyKowalskiM(score: number): string {
+  if (!isFiniteInRange(score, 0, KOWALSKI_EMPIRICAL_MAX)) {
+    throw new RangeError("Kowalski M must be between 0 and 2 in the empirical model");
+  }
+  if (score < 0.5) return "FRAGMENTED";
+  if (score < 1) return "STRUCTURED";
+  if (score < 1.5) return "INTEGRATED";
+  return "WISDOM";
 }
 
 export function calculateKowalski(
@@ -38,7 +51,6 @@ export function calculateKowalski(
   if (assessment.entityClass !== "LIVING_HUMAN") {
     throw new TypeError("Kowalski M accepts LIVING_HUMAN assessments only");
   }
-
   const byDomain = new Map<string, number>();
   for (const measurement of assessment.measurements) {
     if (!KOWALSKI_DOMAINS.includes(measurement.domain)) {
@@ -52,23 +64,20 @@ export function calculateKowalski(
     }
     byDomain.set(measurement.domain, measurement.value);
   }
-
   const assessed = byDomain.size;
+  const ratio = assessed / KOWALSKI_DOMAINS.length;
   const complete = assessed === KOWALSKI_DOMAINS.length;
+  const domainScores = Object.fromEntries(byDomain) as KowalskiResult["domainScores"];
+  // A partial mean is intentionally not promoted to a comparable M score.
+  const score = complete
+    ? KOWALSKI_DOMAINS.reduce((sum, domain) => sum + (byDomain.get(domain) ?? 0), 0) /
+      KOWALSKI_DOMAINS.length
+    : null;
   return {
     status: complete ? "COMPLETE" : assessed > 0 ? "PARTIAL" : "UNAVAILABLE",
-    score: complete
-      ? KOWALSKI_DOMAINS.reduce(
-          (sum, domain) => sum + (byDomain.get(domain) ?? 0),
-          0,
-        ) / KOWALSKI_DOMAINS.length
-      : null,
-    coverage: {
-      assessed,
-      expected: KOWALSKI_DOMAINS.length,
-      ratio: assessed / KOWALSKI_DOMAINS.length,
-    },
-    domainScores: Object.fromEntries(byDomain),
+    score,
+    coverage: { assessed, expected: KOWALSKI_DOMAINS.length, ratio },
+    domainScores,
     limitations: complete
       ? ["Equal domain weights are a provisional baseline, not empirically validated."]
       : ["Incomplete domain coverage: no aggregate M score is published."],
@@ -85,11 +94,7 @@ export function calculateKardashev(
       rawEnergyIndex: null,
       controlledPowerWatts: null,
       capabilities: {},
-      capabilityCoverage: {
-        assessed: 0,
-        expected: TECHNOLOGY_DOMAINS.length,
-        ratio: 0,
-      },
+      capabilityCoverage: { assessed: 0, expected: TECHNOLOGY_DOMAINS.length, ratio: 0 },
       compositeTechnologyIndex: null,
       limitations: ["No verified technological assessment dataset is connected."],
     };
@@ -98,11 +103,8 @@ export function calculateKardashev(
     assessment.entityClass !== "NON_LIVING_TECHNOLOGY" &&
     assessment.entityClass !== "NON_LIVING_INFRASTRUCTURE"
   ) {
-    throw new TypeError(
-      "K accepts non-living technology or infrastructure assessments only",
-    );
+    throw new TypeError("K accepts non-living technology or infrastructure assessments only");
   }
-
   const capabilities = new Map<string, number>();
   for (const item of assessment.capabilities) {
     if (!TECHNOLOGY_DOMAINS.includes(item.domain)) {
@@ -116,18 +118,13 @@ export function calculateKardashev(
     }
     capabilities.set(item.domain, item.value);
   }
-
   const rawEnergyIndex =
     assessment.controlledPowerWatts === null
       ? null
       : calculateEnergyIndex(assessment.controlledPowerWatts);
-
   return {
     status: capabilities.size || rawEnergyIndex !== null ? "PARTIAL" : "UNAVAILABLE",
-    energyIndex:
-      rawEnergyIndex === null
-        ? null
-        : Math.max(0, Math.min(DISPLAY_MAX, rawEnergyIndex)),
+    energyIndex: rawEnergyIndex === null ? null : Math.max(0, Math.min(DISPLAY_MAX, rawEnergyIndex)),
     rawEnergyIndex,
     controlledPowerWatts: assessment.controlledPowerWatts,
     capabilities: Object.fromEntries(capabilities),
@@ -136,6 +133,7 @@ export function calculateKardashev(
       expected: TECHNOLOGY_DOMAINS.length,
       ratio: capabilities.size / TECHNOLOGY_DOMAINS.length,
     },
+    // A scalar K composite is withheld until domain scales and weights are validated.
     compositeTechnologyIndex: null,
     limitations: [
       "The energy index is distinct from AI, computing, robotics and infrastructure capability.",

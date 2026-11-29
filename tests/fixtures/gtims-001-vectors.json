@@ -1,0 +1,418 @@
+[
+  {
+    "name": "allow_advisory_model_estimate",
+    "now": "2026-11-25T00:00:00Z",
+    "proposal": {
+      "schemaVersion": "c1.gtims.proposal.v1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "category": "infrastructure",
+      "horizon": "1y",
+      "interval": {
+        "low": 0.05,
+        "mid": 0.12,
+        "high": 0.25
+      },
+      "proposerId": "vireax",
+      "proposerType": "model",
+      "method": "ensemble over grid-failure base rates",
+      "sourceIds": [
+        "src-1"
+      ],
+      "forecast": {
+        "schemaVersion": "c1.rph.forecast.v1",
+        "forecastId": "fc-gtims-1",
+        "nodeId": "vireax",
+        "level": "global",
+        "subjectRef": "C1-THR-INF-001",
+        "target": {
+          "kind": "binary",
+          "event": "Grid outage affecting >=10M people for >=72h"
+        },
+        "distribution": {
+          "kind": "binary",
+          "probability": 0.12
+        },
+        "observationWindow": {
+          "start": "2026-01-01T00:00:00Z",
+          "end": "2026-11-21T00:00:00Z"
+        },
+        "issuedAt": "2026-11-24T12:00:00Z",
+        "resolvesAt": "2027-11-24T18:00:00.000Z",
+        "horizonClass": "long",
+        "resolutionCriteria": "Occurs if an official grid-operator report confirms the event inside the window",
+        "resolutionSourceRef": "pdc:grid-operator-reports",
+        "inputs": [
+          {
+            "ref": "dap:obs-1",
+            "contentSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "visibilityClass": "public",
+            "observedAt": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "model": {
+          "modelId": "vireax-threat",
+          "modelVersion": "0.1",
+          "modelClass": "ensemble",
+          "codeRef": "viraex@abc:threat.ts",
+          "codeSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "parametersSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "inputsSha256": "8ccaef2512772cd4a1cbbfe3b0dbd7f48e2e75e85aab927024956fbbe4414272",
+          "routerReceiptRefs": [
+            "router:rcpt-1"
+          ]
+        },
+        "calibration": {
+          "state": "uncalibrated"
+        }
+      },
+      "commitment": {
+        "forecastId": "fc-gtims-1",
+        "forecastSha256": "955f3c7415e1ed12f3d4c787bd9d9ceff7d45a53cd7f05e649c0538d4ebe729d",
+        "eventSeq": 1,
+        "committedAt": "2026-11-24T12:01:00Z"
+      },
+      "infoHazardReview": {
+        "reviewerId": "marek",
+        "reviewedAt": "2026-11-24T13:00:00Z",
+        "proposalSha256": "7b48447e7fbd47c4f7dbac825c8a6e25e4439821ae59145bd093ca8c6d334256",
+        "outcome": "cleared"
+      }
+    },
+    "expected": {
+      "schemaVersion": "c1.gtims.admission.v1",
+      "policyVersion": "gtims-001/0.1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "proposalSha256": "7b48447e7fbd47c4f7dbac825c8a6e25e4439821ae59145bd093ca8c6d334256",
+      "outcome": "allow",
+      "reasonCodes": [
+        "admitted_advisory",
+        "uncalibrated"
+      ],
+      "decidedAt": "2026-11-25T00:00:00.000Z",
+      "estimate": {
+        "horizon": "1y",
+        "low": 0.05,
+        "mid": 0.12,
+        "high": 0.25,
+        "kind": "model",
+        "standing": "advisory",
+        "calibrated": false,
+        "method": "ensemble over grid-failure base rates",
+        "sourceIds": [
+          "src-1"
+        ],
+        "issuedAt": "2026-11-24T12:00:00Z",
+        "forecastId": "fc-gtims-1",
+        "admissionRef": "gtims-adm:7b48447e7fbd47c4f7dbac825c8a6e25e4439821ae59145bd093ca8c6d334256"
+      }
+    }
+  },
+  {
+    "name": "allow_verified_estimate",
+    "now": "2026-11-25T00:00:00Z",
+    "proposal": {
+      "schemaVersion": "c1.gtims.proposal.v1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "category": "infrastructure",
+      "horizon": "1y",
+      "interval": {
+        "low": 0.05,
+        "mid": 0.12,
+        "high": 0.25
+      },
+      "proposerId": "vireax",
+      "proposerType": "model",
+      "method": "ensemble over grid-failure base rates",
+      "sourceIds": [
+        "src-1"
+      ],
+      "forecast": {
+        "schemaVersion": "c1.rph.forecast.v1",
+        "forecastId": "fc-gtims-1",
+        "nodeId": "vireax",
+        "level": "global",
+        "subjectRef": "C1-THR-INF-001",
+        "target": {
+          "kind": "binary",
+          "event": "Grid outage affecting >=10M people for >=72h"
+        },
+        "distribution": {
+          "kind": "binary",
+          "probability": 0.12
+        },
+        "observationWindow": {
+          "start": "2026-01-01T00:00:00Z",
+          "end": "2026-11-21T00:00:00Z"
+        },
+        "issuedAt": "2026-11-24T12:00:00Z",
+        "resolvesAt": "2027-11-24T18:00:00.000Z",
+        "horizonClass": "long",
+        "resolutionCriteria": "Occurs if an official grid-operator report confirms the event inside the window",
+        "resolutionSourceRef": "pdc:grid-operator-reports",
+        "inputs": [
+          {
+            "ref": "dap:obs-1",
+            "contentSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "visibilityClass": "public",
+            "observedAt": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "model": {
+          "modelId": "vireax-threat",
+          "modelVersion": "0.1",
+          "modelClass": "ensemble",
+          "codeRef": "viraex@abc:threat.ts",
+          "codeSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "parametersSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "inputsSha256": "8ccaef2512772cd4a1cbbfe3b0dbd7f48e2e75e85aab927024956fbbe4414272",
+          "routerReceiptRefs": [
+            "router:rcpt-1"
+          ]
+        },
+        "calibration": {
+          "state": "uncalibrated"
+        }
+      },
+      "commitment": {
+        "forecastId": "fc-gtims-1",
+        "forecastSha256": "955f3c7415e1ed12f3d4c787bd9d9ceff7d45a53cd7f05e649c0538d4ebe729d",
+        "eventSeq": 1,
+        "committedAt": "2026-11-24T12:01:00Z"
+      },
+      "classification": {
+        "schemaVersion": "c1.collective.iev.v1",
+        "policyVersion": "iev-001/1.0",
+        "claimId": "prop-1",
+        "status": "supported",
+        "contested": false,
+        "verificationLevel": "V2",
+        "verificationStatus": "pass",
+        "supportingVerificationIds": [
+          "ver-1"
+        ],
+        "contradictingVerificationIds": [],
+        "advisoryVerificationIds": [],
+        "blockingObjectionIds": [],
+        "establishingReviewIds": [],
+        "records": [],
+        "reasonCodes": []
+      },
+      "infoHazardReview": {
+        "reviewerId": "marek",
+        "reviewedAt": "2026-11-24T13:00:00Z",
+        "proposalSha256": "2610804a263900a5c8c76c2f3948e98b6a29303dd37fd0aae23403c2c2558390",
+        "outcome": "cleared"
+      }
+    },
+    "expected": {
+      "schemaVersion": "c1.gtims.admission.v1",
+      "policyVersion": "gtims-001/0.1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "proposalSha256": "2610804a263900a5c8c76c2f3948e98b6a29303dd37fd0aae23403c2c2558390",
+      "outcome": "allow",
+      "reasonCodes": [
+        "admitted_verified",
+        "uncalibrated"
+      ],
+      "decidedAt": "2026-11-25T00:00:00.000Z",
+      "estimate": {
+        "horizon": "1y",
+        "low": 0.05,
+        "mid": 0.12,
+        "high": 0.25,
+        "kind": "model",
+        "standing": "verified",
+        "calibrated": false,
+        "method": "ensemble over grid-failure base rates",
+        "sourceIds": [
+          "src-1"
+        ],
+        "issuedAt": "2026-11-24T12:00:00Z",
+        "forecastId": "fc-gtims-1",
+        "admissionRef": "gtims-adm:2610804a263900a5c8c76c2f3948e98b6a29303dd37fd0aae23403c2c2558390"
+      }
+    }
+  },
+  {
+    "name": "defer_pending_info_hazard_review",
+    "now": "2026-11-25T00:00:00Z",
+    "proposal": {
+      "schemaVersion": "c1.gtims.proposal.v1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "category": "infrastructure",
+      "horizon": "1y",
+      "interval": {
+        "low": 0.05,
+        "mid": 0.12,
+        "high": 0.25
+      },
+      "proposerId": "vireax",
+      "proposerType": "model",
+      "method": "ensemble over grid-failure base rates",
+      "sourceIds": [
+        "src-1"
+      ],
+      "forecast": {
+        "schemaVersion": "c1.rph.forecast.v1",
+        "forecastId": "fc-gtims-1",
+        "nodeId": "vireax",
+        "level": "global",
+        "subjectRef": "C1-THR-INF-001",
+        "target": {
+          "kind": "binary",
+          "event": "Grid outage affecting >=10M people for >=72h"
+        },
+        "distribution": {
+          "kind": "binary",
+          "probability": 0.12
+        },
+        "observationWindow": {
+          "start": "2026-01-01T00:00:00Z",
+          "end": "2026-11-21T00:00:00Z"
+        },
+        "issuedAt": "2026-11-24T12:00:00Z",
+        "resolvesAt": "2027-11-24T18:00:00.000Z",
+        "horizonClass": "long",
+        "resolutionCriteria": "Occurs if an official grid-operator report confirms the event inside the window",
+        "resolutionSourceRef": "pdc:grid-operator-reports",
+        "inputs": [
+          {
+            "ref": "dap:obs-1",
+            "contentSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "visibilityClass": "public",
+            "observedAt": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "model": {
+          "modelId": "vireax-threat",
+          "modelVersion": "0.1",
+          "modelClass": "ensemble",
+          "codeRef": "viraex@abc:threat.ts",
+          "codeSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "parametersSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "inputsSha256": "8ccaef2512772cd4a1cbbfe3b0dbd7f48e2e75e85aab927024956fbbe4414272",
+          "routerReceiptRefs": [
+            "router:rcpt-1"
+          ]
+        },
+        "calibration": {
+          "state": "uncalibrated"
+        }
+      },
+      "commitment": {
+        "forecastId": "fc-gtims-1",
+        "forecastSha256": "955f3c7415e1ed12f3d4c787bd9d9ceff7d45a53cd7f05e649c0538d4ebe729d",
+        "eventSeq": 1,
+        "committedAt": "2026-11-24T12:01:00Z"
+      }
+    },
+    "expected": {
+      "schemaVersion": "c1.gtims.admission.v1",
+      "policyVersion": "gtims-001/0.1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "proposalSha256": "7b48447e7fbd47c4f7dbac825c8a6e25e4439821ae59145bd093ca8c6d334256",
+      "outcome": "defer",
+      "reasonCodes": [
+        "info_hazard_review_pending"
+      ],
+      "decidedAt": "2026-11-25T00:00:00.000Z"
+    }
+  },
+  {
+    "name": "deny_unrouted_model_output",
+    "now": "2026-11-25T00:00:00Z",
+    "proposal": {
+      "schemaVersion": "c1.gtims.proposal.v1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "category": "infrastructure",
+      "horizon": "1y",
+      "interval": {
+        "low": 0.05,
+        "mid": 0.12,
+        "high": 0.25
+      },
+      "proposerId": "vireax",
+      "proposerType": "model",
+      "method": "ensemble over grid-failure base rates",
+      "sourceIds": [
+        "src-1"
+      ],
+      "forecast": {
+        "schemaVersion": "c1.rph.forecast.v1",
+        "forecastId": "fc-gtims-1",
+        "nodeId": "vireax",
+        "level": "global",
+        "subjectRef": "C1-THR-INF-001",
+        "target": {
+          "kind": "binary",
+          "event": "Grid outage affecting >=10M people for >=72h"
+        },
+        "distribution": {
+          "kind": "binary",
+          "probability": 0.12
+        },
+        "observationWindow": {
+          "start": "2026-01-01T00:00:00Z",
+          "end": "2026-11-21T00:00:00Z"
+        },
+        "issuedAt": "2026-11-24T12:00:00Z",
+        "resolvesAt": "2027-11-24T18:00:00.000Z",
+        "horizonClass": "long",
+        "resolutionCriteria": "Occurs if an official grid-operator report confirms the event inside the window",
+        "resolutionSourceRef": "pdc:grid-operator-reports",
+        "inputs": [
+          {
+            "ref": "dap:obs-1",
+            "contentSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "visibilityClass": "public",
+            "observedAt": "2026-11-20T00:00:00Z"
+          }
+        ],
+        "model": {
+          "modelId": "vireax-threat",
+          "modelVersion": "0.1",
+          "modelClass": "ensemble",
+          "codeRef": "viraex@abc:threat.ts",
+          "codeSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "parametersSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "inputsSha256": "8ccaef2512772cd4a1cbbfe3b0dbd7f48e2e75e85aab927024956fbbe4414272",
+          "routerReceiptRefs": []
+        },
+        "calibration": {
+          "state": "uncalibrated"
+        }
+      },
+      "commitment": {
+        "forecastId": "fc-gtims-1",
+        "forecastSha256": "73ee92f434e314c86072cc22c58f08ffe4438b665e61196067380655379f581f",
+        "eventSeq": 1,
+        "committedAt": "2026-11-24T12:01:00Z"
+      },
+      "infoHazardReview": {
+        "reviewerId": "marek",
+        "reviewedAt": "2026-11-24T13:00:00Z",
+        "proposalSha256": "8f90fe2f0da98f87cebf7dc7a5755678c2d477f03ad055c0f421a989c49b97cf",
+        "outcome": "cleared"
+      }
+    },
+    "expected": {
+      "schemaVersion": "c1.gtims.admission.v1",
+      "policyVersion": "gtims-001/0.1",
+      "proposalId": "prop-1",
+      "threatId": "C1-THR-INF-001",
+      "proposalSha256": "8f90fe2f0da98f87cebf7dc7a5755678c2d477f03ad055c0f421a989c49b97cf",
+      "outcome": "deny",
+      "reasonCodes": [
+        "model_output_not_routed"
+      ],
+      "decidedAt": "2026-11-25T00:00:00.000Z"
+    }
+  }
+]

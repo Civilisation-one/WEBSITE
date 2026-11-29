@@ -41,6 +41,10 @@ export function NodeInformation({ node }: { node: CivScoreNode }) {
           <dd>{node.nodeType}</dd>
         </div>
         <div>
+          <dt>Node status</dt>
+          <dd>{node.status ?? "Unverified"}</dd>
+        </div>
+        <div>
           <dt>Legacy CV score</dt>
           <dd>{node.score === null ? "Not yet scored" : node.score.toLocaleString()}</dd>
         </div>

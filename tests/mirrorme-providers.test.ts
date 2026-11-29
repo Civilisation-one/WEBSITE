@@ -14,7 +14,7 @@ const memory = {
   consentedAt: "2026-09-27T00:00:00Z",
 };
 
-function request(provider: string, key?: string) {
+function request(provider: string, key?: string, consent = true) {
   return new NextRequest("http://localhost:3000/api/mirrorme", {
     method: "POST",
     headers: {
@@ -28,6 +28,7 @@ function request(provider: string, key?: string) {
       session: { sessionId: "demo-session" },
       memory,
       messages: [{ role: "user", content: "What is my next step?" }],
+      ...(consent ? { providerProcessingConsent: true } : {}),
     }),
   });
 }
@@ -84,4 +85,17 @@ test("bad key and missing configuration return explicit provider errors", async 
     const result = await response.json();
     assert.equal(result.code, "PROVIDER_NOT_CONFIGURED");
   });
+});
+
+test("a configured provider is not called without explicit processing consent", async (t) => {
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    calls += 1;
+    return Response.json({});
+  });
+  const response = await POST(request("anthropic", "test-api-key", false));
+  assert.equal(response.status, 403);
+  const result = await response.json();
+  assert.equal(result.code, "PROVIDER_PROCESSING_CONSENT_REQUIRED");
+  assert.equal(calls, 0);
 });

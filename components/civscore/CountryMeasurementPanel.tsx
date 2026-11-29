@@ -27,6 +27,11 @@ function Metric({
   );
 }
 
+/**
+ * Country nodes are institutional/geographic records, not individual humans.
+ * Until validated country-level cohort and technology datasets are connected,
+ * the KKF engine deliberately returns unavailable rather than fabricated scores.
+ */
 export default function CountryMeasurementPanel({
   countryName,
 }: {
@@ -45,26 +50,22 @@ export default function CountryMeasurementPanel({
         <Metric
           label="Kowalski M · Human"
           value={kowalski.score === null ? "Unavailable" : kowalski.score.toFixed(2)}
-          detail="Needs a validated population-cohort method. A country is not itself a human subject."
+          detail="Requires a validated population-cohort method; a country is not itself a human subject."
         />
         <Metric
           label="Kardashev K · Technology"
-          value={
-            kardashev.energyIndex === null
-              ? "Unavailable"
-              : kardashev.energyIndex.toFixed(3)
-          }
-          detail="Needs sourced measurements of actual controlled energy. Technology domains remain separate."
+          value={kardashev.energyIndex === null ? "Unavailable" : kardashev.energyIndex.toFixed(3)}
+          detail="Requires sourced measurements of actual controlled energy and separately assessed technology domains."
         />
         <Metric
           label="Asymmetry"
           value={asymmetry.value === null ? "Unavailable" : asymmetry.value.toFixed(3)}
-          detail="Needs calibrated comparable indices; energy K alone cannot be compared directly with M."
+          detail="Requires calibrated comparable indices; energy K alone cannot be compared directly with M."
         />
       </div>
       <p className="civscoreMeasurementNote">
-        These country nodes provide geographic context only. No country score,
-        global average, or ranking is inferred from missing data.
+        Human capability and technological capability remain separate. No country score,
+        global average or ranking is inferred from missing data.
       </p>
     </section>
   );

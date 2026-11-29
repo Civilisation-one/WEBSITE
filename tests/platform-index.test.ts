@@ -15,6 +15,7 @@ test("renders the homepage platform index with every functioning module route", 
   assert.doesNotMatch(markup, /The Thin Line Engine<\/strong>/);
   assert.doesNotMatch(markup, /QID Register/);
   assert.doesNotMatch(markup, /VIREÁX<\/a>/);
+  assert.doesNotMatch(markup, /Register your node|Member registration/);
   assert.match(markup, /Explore the CivScore globe/);
   assert.match(markup, /Main platform components/);
   assert.match(markup, /MKONE Router/);
