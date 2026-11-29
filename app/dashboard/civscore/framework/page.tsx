@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "@/components/SiteHeader";
-import { KKF_VERSION, KOWALSKI_DOMAINS, TECHNOLOGY_DOMAINS } from "@/lib/kkf";
+import { KKF_VERSION, KOWALSKI_DOMAINS, PARAMETERS, TECHNOLOGY_DOMAINS } from "@/lib/kkf";
 
 export const metadata: Metadata = {
   title: "Kowalski–Kardashev Framework | CivScore",
@@ -31,40 +31,13 @@ const scaleAxes = [
   { key: "CV", name: "Civilisation Score", range: "0.0 – 6.66", measures: "Civilisation score summary", regime: "Mathematical", concern: "Collective summary" },
 ];
 
-const kardashevBands = [
-  { range: "0.0 – 0.7", label: "Pre-industrial / Early industrial" },
-  { range: "0.7 – 1.0", label: "Planetary transition" },
-  { range: "1.0 – 1.5", label: "Mature planetary" },
-  { range: "1.5 – 2.0", label: "Stellar" },
-];
+const range = (min: number, max: number, digits: number) =>
+  `${min.toFixed(digits)} – ${max.toFixed(digits)}`;
 
-const kowalskiBands = [
-  { range: "0.00 – 0.50", label: "Fragmented" },
-  { range: "0.50 – 1.00", label: "Structured" },
-  { range: "1.00 – 1.50", label: "Integrated" },
-  { range: "1.50 – 2.00", label: "Wisdom" },
-];
-
-const theoreticalBands = [
-  { range: "2.00 – 3.00", label: "Extraterrestrial" },
-  { range: "3.00 – 4.00", label: "Post-biological" },
-  { range: "4.00 – 5.00", label: "Higher-dimensional" },
-  { range: "5.00 – 6.00", label: "God-like" },
-  { range: "6.00 – 6.66", label: "Creator / Ultimate Intelligence" },
-];
-
-const componentScores = [
-  { name: "cv_score", range: "0.50 – 2.00" },
-  { name: "education_score", range: "0.50 – 6.00" },
-  { name: "science_score", range: "0.50 – 6.00" },
-  { name: "health_score", range: "0.50 – 6.00" },
-  { name: "safety_score", range: "0.50 – 6.00" },
-  { name: "environment_score", range: "0.50 – 6.00" },
-  { name: "technology_score", range: "0.50 – 6.00" },
-  { name: "governance_score", range: "0.50 – 6.00" },
-  { name: "happiness_score", range: "0.50 – 6.00" },
-  { name: "trust_score", range: "0.50 – 6.00" },
-];
+const kardashevBands = PARAMETERS.kardashev.bands.map((band) => ({ range: range(band.min, band.max, 1), label: band.label }));
+const kowalskiBands = PARAMETERS.kowalski.bands.map((band) => ({ range: range(band.min, band.max, 2), label: band.label }));
+const theoreticalBands = PARAMETERS.theoretical.bands.map((band) => ({ range: range(band.min, band.max, 2), label: band.label }));
+const componentScores = PARAMETERS.cvComponents.scores.map((score) => ({ name: score.id, range: range(score.min, score.max, 2) }));
 
 export default function KowalskiKardashevPage() {
   return (
@@ -162,7 +135,7 @@ export default function KowalskiKardashevPage() {
               <ol>
                 {kardashevBands.map((band) => <li key={band.range}><span>{band.range}</span>{band.label}</li>)}
               </ol>
-              <p className="kkfBandNote">Reference estimate: current humanity ≈ K 0.63. Not a verified measurement.</p>
+              <p className="kkfBandNote">{PARAMETERS.kardashev.referenceEstimate.label}</p>
             </article>
             <article className="kkfBands kkfLiving">
               <h3><b>M</b> Kowalski Score · Informational maturity</h3>
@@ -171,14 +144,14 @@ export default function KowalskiKardashevPage() {
               </ol>
             </article>
             <article className="kkfBands kkfTheoretical">
-              <h3><b>KR</b> Theoretical regime · M 2.01 – 6.66</h3>
+              <h3><b>KR</b> Theoretical regime · M {PARAMETERS.theoretical.min.toFixed(2)} – {PARAMETERS.theoretical.max.toFixed(2)}</h3>
               <ol>
                 {theoreticalBands.map((band) => <li key={band.range}><span>{band.range}</span>{band.label}</li>)}
               </ol>
               <p className="kkfBandNote">Speculative. Excluded from empirical scoring.</p>
             </article>
             <article className="kkfBands">
-              <h3><b>CV</b> Civilisation Score components · M 0.00 – 2.00</h3>
+              <h3><b>CV</b> Civilisation Score components · M 0.00 – {PARAMETERS.kowalski.empiricalMax.toFixed(2)}</h3>
               <ol>
                 {componentScores.map((score) => <li key={score.name}><span>{score.range}</span>{score.name}</li>)}
               </ol>

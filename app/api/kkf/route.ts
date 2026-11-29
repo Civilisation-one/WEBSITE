@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   KKF_VERSION,
   KOWALSKI_DOMAINS,
+  PARAMETERS,
   TECHNOLOGY_DOMAINS,
   calculateAsymmetry,
   calculateKardashev,
@@ -32,9 +33,10 @@ export function GET() {
     outputs: { K: kardashev, M: kowalski, A: asymmetry },
     kowalskiDomains: KOWALSKI_DOMAINS,
     kardashevDomains: TECHNOLOGY_DOMAINS,
+    parametersVersion: PARAMETERS.version,
     speculativeExtension: {
       enabled: false,
-      range: { min: 2.01, max: 6.66 },
+      range: { min: PARAMETERS.theoretical.min, max: PARAMETERS.theoretical.max },
       status: "SPECULATIVE_NOT_EMPIRICALLY_MEASURABLE",
     },
     invariants: [

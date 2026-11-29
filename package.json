@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint app components lib tests --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check:parameters": "node --import tsx scripts/check-parameters.ts"
   },
   "engines": {
     "node": ">=20.9.0"
