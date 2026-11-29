@@ -49,7 +49,7 @@ export function NodeInformation({ node }: { node: CivScoreNode }) {
           <dd>{node.score === null ? "Not yet scored" : node.score.toLocaleString()}</dd>
         </div>
       </dl>
-      <CountryMeasurementPanel />
+      <CountryMeasurementPanel countryName={node.name} />
     </aside>
   );
 }

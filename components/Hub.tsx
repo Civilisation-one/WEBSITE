@@ -5,14 +5,6 @@ import SiteHeader from "@/components/SiteHeader";
 const platformModules = [
   {
     index: "01",
-    name: "API Keys",
-    discipline: "Agent orchestration",
-    description:
-      "Inspect provider capabilities, routing policy, and deny-by-default execution boundaries.",
-    href: "/api-keys",
-  },
-  {
-    index: "02",
     name: "DePIN",
     discipline: "Physical infrastructure",
     description:
@@ -20,15 +12,7 @@ const platformModules = [
     href: "/depin",
   },
   {
-    index: "03",
-    name: "The Thin Line Engine",
-    discipline: "Knowledge verification",
-    description:
-      "Navigate evidence, relationships, and contradictions across an inspectable knowledge graph.",
-    href: "/thin-line-engine",
-  },
-  {
-    index: "04",
+    index: "02",
     name: "MirrorME",
     discipline: "Auditable reflection",
     description:
@@ -36,7 +20,7 @@ const platformModules = [
     href: "/mirrorme",
   },
   {
-    index: "05",
+    index: "03",
     name: "CivScore",
     discipline: "Global node map",
     description:
@@ -208,31 +192,18 @@ export default function Hub() {
               <span>Open collaboration</span>
               <span>Human agency</span>
             </div>
-            <div className="heroActions">
-              <Link className="heroAction heroActionPrimary" href="/login"><span>Register your node</span><span aria-hidden="true">↗</span></Link>
-              <Link className="heroAction" href="/dashboard/civscore"><span>Explore the Global Hub</span><span aria-hidden="true">↗</span></Link>
-            </div>
           </div>
         </section>
 
         
-        <section className="audienceSection" id="audiences" aria-labelledby="audiences-title">
-          <header className="sectionHeader"><div><p className="eyebrow">Discover Civilisation.One</p><h2 id="audiences-title">One platform. Three ways to participate.</h2></div><p>Explore the vision through a focused introduction for supporters, members, and people building the technology.</p></header>
-          <div className="audienceGrid">
-            <article className="audienceCard" id="investors"><div className="pitchVideoPlaceholder" aria-label="Investor pitch video not yet published"><span className="pitchVideoLabel">Investor introduction</span><span className="pitchPlayIcon" aria-hidden="true">▶</span><span className="pitchVideoStatus">Video coming soon · written overview available</span></div><p className="eyebrow">For investors & partners</p><h3>Build the infrastructure for collective intelligence.</h3><p>Explore the opportunity, platform architecture, development roadmap, current milestones, risks, and partnership pathways—without unsupported traction or return claims.</p><ul><li>Distributed knowledge and AI coordination</li><li>Evidence-led development and transparent status</li><li>Roadmap, risks and partnership opportunities</li></ul><Link className="audienceLink" href="#investors">Investor overview <span aria-hidden="true">↗</span></Link></article>
-            <article className="audienceCard" id="members"><div className="pitchVideoPlaceholder" aria-label="Member pitch video not yet published"><span className="pitchVideoLabel">Member introduction</span><span className="pitchPlayIcon" aria-hidden="true">▶</span><span className="pitchVideoStatus">Video coming soon · written overview available</span></div><p className="eyebrow">For members & users</p><h3>Join. Learn. Contribute. Connect.</h3><p>Register a node to explore learning, research, collaboration and projects. Your profile and visibility remain under your control.</p><ul><li>Personal or organisation node</li><li>Learning and project participation</li><li>Privacy choices and member control</li></ul><Link className="audienceLink" href="/login">Member registration <span aria-hidden="true">↗</span></Link></article>
-            <article className="audienceCard" id="developers"><div className="pitchVideoPlaceholder" aria-label="Developer pitch video not yet published"><span className="pitchVideoLabel">Developer introduction</span><span className="pitchPlayIcon" aria-hidden="true">▶</span><span className="pitchVideoStatus">Video coming soon · written overview available</span></div><p className="eyebrow">For developers & researchers</p><h3>Make the architecture real.</h3><p>Review the system boundaries, contracts, verification layers and repositories. Help implement, test, audit and improve the platform.</p><ul><li>APIs, contracts and integration work</li><li>Verification, security and observability</li><li>Open engineering priorities</li></ul><Link className="audienceLink" href="https://github.com/Civilisation-one" target="_blank" rel="noreferrer">Developer resources <span aria-hidden="true">↗</span></Link></article>
-          </div>
-        </section>
-        <section className="globalHubSection" aria-labelledby="global-hub-title"><div className="globalHubVisual" aria-hidden="true"><div className="hubOrb"><span className="hubOrbRing ringA" /><span className="hubOrbRing ringB" /><span className="hubOrbDot dotA" /><span className="hubOrbDot dotB" /><span className="hubOrbDot dotC" /></div></div><div className="globalHubCopy"><p className="eyebrow">Global Hub · Interactive Earth</p><h2 id="global-hub-title">See the network. Explore the platform.</h2><p>Open the existing Global Hub and CivScore globe to explore the current node-map interface. Node visibility is intended to respect privacy and member opt-in; the map is a platform interface, not a claim that all displayed data is live or verified.</p><div className="hubStatusTags"><span>Interactive 3D globe</span><span>Platform modules</span><span>Development status visible</span></div><Link className="heroAction heroActionPrimary" href="/dashboard/civscore"><span>Explore the CivScore globe</span><span aria-hidden="true">↗</span></Link></div></section>
-<section className="platformIndexSection" aria-labelledby="platform-index-title">
+        <section className="platformIndexSection" aria-labelledby="platform-index-title">
           <header className="sectionHeader platformIndexHeader">
             <div>
               <p className="eyebrow">Platform dashboard</p>
               <h2 id="platform-index-title">Platform Index</h2>
             </div>
             <p>
-              Five focused interfaces share one Civilisation.One design system.
+              Three focused interfaces share one Civilisation.One design system.
               Open a module to inspect its current, honestly labelled state.
             </p>
           </header>

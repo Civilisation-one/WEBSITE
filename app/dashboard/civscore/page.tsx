@@ -14,7 +14,7 @@ export default function CivScorePage() {
       <SiteHeader />
       <main className="civscoreMain" aria-labelledby="civscore-title">
         <header className="civscorePageHeader">
-          <p className="eyebrow">Platform Index · 05</p>
+          <p className="eyebrow">Platform Index · 04</p>
           <h1 id="civscore-title">CivScore</h1>
           <p id="civscore-description">
             Explore capital-node locations. The measurement framework keeps

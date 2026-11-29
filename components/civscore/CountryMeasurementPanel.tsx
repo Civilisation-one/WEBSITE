@@ -2,6 +2,7 @@ import {
   calculateAsymmetry,
   calculateKardashev,
   calculateKowalski,
+  KKF_VERSION,
 } from "@/lib/kkf";
 
 const kowalski = calculateKowalski(null);
@@ -31,11 +32,18 @@ function Metric({
  * Until validated country-level cohort and technology datasets are connected,
  * the KKF engine deliberately returns unavailable rather than fabricated scores.
  */
-export default function CountryMeasurementPanel() {
+export default function CountryMeasurementPanel({
+  countryName,
+}: {
+  countryName: string;
+}) {
   return (
-    <section className="civscoreMeasurement" aria-label="Independent country measurements">
+    <section
+      className="civscoreMeasurement"
+      aria-label={`${KKF_VERSION} measurements for ${countryName}`}
+    >
       <div className="civscoreMeasurementHeader">
-        <span className="civscoreEyebrow">KKF-002 · Independent measurements</span>
+        <span className="civscoreEyebrow">{KKF_VERSION} · Independent measurements</span>
         <span className="civscoreMeasurementStatus">DATA NOT CONNECTED</span>
       </div>
       <div className="civscoreMetricGrid">
