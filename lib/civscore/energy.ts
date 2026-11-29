@@ -1,5 +1,6 @@
 import energyData from "../../data/civscore-energy.json";
-import { annualEnergyToWatts, calculateKardashev } from "../kkf";
+import globalEnergyData from "../../data/civscore-global-energy.json";
+import { annualEnergyToWatts, calculateEnergyIndex, calculateKardashev } from "../kkf";
 import type { KardashevResult } from "../kkf";
 import { validateStatisticRecord, type StatisticRecord } from "../connectors/statistics";
 
@@ -77,4 +78,43 @@ export function countryEnergyStatisticRecord(iso2: string | null): StatisticReco
       transformation_version: "1.0",
     },
   });
+}
+
+export interface GlobalEnergyPoint {
+  year: number;
+  primaryEnergyTWh: number;
+  /** Classical energy index K_E of the world energy system. */
+  energyIndex: number;
+}
+
+/** World K_E per year: the only collective global value KKF-002 can publish today. */
+export function globalEnergyKSeries(): GlobalEnergyPoint[] {
+  return globalEnergyData.series.map(({ year, primaryEnergyTWh }) => ({
+    year,
+    primaryEnergyTWh,
+    energyIndex: calculateEnergyIndex(annualEnergyToWatts(primaryEnergyTWh)),
+  }));
+}
+
+export interface CountryEnergyAverage {
+  /** Unweighted mean of country K_E values: each country counts once. */
+  mean: number;
+  countries: number;
+  years: number[];
+}
+
+/**
+ * Mean of the published country K_E values. A between-country comparison,
+ * not the collective global score: averaging logarithms weights every
+ * country equally regardless of size.
+ */
+export function countryEnergyAverage(): CountryEnergyAverage {
+  const values = Object.keys(countries)
+    .map((iso2) => calculateCountryEnergyK(iso2).energyIndex)
+    .filter((value): value is number => value !== null);
+  return {
+    mean: values.reduce((sum, value) => sum + value, 0) / values.length,
+    countries: values.length,
+    years: [...new Set(Object.values(countries).map((record) => record.year))].sort(),
+  };
 }

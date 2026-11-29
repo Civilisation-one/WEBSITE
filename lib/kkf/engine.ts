@@ -14,13 +14,15 @@ import {
   type PopulationAggregationMethod,
   type TechnologyDomain,
 } from "./types";
+import { PARAMETERS } from "./parameters";
 
 export const KKF_VERSION = "KKF-002";
-export const KOWALSKI_EMPIRICAL_MAX = 2;
-export const DISPLAY_MAX = 6.66;
-export const MINIMUM_KOWALSKI_COVERAGE = 1;
+// Scoring parameters live in config/civscore-parameters.json.
+export const KOWALSKI_EMPIRICAL_MAX = PARAMETERS.kowalski.empiricalMax;
+export const DISPLAY_MAX = PARAMETERS.kardashev.displayMax;
+export const MINIMUM_KOWALSKI_COVERAGE = PARAMETERS.kowalski.minimumDomainCoverage;
 /** Fewer complete individual records than this cannot describe a population. */
-export const MINIMUM_POPULATION_SAMPLE = 2;
+export const MINIMUM_POPULATION_SAMPLE = PARAMETERS.population.minimumSample;
 
 const INTERACTION_KINDS = new Set<InteractionRecord["kind"]>([
   "CREATES", "OPERATES", "ASSISTS", "DEPENDS_ON", "INFLUENCES", "GOVERNS", "EXPOSES_TO_RISK", "FEEDBACK",
@@ -93,13 +95,14 @@ export function calculateEnergyIndex(controlledPowerWatts: number): number {
   if (!Number.isFinite(controlledPowerWatts) || controlledPowerWatts <= 0) {
     throw new RangeError("controlledPowerWatts must be a finite positive number");
   }
-  // Classical continuous Kardashev extension: K=0 at 10^6 W.
+  // Classical continuous Kardashev extension: K=0 at 10^6 W, +1 per 10^10 W by default.
   // Do not clamp the raw result: retain out-of-display-range measurements.
-  return (Math.log10(controlledPowerWatts) - 6) / 10;
+  const { zeroPointLog10Watts, log10WattsPerUnit } = PARAMETERS.kardashev;
+  return (Math.log10(controlledPowerWatts) - zeroPointLog10Watts) / log10WattsPerUnit;
 }
 
-/** Mean hours in a calendar year (365.25 days). */
-export const HOURS_PER_YEAR = 8766;
+/** Mean hours in a calendar year (365.25 days by default). */
+export const HOURS_PER_YEAR = PARAMETERS.kardashev.hoursPerYear;
 
 /** Converts annual energy use in TWh to average power in watts. */
 export function annualEnergyToWatts(terawattHoursPerYear: number): number {
@@ -111,12 +114,11 @@ export function annualEnergyToWatts(terawattHoursPerYear: number): number {
 
 export function classifyKowalskiM(score: number): string {
   if (!isFiniteInRange(score, 0, KOWALSKI_EMPIRICAL_MAX)) {
-    throw new RangeError("Kowalski M must be between 0 and 2 in the empirical model");
+    throw new RangeError(`Kowalski M must be between 0 and ${KOWALSKI_EMPIRICAL_MAX} in the empirical model`);
   }
-  if (score < 0.5) return "FRAGMENTED";
-  if (score < 1) return "STRUCTURED";
-  if (score < 1.5) return "INTEGRATED";
-  return "WISDOM";
+  const bands = PARAMETERS.kowalski.bands;
+  // Each band includes its lower bound; the top band also includes the maximum.
+  return (bands.find((band) => score < band.max) ?? bands[bands.length - 1]).id;
 }
 
 export function calculateKowalski(
@@ -267,7 +269,7 @@ export function aggregateKowalskiPopulation(
     ? Math.sqrt((populationSize - n) / (populationSize - 1))
     : 1;
   const standardError = (standardDeviation / Math.sqrt(effectiveN)) * fpc;
-  const margin = 1.96 * standardError;
+  const margin = PARAMETERS.population.intervalZ * standardError;
 
   const limitations = [
     "Population M describes the declared sample, not any individual within it.",
