@@ -50,3 +50,57 @@
   .kkfEquation { flex-direction: column; }
   .kkfEquation b { transform: rotate(90deg); }
 }
+
+
+/* CivScore country-node measurement integration */
+.civscoreMeasurement {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(140, 190, 210, 0.22);
+}
+.civscoreMeasurementHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+.civscoreMeasurementStatus {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: #f4c96b;
+}
+.civscoreMetricGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.civscoreMetric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid rgba(140, 190, 210, 0.18);
+  border-radius: 0.65rem;
+  background: rgba(7, 22, 35, 0.42);
+}
+.civscoreMetric > span {
+  color: var(--muted, #a8b8c5);
+  font-size: 0.72rem;
+}
+.civscoreMetric strong {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.civscoreMetric small,
+.civscoreMeasurementNote {
+  color: var(--muted, #a8b8c5);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+.civscoreMeasurementNote { margin: 0.8rem 0 0; }
+@media (max-width: 720px) {
+  .civscoreMetricGrid { grid-template-columns: 1fr; }
+}
