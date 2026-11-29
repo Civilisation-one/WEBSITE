@@ -51,7 +51,8 @@ export interface EvidenceRecord {
 export interface KowalskiDomainMeasurement {
   domain: KowalskiDomain;
   value: number;
-  status: "ASSESSED";
+  /** Only ASSESSED values are scored; other statuses are excluded, never treated as neutral. */
+  status: AssessmentStatus;
   evidence: EvidenceRecord[];
 }
 
@@ -72,7 +73,8 @@ export interface TechnologyCapabilityMeasurement {
   /** Domain-specific normalized capability value; not a Kardashev energy index. */
   value: number;
   scaleVersion: string;
-  status: "ASSESSED";
+  /** Only ASSESSED values are scored; other statuses are excluded, never treated as neutral. */
+  status: AssessmentStatus;
   evidence: EvidenceRecord[];
 }
 
@@ -96,11 +98,49 @@ export interface DomainCoverage {
   ratio: number;
 }
 
+/** SEP-009: every published value carries provenance, time and version. */
+export interface AssessmentProvenance {
+  assessmentId: string;
+  entityId: string;
+  assessorId: string;
+  assessedAt: string;
+  periodStart: string;
+  periodEnd: string;
+  frameworkVersion: string;
+}
+
 export interface KowalskiResult {
   status: "COMPLETE" | "PARTIAL" | "UNAVAILABLE";
   score: number | null;
   coverage: DomainCoverage;
   domainScores: Partial<Record<KowalskiDomain, number>>;
+  /** Weakest-domain evidence confidence; null when any assessed domain lacks evidence. */
+  confidence: number | null;
+  /** Domains whose submitted status was UNKNOWN, CONFLICT etc. They are excluded, never scored as neutral. */
+  excludedDomains: KowalskiDomain[];
+  provenance: AssessmentProvenance | null;
+  limitations: string[];
+}
+
+export type PopulationAggregationMethod =
+  | { kind: "UNWEIGHTED_MEAN" }
+  | { kind: "WEIGHTED_MEAN"; weights: Record<string, number> };
+
+/** 𝒜_H: a population record kept separate from the individual records it summarises. */
+export interface KowalskiPopulationResult {
+  status: "CALCULATED" | "UNAVAILABLE";
+  populationId: string;
+  method: PopulationAggregationMethod["kind"];
+  score: number | null;
+  standardDeviation: number | null;
+  standardError: number | null;
+  /** Normal-approximation 95% interval for the population mean, clipped to [0, 2]. */
+  interval95: { low: number; high: number } | null;
+  sampleSize: number;
+  /** Declared size of the population being described, when known. */
+  populationSize: number | null;
+  sampleCoverage: number | null;
+  excludedIndividuals: number;
   limitations: string[];
 }
 
@@ -111,9 +151,17 @@ export interface KardashevResult {
   rawEnergyIndex: number | null;
   controlledPowerWatts: number | null;
   capabilities: Partial<Record<TechnologyDomain, number>>;
+  /**
+   * 𝐊(t) in TECHNOLOGY_DOMAINS order. The ENERGY slot is the classical energy
+   * index K_E; a submitted ENERGY capability value is reported in `capabilities` only.
+   */
+  componentVector: (number | null)[];
   capabilityCoverage: DomainCoverage;
   /** Deliberately null until a separately versioned calibration is approved. */
   compositeTechnologyIndex: number | null;
+  confidence: number | null;
+  excludedDomains: TechnologyDomain[];
+  provenance: AssessmentProvenance | null;
   limitations: string[];
 }
 
@@ -137,11 +185,19 @@ export interface InteractionRecord {
   direction: "LIVING_TO_TECH" | "TECH_TO_LIVING" | "BIDIRECTIONAL";
   observedAt: string;
   evidence: EvidenceRecord[];
+  /** Signed effect size where measurable; null when only the relationship is evidenced. */
+  magnitude?: number | null;
+  confidence?: number | null;
 }
 
 export interface AsymmetryResult {
   status: "CALCULATED" | "UNAVAILABLE";
   value: number | null;
+  /** The original K and M accompany A, as KKF-002 §6 requires. */
+  technologyIndex: number | null;
+  kowalskiM: number | null;
+  normalizedTechnology: number | null;
+  normalizedHuman: number | null;
   basis: "NORMALIZED_CALIBRATED_TECHNOLOGY_INDEX_MINUS_NORMALIZED_HUMAN_MATURITY";
   limitations: string[];
 }
