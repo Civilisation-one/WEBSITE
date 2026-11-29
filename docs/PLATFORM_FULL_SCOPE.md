@@ -84,7 +84,7 @@ flowchart TB
 - Research artefacts: access-controlled object storage.
 - Scientific computing: Python, NumPy/SciPy and Qiskit only for suitable workloads.
 - Formal verification: Lean 4 for propositions formalised in its logic.
-- Blockchain: retain and test the existing Tessarq/Quantum-Chain direction before considering redesign.
+- Blockchain: retain and test the existing CIV1/Quantum-Chain direction before considering redesign.
 - Deployment: containers, CI/CD, secrets management, monitoring, backups and tested recovery.
 
 The repository's actual implementation and dependency constraints take precedence over aspirational stack choices. Existing canonical documentation states that the complete Civilisation.One network is not deployed and that some dashboard/protocol links remain placeholders; current status must be rechecked against code and CI before each release.
