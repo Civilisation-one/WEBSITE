@@ -1,4 +1,5 @@
 import type { CivScoreNode } from "@/lib/civscore/types";
+import CountryMeasurementPanel from "./CountryMeasurementPanel";
 
 export function GlobeLoadingState() {
   return (
@@ -22,7 +23,7 @@ export function GlobeEmptyState() {
 export function NodeInformation({ node }: { node: CivScoreNode }) {
   return (
     <aside className="civscoreNodeInfo" aria-live="polite" aria-label="Selected CivScore node">
-      <span className="civscoreEyebrow">Selected node</span>
+      <span className="civscoreEyebrow">Selected country node</span>
       <strong>{node.name}</strong>
       <dl>
         {node.nodeName && (
@@ -40,10 +41,15 @@ export function NodeInformation({ node }: { node: CivScoreNode }) {
           <dd>{node.nodeType}</dd>
         </div>
         <div>
-          <dt>CivScore</dt>
+          <dt>Node status</dt>
+          <dd>{node.status ?? "Unverified"}</dd>
+        </div>
+        <div>
+          <dt>Legacy CV score</dt>
           <dd>{node.score === null ? "Not yet scored" : node.score.toLocaleString()}</dd>
         </div>
       </dl>
+      <CountryMeasurementPanel />
     </aside>
   );
 }
