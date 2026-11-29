@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { ENERGY_SOURCE, globalEnergyKSeries } from "@/lib/civscore/energy";
+import { countryEnergyAverage, ENERGY_SOURCE, globalEnergyKSeries } from "@/lib/civscore/energy";
 
 const series = globalEnergyKSeries();
+const countryAverage = countryEnergyAverage();
 const first = series[0];
 const latest = series[series.length - 1];
 
@@ -105,6 +106,16 @@ export default function GlobalScorePanel() {
       </div>
 
       <dl className="civscoreGlobalUnavailable">
+        <div className="civscoreGlobalAverage">
+          <dt>Country average K_E</dt>
+          <dd>
+            {formatK(countryAverage.mean)}
+            <small>
+              Mean of {countryAverage.countries} country scores ({countryAverage.years.join("/")}).
+              Each country counts once, so this is not the global score.
+            </small>
+          </dd>
+        </div>
         <div><dt>Global Kowalski M</dt><dd>Unavailable</dd></div>
         <div><dt>Asymmetry</dt><dd>Unavailable</dd></div>
       </dl>

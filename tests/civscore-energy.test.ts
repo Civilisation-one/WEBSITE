@@ -57,6 +57,18 @@ test("global panel publishes only K_E and marks M and asymmetry unavailable", as
   assert.match(markup, /World K_E · Energy/);
   assert.match(markup, /Global Kowalski M<\/dt><dd>Unavailable/);
   assert.match(markup, /Asymmetry<\/dt><dd>Unavailable/);
+  assert.match(markup, /Country average K_E<\/dt><dd>0\.\d{3}/);
+  assert.match(markup, /not the global score/);
   assert.match(markup, /Our World in Data/);
   assert.doesNotMatch(markup, /NaN|undefined/);
+});
+
+test("country average is the unweighted mean of published country K_E values", async () => {
+  const { countryEnergyAverage, calculateCountryEnergyK } = await import("../lib/civscore/energy");
+  const average = countryEnergyAverage();
+  const codes = Object.keys(energyData.countries);
+  const expected = codes.reduce((sum, code) => sum + calculateCountryEnergyK(code).energyIndex!, 0) / codes.length;
+  assert.equal(average.countries, codes.length);
+  assert.ok(Math.abs(average.mean - expected) < 1e-12);
+  assert.ok(average.mean > 0 && average.mean < 1);
 });

@@ -95,3 +95,26 @@ export function globalEnergyKSeries(): GlobalEnergyPoint[] {
     energyIndex: calculateEnergyIndex(annualEnergyToWatts(primaryEnergyTWh)),
   }));
 }
+
+export interface CountryEnergyAverage {
+  /** Unweighted mean of country K_E values: each country counts once. */
+  mean: number;
+  countries: number;
+  years: number[];
+}
+
+/**
+ * Mean of the published country K_E values. A between-country comparison,
+ * not the collective global score: averaging logarithms weights every
+ * country equally regardless of size.
+ */
+export function countryEnergyAverage(): CountryEnergyAverage {
+  const values = Object.keys(countries)
+    .map((iso2) => calculateCountryEnergyK(iso2).energyIndex)
+    .filter((value): value is number => value !== null);
+  return {
+    mean: values.reduce((sum, value) => sum + value, 0) / values.length,
+    countries: values.length,
+    years: [...new Set(Object.values(countries).map((record) => record.year))].sort(),
+  };
+}
