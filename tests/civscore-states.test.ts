@@ -35,6 +35,6 @@ test("renders only available node information", () => {
 
   assert.match(information, /United Kingdom/);
   assert.match(information, /London/);
-  assert.match(information, /Not yet scored/);
+  assert.match(information, /Not yet scored/);\n  assert.match(information, /Kowalski M · Human/);\n  assert.match(information, /Kardashev K · Technology/);\n  assert.match(information, /Asymmetry/);\n  assert.match(information, /Unavailable/);\n  assert.match(information, /No country score/);
   assert.doesNotMatch(information, /undefined|null/);
 });
