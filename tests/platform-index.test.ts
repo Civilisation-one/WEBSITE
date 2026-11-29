@@ -9,9 +9,12 @@ test("renders the homepage platform index with every functioning module route", 
   assert.match(markup, /Platform Index/);
   assert.match(markup, /href="\/api-keys"/);
   assert.match(markup, /href="\/depin"/);
-  assert.match(markup, /href="\/thin-line-engine"/);
   assert.match(markup, /href="\/mirrorme"/);
   assert.match(markup, /href="\/dashboard\/civscore"/);
+  assert.doesNotMatch(markup, /href="\/(thin-line-engine|vireax|login)"/);
+  assert.doesNotMatch(markup, /The Thin Line Engine<\/strong>/);
+  assert.doesNotMatch(markup, /QID Register/);
+  assert.doesNotMatch(markup, /VIREÁX<\/a>/);
   assert.match(markup, /Explore the CivScore globe/);
   assert.match(markup, /Main platform components/);
   assert.match(markup, /MKONE Router/);

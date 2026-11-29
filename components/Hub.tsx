@@ -21,14 +21,6 @@ const platformModules = [
   },
   {
     index: "03",
-    name: "The Thin Line Engine",
-    discipline: "Knowledge verification",
-    description:
-      "Navigate evidence, relationships, and contradictions across an inspectable knowledge graph.",
-    href: "/thin-line-engine",
-  },
-  {
-    index: "04",
     name: "MirrorME",
     discipline: "Auditable reflection",
     description:
@@ -36,7 +28,7 @@ const platformModules = [
     href: "/mirrorme",
   },
   {
-    index: "05",
+    index: "04",
     name: "CivScore",
     discipline: "Global node map",
     description:
@@ -222,7 +214,7 @@ export default function Hub() {
               <h2 id="platform-index-title">Platform Index</h2>
             </div>
             <p>
-              Five focused interfaces share one Civilisation.One design system.
+              Four focused interfaces share one Civilisation.One design system.
               Open a module to inspect its current, honestly labelled state.
             </p>
           </header>

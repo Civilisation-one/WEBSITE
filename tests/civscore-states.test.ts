@@ -36,5 +36,10 @@ test("renders only available node information", () => {
   assert.match(information, /United Kingdom/);
   assert.match(information, /London/);
   assert.match(information, /Not yet scored/);
+  assert.match(information, /KKF-002 measurements for United Kingdom/);
+  assert.match(information, /Kowalski M · Human/);
+  assert.match(information, /Kardashev K · Technology/);
+  assert.match(information, /DATA NOT CONNECTED/);
+  assert.match(information, /Unavailable/);
   assert.doesNotMatch(information, /undefined|null/);
 });
