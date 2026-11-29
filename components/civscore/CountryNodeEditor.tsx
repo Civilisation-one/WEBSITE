@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import type { CivScoreNode } from "@/lib/civscore/types";
 import { normaliseCivScoreNodes } from "@/lib/civscore/nodes";
 
@@ -9,6 +10,19 @@ const DRAFT_KEY = "civscore-country-nodes-draft-v1";
 interface Props {
   nodes: CivScoreNode[];
   onChange: (nodes: CivScoreNode[]) => void;
+}
+
+function validateNodes(nodes: CivScoreNode[]): string | null {
+  const ids = new Set<string>();
+  for (const node of nodes) {
+    const id = node.id.trim().toLowerCase();
+    if (!id || !node.name.trim()) return "Every record needs a non-empty identifier and country/entity name.";
+    if (ids.has(id)) return `Duplicate node identifier: ${node.id}`;
+    ids.add(id);
+    if (!Number.isFinite(node.latitude) || node.latitude < -90 || node.latitude > 90) return `Invalid latitude for ${node.name}.`;
+    if (!Number.isFinite(node.longitude) || node.longitude < -180 || node.longitude > 180) return `Invalid longitude for ${node.name}.`;
+  }
+  return null;
 }
 
 function toSource(nodes: CivScoreNode[]) {
@@ -41,6 +55,7 @@ export default function CountryNodeEditor({ nodes, onChange }: Props) {
 
   function update<K extends keyof CivScoreNode>(key: K, value: CivScoreNode[K]) {
     if (!selected) return;
+    if (key === "id" && typeof value === "string") setSelectedId(value);
     onChange(nodes.map((node) => node.id === selected.id ? { ...node, [key]: value } : node));
   }
 
@@ -66,6 +81,8 @@ export default function CountryNodeEditor({ nodes, onChange }: Props) {
   }
 
   function saveDraft() {
+    const error = validateNodes(nodes);
+    if (error) { setNotice(error); return; }
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(toSource(nodes), null, 2));
       setNotice("Draft saved in this browser on this device.");
@@ -84,6 +101,8 @@ export default function CountryNodeEditor({ nodes, onChange }: Props) {
         setNotice("Draft rejected: one or more records have invalid IDs or coordinates.");
         return;
       }
+      const validationError = validateNodes(restored);
+      if (validationError) { setNotice(validationError); return; }
       onChange(restored);
       setSelectedId(restored[0]?.id ?? null);
       setNotice(`Restored ${restored.length} nodes from this browser.`);
@@ -93,6 +112,8 @@ export default function CountryNodeEditor({ nodes, onChange }: Props) {
   }
 
   function exportJson() {
+    const error = validateNodes(nodes);
+    if (error) { setNotice(error); return; }
     const blob = new Blob([JSON.stringify(toSource(nodes), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -115,6 +136,8 @@ export default function CountryNodeEditor({ nodes, onChange }: Props) {
       }
       const ids = new Set(imported.map((node) => node.id.toLowerCase()));
       if (ids.size !== imported.length) { setNotice("Import rejected: duplicate node identifiers."); return; }
+      const validationError = validateNodes(imported);
+      if (validationError) { setNotice(validationError); return; }
       onChange(imported);
       setSelectedId(imported[0]?.id ?? null);
       setNotice(`Imported ${imported.length} valid node records into the draft.`);
