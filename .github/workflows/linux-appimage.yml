@@ -39,7 +39,7 @@ jobs:
           npx electron-builder --linux AppImage --x64 --config electron-builder.yml
 
       - name: Upload AppImage artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: civilisation-one-linux-x64
           path: release/*.AppImage
