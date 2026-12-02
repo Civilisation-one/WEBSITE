@@ -27,7 +27,16 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
   const [dimensions, setDimensions] = useState({ width: 700, height: 700 });
   const [ready, setReady] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [selectedNode, setSelectedNode] = useState<CivScoreNode | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Derive the selected node from the current list so it stays in sync when
+  // `nodes` changes (and clears if the node disappears) without an effect.
+  const selectedNode = useMemo<CivScoreNode | null>(
+    () =>
+      selectedId === null
+        ? null
+        : (nodes.find((node) => node.id === selectedId) ?? null),
+    [nodes, selectedId],
+  );
   const [rotationEnabled, setRotationEnabled] = useState(
     () =>
       typeof window === "undefined" ||
@@ -75,12 +84,6 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
 
   useEffect(() => {
     if (!selectedNode) return;
-    const currentNode = nodes.find((node) => node.id === selectedNode.id);
-    if (currentNode !== selectedNode) setSelectedNode(currentNode ?? null);
-  }, [nodes, selectedNode]);
-
-  useEffect(() => {
-    if (!selectedNode) return;
 
     globeRef.current?.pointOfView(
       {
@@ -121,8 +124,9 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
   const selectPoint = useCallback(
     (point: object) => {
       const selected = point as CivScorePoint;
-      const node = nodes.find((candidate) => candidate.id === selected.id);
-      if (node) setSelectedNode(node);
+      if (nodes.some((candidate) => candidate.id === selected.id)) {
+        setSelectedId(selected.id);
+      }
     },
     [nodes],
   );
@@ -189,10 +193,7 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
         <select
           value={selectedNode?.id ?? ""}
           onChange={(event) => {
-            const node =
-              nodes.find((candidate) => candidate.id === event.target.value) ??
-              null;
-            setSelectedNode(node);
+            setSelectedId(event.target.value || null);
           }}
         >
           <option value="">Select a location</option>

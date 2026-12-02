@@ -62,6 +62,24 @@ npm test
 npm run build
 ```
 
+## Deploy to Cloudflare Workers
+
+The site runs on Cloudflare Workers through the [OpenNext adapter](https://opennext.js.org/cloudflare). Configuration lives in `wrangler.jsonc` and `open-next.config.ts`.
+
+```bash
+npm run cf:preview   # build and serve locally in the Workers runtime (http://localhost:8787)
+npm run cf:deploy    # build and deploy (requires `npx wrangler login` or CLOUDFLARE_API_TOKEN)
+```
+
+For automatic deploys, connect this repository in the Cloudflare dashboard (**Workers & Pages → Create → Import a repository**) with:
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx wrangler deploy`
+
+Server-side secrets from `.env.example` (`OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ORIGIN`, …) must be set as Worker variables/secrets. For local Workers previews, put them in `.dev.vars`.
+
+`next` is pinned to a stable 16.4 release because `@opennextjs/cloudflare` 1.20.x does not yet support Next 16.5.
+
 ## Linux desktop application
 
 A standalone Linux AppImage is produced by GitHub Actions. Open **Actions → Linux AppImage**, run the workflow, and download the generated artifact.

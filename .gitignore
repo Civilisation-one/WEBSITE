@@ -4,3 +4,10 @@ out/
 .env*
 supabase/.temp/
 npm-debug.log*
+
+# Cloudflare / OpenNext build output
+.open-next/
+.wrangler/
+cloudflare-env.d.ts
+.dev.vars*
+!.dev.vars.example
