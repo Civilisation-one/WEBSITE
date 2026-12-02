@@ -9,25 +9,31 @@
     "lint": "eslint app components lib tests --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "check:parameters": "node --import tsx scripts/check-parameters.ts"
+    "check:parameters": "node --import tsx scripts/check-parameters.ts",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "engines": {
     "node": ">=20.9.0"
   },
   "dependencies": {
-    "next": "^16.4.0-canary.43",
+    "next": "16.4.6",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-globe.gl": "^2.38.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@types/node": "22.10.2",
     "@types/react": "19.0.3",
     "@types/react-dom": "19.0.2",
     "eslint": "^9.0.0",
     "eslint-config-next": "16.2.12",
     "tsx": "^4.20.6",
-    "typescript": "5.7.2"
+    "typescript": "5.7.2",
+    "wrangler": "^4.170.0"
   },
   "main": "electron/main.cjs"
 }
