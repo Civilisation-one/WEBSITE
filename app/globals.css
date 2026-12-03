@@ -2990,6 +2990,8 @@ button:focus-visible {
   .civscoreNodeCount {
     display: none;
   }
+}
+
 /* CivScore country/node editing workspace */
 .civscoreWorkspace { display: grid; gap: 24px; }
 .civscoreEditor { padding: clamp(18px,3vw,30px); border: 1px solid rgba(125,190,215,.24); border-radius: 16px; background: rgba(5,18,31,.88); }
@@ -3046,7 +3048,8 @@ button:focus-visible {
   grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr);
   align-items: stretch;
   gap: clamp(14px, 2vw, 26px);
-  padding: 148px clamp(18px, 2.6vw, 40px) 22px;
+  /* Clear the absolutely positioned page header (title + description). */
+  padding: 168px clamp(18px, 2.6vw, 40px) 22px;
 }
 
 .civscoreEditor {
@@ -3070,6 +3073,19 @@ button:focus-visible {
   right: clamp(18px, 2.6vw, 40px);
   left: auto;
   width: min(320px, 25vw);
+}
+
+/* The global panel now owns the bottom-right corner, and .civscoreGlobe is an
+   isolated stacking context, so the selected-node panel would sit underneath
+   it. Keep the node panel in the left of the globe column, below the picker. */
+@media (min-width: 761px) {
+  .civscoreNodeInfo {
+    top: 250px;
+    right: auto;
+    left: clamp(16px, 3vw, 42px);
+    width: min(360px, calc(100% - min(320px, 25vw) - 96px));
+    max-height: calc(100% - 274px);
+  }
 }
 
 @media (max-width: 760px) {
