@@ -35,7 +35,7 @@ const TAB_NOTES: Partial<Record<TabId, string>> = {
 };
 
 function statusLabel(item: StatisticsConnector): string {
-  return item.status ?? "NOT CONNECTED";
+  return item.status ?? (item.integration === "LIVE_API" ? "ADAPTER READY · NO DATA" : "NOT CONNECTED");
 }
 
 function ConnectorTable({ items }: { items: StatisticsConnector[] }) {
@@ -106,13 +106,14 @@ function QualityPanel() {
       </section>
 
       <section>
-        <h3>Connected now</h3>
+        <h3>Operational adapters</h3>
+        <p>Adapter availability means a retrieval path is implemented. It does not mean the latest source value has been retrieved, independently checked or approved for scoring.</p>
         <ul className="connectorList">
           {connected.map((item) => (
-            <li key={item.id}><strong>{item.provider}</strong> · {item.integrationMethod} · {statusLabel(item)}</li>
+            <li key={item.id}><strong>{item.provider}</strong> · {item.integrationMethod} · {item.integration === "SNAPSHOT" ? "SNAPSHOT" : "API ADAPTER"} · {statusLabel(item)}</li>
           ))}
         </ul>
-        <p>{STATISTICS_CONNECTORS.length - connected.length} catalogue entries are not yet connected.</p>
+        <p>{STATISTICS_CONNECTORS.length - connected.length} catalogue entries still have no operational adapter or snapshot.</p>
       </section>
 
       <section>

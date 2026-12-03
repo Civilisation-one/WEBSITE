@@ -28,11 +28,16 @@ test("first integration wave is priorities 1–12, each with a method", () => {
   assert.ok(wave.every((item) => item.integrationMethod));
 });
 
-test("only sources CivScore has actually retrieved carry a quality status", () => {
+test("adapter readiness is distinct from retrieved observation quality", () => {
   for (const item of STATISTICS_CONNECTORS) {
-    assert.equal(item.status === null, item.integration === "NOT_CONNECTED", item.id);
+    if (item.integration === "NOT_CONNECTED") assert.equal(item.status, null, item.id);
+    if (item.integration === "LIVE_API" && item.status === null) assert.ok(item.integrationMethod, item.id);
     assert.notEqual(item.status, "VERIFIED", `${item.id} has not passed validation`);
   }
+  assert.equal(STATISTICS_CONNECTORS.find((item) => item.id === "M-WB")?.integration, "LIVE_API");
+  assert.equal(STATISTICS_CONNECTORS.find((item) => item.id === "M-WB")?.status, null);
+  assert.equal(STATISTICS_CONNECTORS.find((item) => item.id === "M-WHO")?.status, null);
+  assert.equal(STATISTICS_CONNECTORS.find((item) => item.id === "M-OPENALEX")?.status, null);
 });
 
 const record = (): StatisticRecord => ({
@@ -79,5 +84,6 @@ test("catalogue renders all sources with tabs and no fabricated status", () => {
   assert.match(markup, /World Bank Open Data/);
   assert.match(markup, /OECD AI Observatory/);
   assert.match(markup, /NOT CONNECTED/);
+  assert.match(markup, /ADAPTER READY/);
   assert.doesNotMatch(markup, />VERIFIED</);
 });
