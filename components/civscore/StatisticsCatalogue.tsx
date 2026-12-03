@@ -35,7 +35,7 @@ const TAB_NOTES: Partial<Record<TabId, string>> = {
 };
 
 function statusLabel(item: StatisticsConnector): string {
-  return item.status ?? "NOT CONNECTED";
+  return item.status ?? (item.integration === "LIVE_API" ? "ADAPTER READY · NO DATA" : "NOT CONNECTED");
 }
 
 function ConnectorTable({ items }: { items: StatisticsConnector[] }) {
