@@ -16,12 +16,13 @@ interface CivScorePoint extends CivScoreNode {
 
 interface CivScoreGlobeProps {
   nodes: CivScoreNode[];
+  onOpenEditor?: () => void;
 }
 
 const MIN_ALTITUDE = 0.75;
 const MAX_ALTITUDE = 4;
 
-export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
+export default function CivScoreGlobe({ nodes, onOpenEditor }: CivScoreGlobeProps) {
   const globeRef = useRef<GlobeMethods | undefined>(undefined);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [dimensions, setDimensions] = useState({ width: 700, height: 700 });
@@ -221,6 +222,15 @@ export default function CivScoreGlobe({ nodes }: CivScoreGlobeProps) {
         >
           {rotationEnabled ? "Pause" : "Rotate"}
         </button>
+        {onOpenEditor && (
+          <button
+            className="civscoreRotationButton"
+            type="button"
+            onClick={onOpenEditor}
+          >
+            Edit nodes
+          </button>
+        )}
       </div>
 
       {selectedNode && <NodeInformation node={selectedNode} />}

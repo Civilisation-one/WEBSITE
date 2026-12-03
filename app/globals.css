@@ -1950,10 +1950,10 @@ button:focus-visible {
 
 .civscoreNodeInfo {
   /* Right column, below the globe controls; the bottom-left holds the global panel. */
-  top: 124px;
+  top: 174px;
   right: clamp(16px, 3vw, 42px);
   width: min(390px, calc(100% - 32px));
-  max-height: min(calc(100% - 172px), 620px);
+  max-height: min(calc(100% - 222px), 620px);
   overflow-y: auto;
   padding: 18px;
   border: 1px solid rgba(217, 174, 100, 0.42);
@@ -2990,133 +2990,299 @@ button:focus-visible {
   .civscoreNodeCount {
     display: none;
   }
-/* CivScore country/node editing workspace */
-.civscoreWorkspace { display: grid; gap: 24px; }
-.civscoreEditor { padding: clamp(18px,3vw,30px); border: 1px solid rgba(125,190,215,.24); border-radius: 16px; background: rgba(5,18,31,.88); }
-.civscoreEditorHeading,.civscoreEditorToolbar,.civscoreFormTop { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; }
-.civscoreEditorHeading h2 { margin:8px 0 5px; font:400 clamp(1.7rem,3vw,2.4rem) Georgia,serif; }
-.civscoreEditorHeading p,.civscoreFormHint,.civscoreEditorFootnote { color:var(--muted,#a8b8c5); font-size:.82rem; line-height:1.55; }
-.civscoreEditorHeading p { margin:0; }
-.civscoreDraftTag { padding:7px 10px; border:1px solid rgba(244,201,107,.35); border-radius:99px; color:#f4c96b; font-size:.64rem; letter-spacing:.08em; }
-.civscoreEditorToolbar { align-items:end; margin:22px 0 16px; }
-.civscoreSearch { display:grid; gap:7px; flex:1 1 260px; color:#c8d7e2; font-size:.75rem; }
-.civscoreSearch input,.civscoreFormGrid input,.civscoreFormGrid select { width:100%; min-width:0; padding:11px 12px; color:#eaf4fb; border:1px solid rgba(140,190,210,.28); border-radius:8px; background:#071827; font:inherit; }
-.civscoreEditorActions { display:flex; flex-wrap:wrap; gap:8px; }
-.civscoreEditorActions button,.civscoreDangerAction { padding:9px 12px; border:1px solid rgba(140,190,210,.28); border-radius:8px; background:rgba(17,43,61,.8); color:#dceaf3; font-size:.75rem; cursor:pointer; }
-.civscoreEditorActions button:hover,.civscoreDangerAction:hover { border-color:#43ceff; }
-.civscoreEditorActions .civscorePrimaryAction { color:#071827; border-color:#43ceff; background:#43ceff; font-weight:700; }
-.civscoreEditorLayout { display:grid; grid-template-columns:minmax(220px,.8fr) minmax(0,1.7fr); gap:14px; align-items:start; }
-.civscoreNodeList,.civscoreNodeForm { min-width:0; border:1px solid rgba(140,190,210,.18); border-radius:10px; background:rgba(4,13,24,.65); overflow:hidden; }
-.civscoreListMeta { padding:11px 13px; color:var(--muted,#a8b8c5); font-size:.7rem; border-bottom:1px solid rgba(140,190,210,.15); }
-.civscoreNodeRow { width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:11px 13px; text-align:left; color:#dceaf3; border:0; border-bottom:1px solid rgba(140,190,210,.1); background:transparent; cursor:pointer; }
-.civscoreNodeRow:hover,.civscoreNodeRow.isSelected { background:rgba(67,206,255,.1); }
-.civscoreNodeRow.isSelected { box-shadow:inset 3px 0 #43ceff; }
-.civscoreNodeRow span:first-child { display:grid; gap:4px; min-width:0; }
-.civscoreNodeRow strong { font-size:.8rem; overflow-wrap:anywhere; }
-.civscoreNodeRow small { color:var(--muted,#a8b8c5); font-size:.68rem; }
-.civscoreNodeRow span:last-child { color:#43ceff; }
-.civscoreNodeForm { padding:16px; }
-.civscoreFormTop { align-items:center; margin-bottom:16px; }
-.civscoreFormTop h3 { margin:5px 0 0; font:400 1.4rem Georgia,serif; }
-.civscoreDangerAction { color:#ffb4a8; border-color:rgba(255,120,100,.35); }
-.civscoreFormGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
-.civscoreFormGrid label { display:grid; gap:6px; color:#c8d7e2; font-size:.72rem; }
-.civscoreFormGrid input,.civscoreFormGrid select { font-size:.82rem; }
-.civscoreFormHint { margin:14px 0 0; }
-.civscoreNoMatches { padding:16px; color:var(--muted,#a8b8c5); font-size:.8rem; }
-.civscoreEditorNotice { margin:14px 0 0; padding:10px 12px; color:#bfe9f8; border-left:2px solid #43ceff; background:rgba(67,206,255,.07); font-size:.75rem; }
-.civscoreEditorFootnote { margin:9px 0 0; font-size:.7rem; }
-@media(max-width:760px) {
- .civscoreEditorLayout { grid-template-columns:1fr; }
- .civscoreNodeList { max-height:260px; overflow:auto; }
- .civscoreFormGrid { grid-template-columns:1fr; }
- .civscoreEditorActions { width:100%; }
- .civscoreEditorActions button { flex:1 1 auto; }
 }
 
-/* CivScore layout correction: keep the country editor outside the globe layer. */
-.civscoreExperience {
-  display: block;
-}
-
-.civscoreWorkspace {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr);
-  align-items: stretch;
-  gap: clamp(14px, 2vw, 26px);
-  padding: 148px clamp(18px, 2.6vw, 40px) 22px;
+/* CivScore country/node editing modal */
+.civscoreEditorBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 32px);
+  background: rgba(1, 5, 12, 0.78);
+  backdrop-filter: blur(10px);
 }
 
 .civscoreEditor {
-  position: relative;
-  z-index: 5;
-  min-width: 0;
-  max-height: 100%;
+  width: min(1040px, 100%);
+  max-height: min(88vh, 820px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid rgba(125, 190, 215, 0.28);
+  border-radius: 16px;
+  background: rgba(5, 18, 31, 0.96);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55);
 }
 
-.civscoreGlobe {
-  position: relative;
-  inset: auto;
+.civscoreEditorHeading,
+.civscoreEditorToolbar,
+.civscoreFormTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.civscoreEditorHeadingRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.civscoreEditorClose {
+  padding: 7px 12px;
+  border: 1px solid rgba(140, 190, 210, 0.32);
+  border-radius: 8px;
+  background: rgba(17, 43, 61, 0.8);
+  color: var(--text);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.civscoreEditorClose:hover {
+  border-color: var(--blue);
+}
+
+.civscoreEditorHeading h2 {
+  margin: 8px 0 5px;
+  font: 400 clamp(1.7rem, 3vw, 2.4rem) Georgia, serif;
+}
+
+.civscoreEditorHeading p,
+.civscoreFormHint,
+.civscoreEditorFootnote {
+  color: var(--muted, #a8b8c5);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.civscoreEditorHeading p {
+  margin: 0;
+}
+
+.civscoreDraftTag {
+  padding: 7px 10px;
+  border: 1px solid rgba(244, 201, 107, 0.35);
+  border-radius: 99px;
+  color: #f4c96b;
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+}
+
+.civscoreEditorToolbar {
+  align-items: end;
+  margin: 22px 0 16px;
+}
+
+.civscoreSearch {
+  display: grid;
+  gap: 7px;
+  flex: 1 1 260px;
+  color: #c8d7e2;
+  font-size: 0.75rem;
+}
+
+.civscoreSearch input,
+.civscoreFormGrid input,
+.civscoreFormGrid select {
+  width: 100%;
   min-width: 0;
-  min-height: 0;
-  height: 100%;
+  padding: 11px 12px;
+  color: #eaf4fb;
+  border: 1px solid rgba(140, 190, 210, 0.28);
+  border-radius: 8px;
+  background: #071827;
+  font: inherit;
 }
 
-.civscoreGlobal {
-  right: clamp(18px, 2.6vw, 40px);
-  left: auto;
-  width: min(320px, 25vw);
+.civscoreEditorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.civscoreEditorActions button,
+.civscoreDangerAction {
+  padding: 9px 12px;
+  border: 1px solid rgba(140, 190, 210, 0.28);
+  border-radius: 8px;
+  background: rgba(17, 43, 61, 0.8);
+  color: #dceaf3;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.civscoreEditorActions button:hover,
+.civscoreDangerAction:hover {
+  border-color: #43ceff;
+}
+
+.civscoreEditorActions .civscorePrimaryAction {
+  color: #071827;
+  border-color: #43ceff;
+  background: #43ceff;
+  font-weight: 700;
+}
+
+.civscoreEditorLayout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.7fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.civscoreNodeList,
+.civscoreNodeForm {
+  min-width: 0;
+  border: 1px solid rgba(140, 190, 210, 0.18);
+  border-radius: 10px;
+  background: rgba(4, 13, 24, 0.65);
+  overflow: hidden;
+}
+
+.civscoreNodeList {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.civscoreListMeta {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 11px 13px;
+  background: rgba(4, 13, 24, 0.95);
+  color: var(--muted, #a8b8c5);
+  font-size: 0.7rem;
+  border-bottom: 1px solid rgba(140, 190, 210, 0.15);
+}
+
+.civscoreNodeRow {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  text-align: left;
+  color: #dceaf3;
+  border: 0;
+  border-bottom: 1px solid rgba(140, 190, 210, 0.1);
+  background: transparent;
+  cursor: pointer;
+}
+
+.civscoreNodeRow:hover,
+.civscoreNodeRow.isSelected {
+  background: rgba(67, 206, 255, 0.1);
+}
+
+.civscoreNodeRow.isSelected {
+  box-shadow: inset 3px 0 #43ceff;
+}
+
+.civscoreNodeRow span:first-child {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.civscoreNodeRow strong {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.civscoreNodeRow small {
+  color: var(--muted, #a8b8c5);
+  font-size: 0.68rem;
+}
+
+.civscoreNodeRow span:last-child {
+  color: #43ceff;
+}
+
+.civscoreNodeForm {
+  padding: 16px;
+}
+
+.civscoreFormTop {
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.civscoreFormTop h3 {
+  margin: 5px 0 0;
+  font: 400 1.4rem Georgia, serif;
+}
+
+.civscoreDangerAction {
+  color: #ffb4a8;
+  border-color: rgba(255, 120, 100, 0.35);
+}
+
+.civscoreFormGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.civscoreFormGrid label {
+  display: grid;
+  gap: 6px;
+  color: #c8d7e2;
+  font-size: 0.72rem;
+}
+
+.civscoreFormGrid input,
+.civscoreFormGrid select {
+  font-size: 0.82rem;
+}
+
+.civscoreFormHint {
+  margin: 14px 0 0;
+}
+
+.civscoreNoMatches {
+  padding: 16px;
+  color: var(--muted, #a8b8c5);
+  font-size: 0.8rem;
+}
+
+.civscoreEditorNotice {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  color: #bfe9f8;
+  border-left: 2px solid #43ceff;
+  background: rgba(67, 206, 255, 0.07);
+  font-size: 0.75rem;
+}
+
+.civscoreEditorFootnote {
+  margin: 9px 0 0;
+  font-size: 0.7rem;
 }
 
 @media (max-width: 760px) {
-  .civscoreFrame {
-    height: auto;
-    min-height: 100svh;
-    overflow: visible;
+  .civscoreEditorLayout {
+    grid-template-columns: 1fr;
   }
 
-  .civscoreMain {
-    min-height: 100svh;
-    overflow: visible;
+  .civscoreNodeList {
+    max-height: 240px;
   }
 
-  .civscoreExperience {
-    position: relative;
-    inset: auto;
-    min-height: 0;
+  .civscoreFormGrid {
+    grid-template-columns: 1fr;
   }
 
-  .civscoreWorkspace {
-    height: auto;
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(380px, 65vh);
-    padding: 136px 12px 16px;
-    gap: 16px;
+  .civscoreEditorActions {
+    width: 100%;
   }
 
-  .civscoreEditor {
-    max-height: none;
-    overflow: visible;
-  }
-
-  .civscoreGlobe {
-    height: min(65vh, 620px);
-    min-height: 380px;
-  }
-
-  .civscoreGlobal {
-    position: relative;
-    right: auto;
-    bottom: auto;
-    left: auto;
-    width: calc(100% - 24px);
-    max-height: none;
-    margin: 16px auto;
+  .civscoreEditorActions button {
+    flex: 1 1 auto;
   }
 }
 

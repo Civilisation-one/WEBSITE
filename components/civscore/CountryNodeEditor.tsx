@@ -10,6 +10,7 @@ const DRAFT_KEY = "civscore-country-nodes-draft-v1";
 interface Props {
   nodes: CivScoreNode[];
   onChange: (nodes: CivScoreNode[]) => void;
+  onClose?: () => void;
 }
 
 function validateNodes(nodes: CivScoreNode[]): string | null {
@@ -39,7 +40,7 @@ function toSource(nodes: CivScoreNode[]) {
   }));
 }
 
-export default function CountryNodeEditor({ nodes, onChange }: Props) {
+export default function CountryNodeEditor({ nodes, onChange, onClose }: Props) {
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(nodes[0]?.id ?? null);
   const [notice, setNotice] = useState("Changes are drafts until exported and reviewed.");
@@ -156,7 +157,19 @@ export default function CountryNodeEditor({ nodes, onChange }: Props) {
           <h2 id="civscore-editor-title">Country node manager</h2>
           <p>Edit geographic and institutional node records. Measurement scores are not edited here.</p>
         </div>
-        <span className="civscoreDraftTag">LOCAL DRAFT WORKSPACE</span>
+        <div className="civscoreEditorHeadingRight">
+          <span className="civscoreDraftTag">LOCAL DRAFT WORKSPACE</span>
+          {onClose && (
+            <button
+              type="button"
+              className="civscoreEditorClose"
+              onClick={onClose}
+              aria-label="Close country node manager"
+            >
+              Close
+            </button>
+          )}
+        </div>
       </div>
       <div className="civscoreEditorToolbar">
         <label className="civscoreSearch">
