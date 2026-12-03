@@ -84,5 +84,6 @@ test("catalogue renders all sources with tabs and no fabricated status", () => {
   assert.match(markup, /World Bank Open Data/);
   assert.match(markup, /OECD AI Observatory/);
   assert.match(markup, /NOT CONNECTED/);
+  assert.match(markup, /ADAPTER READY/);
   assert.doesNotMatch(markup, />VERIFIED</);
 });
