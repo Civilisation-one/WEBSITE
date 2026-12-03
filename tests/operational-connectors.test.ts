@@ -26,6 +26,17 @@ test("WHO adapter selects the requested country/year record", async () => {
   assert.equal(result.unit, "years");
   assert.equal(result.status, "UNVERIFIED");
 });
+test("WHO adapter rejects ambiguous subgroup rows instead of selecting one silently", async () => {
+  await assert.rejects(
+    retrieveConnectorObservation("M-WHO", "GB", 2023, async () => response({
+      value: [
+        { NumericValue: "81.2", SpatialDim: "GBR", TimeDim: 2023, Dim1: "MLE" },
+        { NumericValue: "83.1", SpatialDim: "GBR", TimeDim: 2023, Dim1: "FMLE" },
+      ],
+    })),
+    /ambiguous/,
+  );
+});
 test("OpenAlex adapter reports publication activity, not quality", async () => {
   const result = await retrieveConnectorObservation("M-OPENALEX", "GB", 2024, async () => response({ meta: { count: 123456 } }));
   assert.equal(result.indicator, "works_count");
