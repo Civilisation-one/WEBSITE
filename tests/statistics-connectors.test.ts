@@ -135,3 +135,36 @@ test("live connector probe validates open API observations and marks failures un
   assert.equal(iea.status, null);
   assert.equal(iea.integration, "NOT_CONNECTED");
 });
+
+test("country live CivScore keeps infrastructure K_E separate from human indicators", async () => {
+  const { fetchCountryLiveCivScore } = await import("../lib/connectors/country-live");
+  const mockFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("ourworldindata.org")) {
+      return new Response("entity,code,year,total_energy_supply_twh\nUnited Kingdom,GBR,2025,1950\n", { status: 200 });
+    }
+    if (url.includes("SP.POP.TOTL")) {
+      return new Response(JSON.stringify([{}, [{ value: 68350000, date: "2024" }]]), { status: 200 });
+    }
+    if (url.includes("SP.DYN.LE00.IN")) {
+      return new Response(JSON.stringify([{}, [{ value: 81.2, date: "2023" }]]), { status: 200 });
+    }
+    if (url.includes("ghoapi.azureedge.net")) {
+      return new Response(JSON.stringify({ value: [{ TimeDim: 2021, NumericValue: 80.7 }] }), { status: 200 });
+    }
+    if (url.includes("api.uis.unesco.org")) {
+      return new Response(JSON.stringify({ records: [{ year: 2023, value: 0.94 }] }), { status: 200 });
+    }
+    return new Response("Not found", { status: 404 });
+  };
+
+  const payload = await fetchCountryLiveCivScore("GB", mockFetch);
+  assert.equal(payload.iso2, "GB");
+  assert.equal(payload.iso3, "GBR");
+  assert.equal(payload.infrastructure.source, "LIVE_API");
+  assert.equal(payload.infrastructure.year, 2025);
+  assert.equal(payload.infrastructure.energyTWh, 1950);
+  assert.ok(payload.infrastructure.energyIndex !== null);
+  assert.equal(payload.humanIndicators.length, 4);
+  assert.equal(payload.humanIndicators[0].connectorId, "M-WB");
+});

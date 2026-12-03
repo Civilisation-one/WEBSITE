@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type PointerEvent } from "react";
+import { useEffect, useState, type PointerEvent } from "react";
 import { countryEnergyAverage, ENERGY_SOURCE, globalEnergyKSeries } from "@/lib/civscore/energy";
+import type { LiveConnectorsPayload } from "@/lib/connectors/live";
 
 const series = globalEnergyKSeries();
 const countryAverage = countryEnergyAverage();
@@ -33,7 +34,23 @@ const formatTWh = (value: number) => value.toLocaleString("en-GB", { maximumFrac
  */
 export default function GlobalScorePanel() {
   const [active, setActive] = useState<number | null>(null);
+  const [liveFeed, setLiveFeed] = useState<LiveConnectorsPayload | null>(null);
   const point = active === null ? null : series[active];
+
+  useEffect(() => {
+    let activeMount = true;
+    fetch("/api/connectors/statistics", { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<LiveConnectorsPayload>) : null))
+      .then((data) => {
+        if (activeMount && data) setLiveFeed(data);
+      })
+      .catch(() => {
+        // Keep static series if live connector feed is unavailable.
+      });
+    return () => {
+      activeMount = false;
+    };
+  }, []);
 
   function handlePointer(event: PointerEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -124,6 +141,28 @@ export default function GlobalScorePanel() {
         World primary energy, {first.year}–{latest.year}. Source: Our World in Data
         (Energy Institute, EIA), {ENERGY_SOURCE.license}. No combined CV score is calculated.
       </p>
+
+      {liveFeed && (
+        <div className="civscoreLiveIndicators">
+          <span className="civscoreEyebrow">
+            Real-time connectors ({liveFeed.summary.live} live · separate K &amp; M)
+          </span>
+          <ul>
+            {liveFeed.connectors
+              .filter((item) => item.status === "LIVE" && item.record?.observation.value !== null)
+              .map((item) => {
+                const rec = item.record!;
+                return (
+                  <li key={item.id}>
+                    <strong>{item.id}</strong> ({rec.classification.measurement_system === "KOWALSKI_M" ? "M · Human" : rec.classification.measurement_system === "KARDASHEV_K" ? "K · Infra" : "I · Interaction"}):{" "}
+                    {rec.observation.value!.toLocaleString("en-GB", { maximumFractionDigits: 2 })}{" "}
+                    {rec.observation.unit} · {rec.observation.period}
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      )}
 
       <details className="civscoreGlobalTable">
         <summary>Data table</summary>

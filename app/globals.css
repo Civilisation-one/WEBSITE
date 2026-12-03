@@ -2049,6 +2049,24 @@ button:focus-visible {
   margin: 10px 0 0;
 }
 
+.civscoreLiveIndicators {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.civscoreLiveIndicators ul {
+  margin: 6px 0 0;
+  padding-left: 14px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  line-height: 1.5;
+}
+
+.civscoreLiveIndicators strong {
+  color: var(--text);
+}
+
 .civscoreGlobal {
   position: absolute;
   bottom: 24px;

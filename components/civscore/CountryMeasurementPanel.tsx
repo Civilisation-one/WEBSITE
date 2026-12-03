@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   calculateAsymmetryFromResults,
   calculateKowalski,
@@ -8,6 +11,7 @@ import {
   ENERGY_SOURCE,
   getCountryEnergyRecord,
 } from "@/lib/civscore/energy";
+import type { CountryLiveCivScorePayload } from "@/lib/connectors/country-live";
 
 const kowalski = calculateKowalski(null);
 
@@ -31,9 +35,9 @@ function Metric({
 
 /**
  * Country nodes are institutional/geographic records, not individual humans.
- * Only the energy component K_E of the national energy system is sourced; M,
- * the technology capability domains and asymmetry stay unavailable rather
- * than fabricated.
+ * Infrastructure (K_E) and human indicators (M) remain strictly separated:
+ * live connectors update K_E infrastructure energy and surface human
+ * evidence indicators without fabricating a composite M or asymmetry score.
  */
 export default function CountryMeasurementPanel({
   countryName,
@@ -42,11 +46,40 @@ export default function CountryMeasurementPanel({
   countryName: string;
   iso2: string | null;
 }) {
+  const [live, setLive] = useState<CountryLiveCivScorePayload | null>(null);
+
+  useEffect(() => {
+    if (!iso2) return;
+    let active = true;
+    fetch(`/api/civscore/live?country=${encodeURIComponent(iso2)}`, { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<CountryLiveCivScorePayload>) : null))
+      .then((data) => {
+        if (active && data && data.iso2 === iso2.toUpperCase()) {
+          setLive(data);
+        }
+      })
+      .catch(() => {
+        // Keep snapshot values if live connector request fails.
+      });
+    return () => {
+      active = false;
+    };
+  }, [iso2]);
+
+  const activeLive = live && iso2 && live.iso2 === iso2.toUpperCase() ? live : null;
   const energyRecord = getCountryEnergyRecord(iso2);
-  const kardashev = calculateCountryEnergyK(iso2);
-  const asymmetry = calculateAsymmetryFromResults(kardashev, kowalski);
+  const snapshotKardashev = calculateCountryEnergyK(iso2);
+  const asymmetry = calculateAsymmetryFromResults(snapshotKardashev, kowalski);
+
+  const energyIndex =
+    activeLive?.infrastructure.energyIndex ?? snapshotKardashev.energyIndex;
+  const controlledPowerWatts =
+    activeLive?.infrastructure.controlledPowerWatts ?? snapshotKardashev.controlledPowerWatts;
+  const energyTWh = activeLive?.infrastructure.energyTWh ?? energyRecord?.primaryEnergyTWh ?? null;
+  const energyYear = activeLive?.infrastructure.year ?? energyRecord?.year ?? null;
   const averageGigawatts =
-    kardashev.controlledPowerWatts === null ? null : kardashev.controlledPowerWatts / 1e9;
+    controlledPowerWatts === null ? null : controlledPowerWatts / 1e9;
+  const isLiveInfra = activeLive?.infrastructure.source === "LIVE_API";
 
   return (
     <section
@@ -56,7 +89,11 @@ export default function CountryMeasurementPanel({
       <div className="civscoreMeasurementHeader">
         <span className="civscoreEyebrow">{KKF_VERSION} · Independent measurements</span>
         <span className="civscoreMeasurementStatus">
-          {kardashev.energyIndex === null ? "DATA NOT CONNECTED" : "ENERGY DATA ONLY"}
+          {energyIndex === null
+            ? "DATA NOT CONNECTED"
+            : isLiveInfra
+              ? "LIVE DATA · SEPARATE K & M"
+              : "ENERGY DATA ONLY"}
         </span>
       </div>
       <div className="civscoreMetricGrid">
@@ -67,10 +104,10 @@ export default function CountryMeasurementPanel({
         />
         <Metric
           label="Kardashev K_E · Energy"
-          value={kardashev.energyIndex === null ? "Unavailable" : kardashev.energyIndex.toFixed(3)}
+          value={energyIndex === null ? "Unavailable" : energyIndex.toFixed(3)}
           detail={
-            energyRecord && averageGigawatts !== null
-              ? `${energyRecord.primaryEnergyTWh.toLocaleString("en-GB", { maximumFractionDigits: 0 })} TWh primary energy in ${energyRecord.year} (≈ ${averageGigawatts.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW average). Source: Our World in Data, ${ENERGY_SOURCE.license}. AI, computing and other technology domains are not yet assessed.`
+            energyTWh !== null && energyYear !== null && averageGigawatts !== null
+              ? `${energyTWh.toLocaleString("en-GB", { maximumFractionDigits: 0 })} TWh primary energy in ${energyYear} (≈ ${averageGigawatts.toLocaleString("en-GB", { maximumFractionDigits: 1 })} GW average). Source: ${isLiveInfra ? "Our World in Data (live)" : `Our World in Data, ${ENERGY_SOURCE.license}`}. Infrastructure only; AI and computing domains are not yet assessed.`
               : "No sourced national energy-use figure is available for this node."
           }
         />
@@ -80,6 +117,19 @@ export default function CountryMeasurementPanel({
           detail="Requires calibrated comparable indices; energy K alone cannot be compared directly with M."
         />
       </div>
+      {activeLive && activeLive.humanIndicators.length > 0 && (
+        <div className="civscoreLiveIndicators">
+          <span className="civscoreEyebrow">Live Human Indicators (M · unverified evidence, separate from K)</span>
+          <ul>
+            {activeLive.humanIndicators.map((ind) => (
+              <li key={`${ind.connectorId}-${ind.label}`}>
+                <strong>{ind.label}</strong> ({ind.connectorId}):{" "}
+                {ind.value.toLocaleString("en-GB", { maximumFractionDigits: 2 })} {ind.unit} · {ind.period}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <p className="civscoreMeasurementNote">
         Human capability and technological capability remain separate. No country score,
         global average or ranking is inferred from missing data.
