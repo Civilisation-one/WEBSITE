@@ -15,6 +15,16 @@
       "service": "civilisation-one-website"
     }
   ],
+  "routes": [
+    {
+      "pattern": "civilisation.one",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.civilisation.one",
+      "custom_domain": true
+    }
+  ],
   "observability": {
     "enabled": true
   }
