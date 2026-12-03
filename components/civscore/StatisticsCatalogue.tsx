@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { LiveConnectorResult, LiveConnectorsPayload } from "@/lib/connectors/live";
 import {
   K_COMPONENTS,
   PIPELINE,
@@ -34,11 +35,22 @@ const TAB_NOTES: Partial<Record<TabId, string>> = {
     "Measurable effects between living and technological systems. These support relationship records and never merge M and K.",
 };
 
-function statusLabel(item: StatisticsConnector): string {
+type MergedConnector = StatisticsConnector & {
+  live?: LiveConnectorResult;
+};
+
+function statusLabel(item: MergedConnector): string {
   return item.status ?? (item.integration === "LIVE_API" ? "ADAPTER READY · NO DATA" : "NOT CONNECTED");
 }
 
-function ConnectorTable({ items }: { items: StatisticsConnector[] }) {
+function formatObservation(item: MergedConnector): string | null {
+  const obs = item.live?.record?.observation;
+  if (!obs || obs.value === null) return null;
+  const formatted = obs.value.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+  return `${formatted} ${obs.unit} (${obs.period}, ${obs.geography})`;
+}
+
+function ConnectorTable({ items }: { items: MergedConnector[] }) {
   if (!items.length) {
     return <p className="connectorEmpty">No sources match this search.</p>;
   }
@@ -56,35 +68,40 @@ function ConnectorTable({ items }: { items: StatisticsConnector[] }) {
           </tr>
         </thead>
         <tbody>
-          {items.map((item) => (
-            <tr key={item.id}>
-              <th scope="row">
-                <a href={item.url} target="_blank" rel="noreferrer">{item.provider}</a>
-                {item.accessNote && <small>{item.accessNote}</small>}
-              </th>
-              <td><b>{SYSTEM_LABEL[item.system]}</b></td>
-              <td>{item.coverage}</td>
-              <td>{item.parameters}</td>
-              <td>
-                {item.wavePriority === null ? "—" : `#${item.wavePriority}`}
-                {item.integrationMethod && <small>{item.integrationMethod}</small>}
-              </td>
-              <td>
-                <span className={`connectorStatus connectorStatus${item.status ?? "NONE"}`}>
-                  {statusLabel(item)}
-                </span>
-              </td>
-            </tr>
-          ))}
+          {items.map((item) => {
+            const liveObservation = formatObservation(item);
+            return (
+              <tr key={item.id}>
+                <th scope="row">
+                  <a href={item.url} target="_blank" rel="noreferrer">{item.provider}</a>
+                  {item.accessNote && <small>{item.accessNote}</small>}
+                </th>
+                <td><b>{SYSTEM_LABEL[item.system]}</b></td>
+                <td>{item.coverage}</td>
+                <td>{item.parameters}</td>
+                <td>
+                  {item.wavePriority === null ? "—" : `#${item.wavePriority}`}
+                  {item.integrationMethod && <small>{item.integrationMethod}</small>}
+                </td>
+                <td>
+                  <span className={`connectorStatus connectorStatus${item.status ?? "NONE"}`}>
+                    {statusLabel(item)}
+                  </span>
+                  {liveObservation && <small>{liveObservation}</small>}
+                  {!liveObservation && item.live?.error && <small>{item.live.error}</small>}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
-function QualityPanel() {
-  const connected = STATISTICS_CONNECTORS.filter((item) => item.integration !== "NOT_CONNECTED");
-  const wave = STATISTICS_CONNECTORS
+function QualityPanel({ items }: { items: MergedConnector[] }) {
+  const connected = items.filter((item) => item.integration !== "NOT_CONNECTED");
+  const wave = items
     .filter((item) => item.wavePriority !== null)
     .sort((a, b) => a.wavePriority! - b.wavePriority!);
   return (
@@ -98,7 +115,7 @@ function QualityPanel() {
               <dt><span className={`connectorStatus connectorStatus${status}`}>{status}</span></dt>
               <dd>
                 {meaning}
-                <b>{STATISTICS_CONNECTORS.filter((item) => item.status === status).length}</b>
+                <b>{items.filter((item) => item.status === status).length}</b>
               </dd>
             </div>
           ))}
@@ -110,10 +127,10 @@ function QualityPanel() {
         <p>Adapter availability means a retrieval path is implemented. It does not mean the latest source value has been retrieved, independently checked or approved for scoring.</p>
         <ul className="connectorList">
           {connected.map((item) => (
-            <li key={item.id}><strong>{item.provider}</strong> · {item.integrationMethod} · {item.integration === "SNAPSHOT" ? "SNAPSHOT" : "API ADAPTER"} · {statusLabel(item)}</li>
+            <li key={item.id}><strong>{item.provider}</strong> · {item.integrationMethod ?? item.integration} · {item.integration === "SNAPSHOT" ? "SNAPSHOT" : "API ADAPTER"} · {statusLabel(item)}</li>
           ))}
         </ul>
-        <p>{STATISTICS_CONNECTORS.length - connected.length} catalogue entries still have no operational adapter or snapshot.</p>
+        <p>{items.length - connected.length} catalogue entries still have no operational adapter or snapshot.</p>
       </section>
 
       <section>
@@ -153,20 +170,82 @@ function QualityPanel() {
 export default function StatisticsCatalogue() {
   const [tab, setTab] = useState<TabId>("ALL");
   const [query, setQuery] = useState("");
+  const [livePayload, setLivePayload] = useState<LiveConnectorsPayload | null>(null);
+  const [loadingLive, setLoadingLive] = useState(true);
+
+  const loadLive = useCallback(async () => {
+    setLoadingLive(true);
+    try {
+      const response = await fetch("/api/connectors/statistics", { cache: "no-store" });
+      if (response.ok) {
+        const data = (await response.json()) as LiveConnectorsPayload;
+        setLivePayload(data);
+      }
+    } catch {
+      // Keep baseline catalogue state if live probe fails client-side.
+    } finally {
+      setLoadingLive(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/connectors/statistics", { cache: "no-store" })
+      .then((response) => (response.ok ? (response.json() as Promise<LiveConnectorsPayload>) : null))
+      .then((data) => {
+        if (active && data) setLivePayload(data);
+      })
+      .catch(() => {
+        // Keep baseline catalogue state if live probe fails client-side.
+      })
+      .finally(() => {
+        if (active) setLoadingLive(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const mergedConnectors = useMemo<MergedConnector[]>(() => {
+    if (!livePayload) return STATISTICS_CONNECTORS;
+    const byId = new Map(livePayload.connectors.map((item) => [item.id, item]));
+    return STATISTICS_CONNECTORS.map((connector) => {
+      const live = byId.get(connector.id);
+      if (!live) return connector;
+      return {
+        ...connector,
+        integration: live.integration,
+        status: live.status,
+        live,
+      };
+    });
+  }, [livePayload]);
 
   const items = useMemo(() => {
     const scoped = tab === "ALL" || tab === "QUALITY"
-      ? STATISTICS_CONNECTORS
-      : STATISTICS_CONNECTORS.filter((item) => item.system === tab);
+      ? mergedConnectors
+      : mergedConnectors.filter((item) => item.system === tab);
     const needle = query.trim().toLowerCase();
     if (!needle) return scoped;
     return scoped.filter((item) =>
       [item.provider, item.coverage, item.parameters, item.accessNote ?? ""]
         .some((field) => field.toLowerCase().includes(needle)));
-  }, [tab, query]);
+  }, [mergedConnectors, tab, query]);
 
   return (
     <section className="connectorCatalogue">
+      <div className="connectorLiveBar">
+        <span>
+          {livePayload
+            ? `Live probe: ${livePayload.summary.live} live · ${livePayload.summary.unavailable} unavailable · ${livePayload.summary.notConnected} not connected`
+            : loadingLive
+              ? "Checking live open API connectors…"
+              : "Live status pending"}
+        </span>
+        <button type="button" onClick={() => void loadLive()} disabled={loadingLive}>
+          {loadingLive ? "Refreshing…" : "Refresh live data"}
+        </button>
+      </div>
       <div className="connectorTabs" role="tablist" aria-label="Connector catalogue views">
         {TABS.map((item) => (
           <button
@@ -184,7 +263,7 @@ export default function StatisticsCatalogue() {
       </div>
       <div id="connector-panel" role="tabpanel" aria-labelledby={`connector-tab-${tab}`}>
         {tab === "QUALITY" ? (
-          <QualityPanel />
+          <QualityPanel items={mergedConnectors} />
         ) : (
           <>
             {TAB_NOTES[tab] && <p className="connectorNote">{TAB_NOTES[tab]}</p>}

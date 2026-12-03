@@ -2875,7 +2875,38 @@ button:focus-visible {
 .connectorStatusVERIFIED { border-color: #39b98a; color: #39b98a; }
 .connectorStatusUNVERIFIED,
 .connectorStatusSIMULATED { border-color: var(--warning); color: var(--warning); }
+.connectorStatusUNAVAILABLE,
 .connectorStatusDISPUTED { border-color: #ff7a7a; color: #ff7a7a; }
+
+.connectorLiveBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  background: rgba(3, 12, 23, 0.7);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.connectorLiveBar button {
+  padding: 6px 12px;
+  border: 1px solid rgba(67, 206, 255, 0.4);
+  border-radius: 4px;
+  background: rgba(67, 206, 255, 0.1);
+  color: #43ceff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.connectorLiveBar button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
 
 .connectorEmpty {
   color: var(--muted);

@@ -87,3 +87,51 @@ test("catalogue renders all sources with tabs and no fabricated status", () => {
   assert.match(markup, /ADAPTER READY/);
   assert.doesNotMatch(markup, />VERIFIED</);
 });
+
+test("live connector probe validates open API observations and marks failures unavailable", async () => {
+  const { fetchLiveConnectors } = await import("../lib/connectors/live");
+  const mockFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.includes("api.worldbank.org")) {
+      return new Response(JSON.stringify([{}, [{ value: 8142056446, date: "2024", countryiso3code: "WLD" }]]), { status: 200 });
+    }
+    if (url.includes("api.uis.unesco.org")) {
+      return new Response(JSON.stringify({ records: [{ indicatorId: "ROFST.1.CP", geoUnit: "USA", year: 2022, value: 0.91 }] }), { status: 200 });
+    }
+    if (url.includes("ghoapi.azureedge.net")) {
+      return new Response(JSON.stringify({ value: [{ Id: 1, IndicatorCode: "WHOSIS_000001", SpatialDim: "GLOBAL", TimeDim: 2021, NumericValue: 71.4 }] }), { status: 200 });
+    }
+    if (url.includes("ourworldindata.org")) {
+      return new Response("entity,code,year,total_energy_supply_twh\nWorld,OWID_WRL,2024,183000\n", { status: 200 });
+    }
+    if (url.includes("api.openalex.org")) {
+      return new Response(JSON.stringify({ meta: { count: 265000000 } }), { status: 200 });
+    }
+    if (url.includes("eutils.ncbi.nlm.nih.gov")) {
+      return new Response(JSON.stringify({ esearchresult: { count: "9874694" } }), { status: 200 });
+    }
+    if (url.includes("eonet.gsfc.nasa.gov")) {
+      return new Response(JSON.stringify({ events: [{ id: "EONET_1" }, { id: "EONET_2" }] }), { status: 200 });
+    }
+    return new Response("Upstream timeout", { status: 504 });
+  };
+
+  const payload = await fetchLiveConnectors(mockFetch);
+  assert.equal(payload.summary.total, STATISTICS_CONNECTORS.length);
+  assert.equal(payload.summary.live, 8);
+  assert.equal(payload.summary.unavailable, 1);
+  assert.equal(payload.summary.notConnected, 30);
+
+  const wb = payload.connectors.find((item) => item.id === "M-WB")!;
+  assert.equal(wb.status, "LIVE");
+  assert.equal(wb.integration, "LIVE_API");
+  assert.equal(wb.record?.observation.value, 8142056446);
+
+  const epmc = payload.connectors.find((item) => item.id === "M-EPMC")!;
+  assert.equal(epmc.status, "UNAVAILABLE");
+  assert.equal(epmc.record, null);
+
+  const iea = payload.connectors.find((item) => item.id === "K-IEA")!;
+  assert.equal(iea.status, null);
+  assert.equal(iea.integration, "NOT_CONNECTED");
+});
