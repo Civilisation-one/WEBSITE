@@ -100,8 +100,13 @@ export async function retrieveConnectorObservation(
       iso3 + "%27%20and%20TimeDim%20eq%20" + year;
     const payload = await readJson<{ value?: Array<Record<string, unknown>> }>(fetchImpl, url);
     const rows = Array.isArray(payload.value) ? payload.value : [];
-    const row = rows.find((item) => item.NumericValue !== null && item.NumericValue !== undefined);
-    if (!row) throw new ConnectorDataError("WHO returned no matching observation for the requested country/year.");
+    if (rows.length !== 1) {
+      throw new ConnectorDataError("WHO response is missing or ambiguous for the requested country/year; disaggregation must be resolved explicitly.");
+    }
+    const row = rows[0];
+    if (row.NumericValue === null || row.NumericValue === undefined) {
+      throw new ConnectorDataError("WHO returned no numeric observation for the requested country/year.");
+    }
     return {
       connectorId, provider: "WHO Global Health Observatory", dataset: "Global Health Observatory",
       sourceUrl: url, sourceRecordId: "WHOSIS_000001:" + iso3 + ":" + year,
