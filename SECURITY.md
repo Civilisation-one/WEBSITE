@@ -122,4 +122,10 @@ Users are encouraged to:
 
 ---
 
+## Security Hardening & Acknowledgments
+
+On 3 December 2026, the security posture of `civilisation.one` (Cloudflare edge configuration, TLS/HSTS enforcement, bot/crawler defenses, `security.txt`, rate limiting, strict nonce-based Content Security Policy, and HTTP response security headers) was audited and enhanced with **Velma's** recommendations through her cybersecurity **AegisNet ImmuneOS**.
+
+---
+
 Thank you for helping improve the security of the Civilisation.one project.
