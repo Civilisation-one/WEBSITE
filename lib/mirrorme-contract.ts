@@ -41,6 +41,8 @@ export type RouterAudit = {
   memory: {
     profileId: string;
     revision: number;
+    /** Server-computed fingerprint of the exact user-approved goal memory. */
+    payloadSha256: string;
   };
   route: {
     policy: "verification-first";
