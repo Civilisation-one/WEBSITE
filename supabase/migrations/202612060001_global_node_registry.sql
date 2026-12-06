@@ -282,11 +282,11 @@ $$;
 
 create or replace function public.registry_reject_registry_delete()
 returns trigger language plpgsql set search_path = ''
-as $
+as $$
 begin
   raise exception 'registry identities are retired, not deleted';
 end;
-$;
+$$;
 
 drop trigger if exists registry_countries_no_delete on public.registry_countries;
 create trigger registry_countries_no_delete
