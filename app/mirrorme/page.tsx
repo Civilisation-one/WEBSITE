@@ -18,8 +18,12 @@ export default function MirrorMePage() {
             <p className="eyebrow">04 · Personal AI workspace</p>
             <h1>MirrorME</h1>
             <p>
-              Session → consented onboarding → stored goal memory → bounded
-              router request → auditable response.
+              Session → you write and review your goal → your approval → goal
+              memory → bounded router request → auditable response.
+            </p>
+            <p>
+              Browser-local prototype. AI responses are advisory and never
+              change your goal memory; only your own approved edits do.
             </p>
           </header>
           <MirrorMeWorkspace />
@@ -27,7 +31,7 @@ export default function MirrorMePage() {
       </main>
       <footer className="siteFooter">
         <span>© 2026 Civilisation.One</span>
-        <span>Consent-based memory · Advisory only · Auditable responses</span>
+        <span>Human-approved memory · Advisory only · Auditable responses</span>
       </footer>
     </div>
   );

@@ -163,7 +163,7 @@ export default function MirrorMeWorkspace() {
     }
 
     if (!consent) {
-      setError("Consent is required before this browser stores goal memory.");
+      setError("Your approval is required before this browser stores goal memory.");
       return;
     }
 
@@ -420,8 +420,9 @@ export default function MirrorMeWorkspace() {
               onChange={(event) => setConsent(event.target.checked)}
             />
             <span>
-              I consent to storing these fields and the local audit ledger in
-              this browser. I understand this is not encrypted account storage.
+              I have reviewed these exact fields and approve storing them, with
+              the local audit ledger, in this browser. Any later change needs my
+              approval again. I understand this is not encrypted account storage.
             </span>
           </label>
           {error && <p className={`${styles.error} ${styles.wideField}`}>{error}</p>}
@@ -431,7 +432,7 @@ export default function MirrorMeWorkspace() {
                 Cancel
               </button>
             )}
-            <button type="submit">{memory ? "Save new revision" : "Consent and store goal"}</button>
+            <button type="submit">{memory ? "Approve new revision" : "Approve and store goal"}</button>
           </div>
         </form>
       </section>
@@ -443,7 +444,7 @@ export default function MirrorMeWorkspace() {
       <ol className={styles.progress} aria-label="Prototype flow status">
         <li className={styles.done}><b>01</b><span>Session</span><small>Active in tab</small></li>
         <li className={styles.done}><b>02</b><span>Onboarding</span><small>Consented</small></li>
-        <li className={styles.done}><b>03</b><span>Memory</span><small>Revision {memory.revision}</small></li>
+        <li className={styles.done}><b>03</b><span>Memory</span><small>Approved · rev {memory.revision}</small></li>
         <li className={latestAudit ? styles.done : styles.current}><b>04</b><span>Router</span><small>{latestAudit ? "Complete" : "Ready"}</small></li>
         <li className={latestAudit ? styles.current : undefined}><b>05</b><span>Audit</span><small>{latestAudit ? "Inspectable" : "Awaiting request"}</small></li>
       </ol>
@@ -478,6 +479,9 @@ export default function MirrorMeWorkspace() {
                       <div><dt>Audit ID</dt><dd>{shortValue(message.audit.auditId)}</dd></div>
                       <div><dt>Request hash</dt><dd>{shortValue(message.audit.requestHash)}</dd></div>
                       <div><dt>Memory reference</dt><dd>rev {message.audit.memory.revision}</dd></div>
+                      {message.audit.memory.payloadSha256 && (
+                        <div><dt>Memory fingerprint</dt><dd title={message.audit.memory.payloadSha256}>{shortValue(message.audit.memory.payloadSha256.replace(/^sha256:/, ""))}</dd></div>
+                      )}
                       <div><dt>Route</dt><dd>{message.audit.route.selectedRoles.join(" → ")}</dd></div>
                       <div><dt>Provider</dt><dd>{message.audit.route.providerMode} · {message.audit.route.model}</dd></div>
                       <div><dt>Verification</dt><dd>{message.audit.validation.verification}</dd></div>
@@ -541,7 +545,7 @@ export default function MirrorMeWorkspace() {
         <aside className={styles.sidePanel}>
           <section>
             <header className={styles.sideHeader}>
-              <div><p className={styles.sectionLabel}>Consented memory</p><h2>{memory.name}</h2></div>
+              <div><p className={styles.sectionLabel}>Approved memory</p><h2>{memory.name}</h2></div>
               <button type="button" onClick={beginMemoryEdit}>Edit</button>
             </header>
             <dl className={styles.memoryList}>

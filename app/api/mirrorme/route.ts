@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import type { ProviderId } from "@/lib/mirrorme-provider-key";
+import { mirrorMeMemoryPayloadSha256 } from "@/lib/mirrorme-memory-hash";
 import { verifyAccessToken } from "@/lib/supabase-auth";
 import { consumeMirrorMeRateLimit } from "@/lib/mirrorme-request-security";
 import { orchestrateMirrorMe, OrchestrationError } from "@/lib/mirrorme-orchestrator";
@@ -485,7 +486,11 @@ export async function POST(request: NextRequest) {
         status: "COMPLETED",
         requestHash: sha256(JSON.stringify(validated.data)),
         sessionHash: sha256(authenticatedUserId ?? validated.data.session.sessionId),
-        memory: { profileId: validated.data.memory.profileId, revision: validated.data.memory.revision },
+        memory: {
+          profileId: validated.data.memory.profileId,
+          revision: validated.data.memory.revision,
+          payloadSha256: mirrorMeMemoryPayloadSha256(validated.data.memory),
+        },
         route: {
           policy: "verification-first",
           orchestrationMode: "five-stage-multi-model",
@@ -595,6 +600,7 @@ export async function POST(request: NextRequest) {
     memory: {
       profileId: validated.data.memory.profileId,
       revision: validated.data.memory.revision,
+      payloadSha256: mirrorMeMemoryPayloadSha256(validated.data.memory),
     },
     route: {
       policy: "verification-first",
