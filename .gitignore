@@ -11,3 +11,9 @@ npm-debug.log*
 cloudflare-env.d.ts
 .dev.vars*
 !.dev.vars.example
+
+# Obsidian per-user vault state
+.obsidian/
+
+# MirrorME DB test evidence
+memory_commit_guard_results.tsv
