@@ -168,6 +168,10 @@ as $$
 declare
   cycle_found boolean;
 begin
+  -- Serialize hierarchy mutations so concurrent parent changes cannot form a cycle.
+  perform pg_catalog.pg_advisory_xact_lock(
+    pg_catalog.hashtextextended('registry-node-hierarchy', 0)
+  );
   if new.parent_node_id is null then return new; end if;
 
   with recursive ancestors(id, parent_node_id, path) as (
@@ -276,6 +280,24 @@ begin
 end;
 $$;
 
+create or replace function public.registry_reject_registry_delete()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  raise exception 'registry identities are retired, not deleted';
+end;
+$;
+
+drop trigger if exists registry_countries_no_delete on public.registry_countries;
+create trigger registry_countries_no_delete
+before delete on public.registry_countries
+for each row execute function public.registry_reject_registry_delete();
+
+drop trigger if exists registry_nodes_no_delete on public.registry_nodes;
+create trigger registry_nodes_no_delete
+before delete on public.registry_nodes
+for each row execute function public.registry_reject_registry_delete();
+
 drop trigger if exists registry_audit_no_update_delete on public.registry_audit_events;
 create trigger registry_audit_no_update_delete
 before update or delete on public.registry_audit_events
@@ -308,6 +330,11 @@ grant all on public.registry_sources, public.registry_countries, public.registry
   public.registry_node_telemetry, public.registry_audit_events
   to service_role;
 grant usage, select on sequence public.registry_audit_events_id_seq to service_role;
+-- Even the trusted API role cannot rewrite historical telemetry or audit events.
+revoke update, delete, truncate on public.registry_node_telemetry,
+  public.registry_audit_events from service_role;
+grant select on public.registry_audit_events to service_role;
+grant insert on public.registry_node_telemetry to service_role;
 
 create policy registry_countries_public_read
   on public.registry_countries for select to anon, authenticated
