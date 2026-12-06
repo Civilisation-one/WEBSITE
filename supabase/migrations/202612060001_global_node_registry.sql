@@ -32,12 +32,8 @@ create table if not exists public.registry_countries (
   region text check (region is null or length(region) <= 100),
   subregion text check (subregion is null or length(subregion) <= 120),
   capital_name text check (capital_name is null or length(capital_name) <= 160),
-  capital_latitude double precision check (
-    capital_latitude is null or capital_latitude between -90 and 90
-  ),
-  capital_longitude double precision check (
-    capital_longitude is null or capital_longitude between -180 and 180
-  ),
+  capital_latitude double precision check (capital_latitude is null or capital_latitude between -90 and 90),
+  capital_longitude double precision check (capital_longitude is null or capital_longitude between -180 and 180),
   classification text not null default 'COUNTRY'
     check (classification in ('COUNTRY','TERRITORY','DISPUTED','OTHER')),
   source_id uuid references public.registry_sources(id) on delete restrict,
@@ -50,8 +46,7 @@ create table if not exists public.registry_countries (
 
 create table if not exists public.registry_nodes (
   id uuid primary key default gen_random_uuid(),
-  node_code text not null unique
-    check (node_code ~ '^C1-[A-Z0-9][A-Z0-9-]{2,62}$'),
+  node_code text not null unique check (node_code ~ '^C1-[A-Z0-9][A-Z0-9-]{2,62}$'),
   node_type text not null check (node_type in (
     'CAPITAL','MEMBER','INSTITUTION','RESEARCH','INFRASTRUCTURE',
     'OBSERVER','GOVERNANCE','CENTRE'
@@ -67,12 +62,8 @@ create table if not exists public.registry_nodes (
     check (verification_status in ('UNVERIFIED','PENDING_REVIEW','VERIFIED','REJECTED','EXPIRED','REVOKED')),
   visibility text not null default 'PRIVATE'
     check (visibility in ('PUBLIC','MEMBERS','PRIVATE')),
-  public_latitude double precision check (
-    public_latitude is null or public_latitude between -90 and 90
-  ),
-  public_longitude double precision check (
-    public_longitude is null or public_longitude between -180 and 180
-  ),
+  public_latitude double precision check (public_latitude is null or public_latitude between -90 and 90),
+  public_longitude double precision check (public_longitude is null or public_longitude between -180 and 180),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   check ((public_latitude is null) = (public_longitude is null)),
@@ -97,8 +88,9 @@ create table if not exists public.registry_node_attestations (
   node_id uuid not null references public.registry_nodes(id) on delete restrict,
   attestation_type text not null
     check (attestation_type in ('IDENTITY','OWNERSHIP','INSTITUTIONAL','KEY_CONTROL','INFRASTRUCTURE')),
-  public_key_fingerprint text
-    check (public_key_fingerprint is null or public_key_fingerprint ~ '^[a-f0-9]{32,128}$'),
+  public_key_fingerprint text check (
+    public_key_fingerprint is null or public_key_fingerprint ~ '^[a-f0-9]{32,128}$'
+  ),
   issuer_user_id uuid references auth.users(id) on delete set null,
   source_id uuid references public.registry_sources(id) on delete restrict,
   evidence_sha256 text check (evidence_sha256 is null or evidence_sha256 ~ '^[a-f0-9]{64}$'),
@@ -134,7 +126,7 @@ create table if not exists public.registry_audit_events (
   previous_hash text,
   event_hash text not null check (event_hash ~ '^[a-f0-9]{64}$'),
   event_payload jsonb not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null
 );
 
 create index if not exists registry_nodes_country_status_idx
@@ -148,12 +140,10 @@ create index if not exists registry_telemetry_node_observed_idx
 create index if not exists registry_attestations_node_status_idx
   on public.registry_node_attestations(node_id, status, issued_at desc);
 create index if not exists registry_audit_entity_idx
-  on public.registry_audit_events(entity_type, entity_id, created_at desc);
+  on public.registry_audit_events(entity_type, entity_id, id desc);
 
 create or replace function public.registry_set_updated_at()
-returns trigger
-language plpgsql
-set search_path = ''
+returns trigger language plpgsql set search_path = ''
 as $$
 begin
   new.updated_at := now();
@@ -171,28 +161,24 @@ create trigger registry_nodes_set_updated_at
 before update on public.registry_nodes
 for each row execute function public.registry_set_updated_at();
 
--- Prevent parent cycles, including cycles introduced by later updates.
+-- Detect cycles without recursing indefinitely through malformed existing data.
 create or replace function public.registry_prevent_node_cycle()
-returns trigger
-language plpgsql
-set search_path = ''
+returns trigger language plpgsql set search_path = ''
 as $$
 declare
   cycle_found boolean;
 begin
-  if new.parent_node_id is null then
-    return new;
-  end if;
+  if new.parent_node_id is null then return new; end if;
 
-  with recursive ancestors(id, parent_node_id) as (
-    select n.id, n.parent_node_id
+  with recursive ancestors(id, parent_node_id, path) as (
+    select n.id, n.parent_node_id, array[n.id]
       from public.registry_nodes n
      where n.id = new.parent_node_id
     union all
-    select p.id, p.parent_node_id
+    select p.id, p.parent_node_id, a.path || p.id
       from public.registry_nodes p
       join ancestors a on p.id = a.parent_node_id
-     where p.id <> new.id
+     where not (p.id = any(a.path))
   )
   select exists(select 1 from ancestors where id = new.id) into cycle_found;
 
@@ -208,13 +194,10 @@ create trigger registry_nodes_prevent_cycle
 before insert or update of parent_node_id on public.registry_nodes
 for each row execute function public.registry_prevent_node_cycle();
 
--- Append-only hash-linked audit events per entity. This is tamper-evident
--- within the database privilege boundary, not an external immutable ledger.
+-- The timestamp included in the digest is also stored in created_at, allowing
+-- an independent verifier to recompute each event hash.
 create or replace function public.registry_record_audit_event()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
+returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare
   entity_uuid uuid;
@@ -224,12 +207,18 @@ declare
   prior_hash text;
   next_hash text;
   actor uuid;
+  event_time timestamptz;
 begin
   entity_uuid := (to_jsonb(new)->>'id')::uuid;
   entity_kind := tg_argv[0];
   event_action := tg_op;
   payload := to_jsonb(new);
   actor := auth.uid();
+  event_time := coalesce(
+    (payload->>'updated_at')::timestamptz,
+    (payload->>'created_at')::timestamptz,
+    pg_catalog.clock_timestamp()
+  );
 
   perform pg_catalog.pg_advisory_xact_lock(
     pg_catalog.hashtextextended(entity_kind || ':' || entity_uuid::text, 0)
@@ -249,7 +238,7 @@ begin
         entity_uuid::text || chr(10) ||
         event_action || chr(10) ||
         payload::text || chr(10) ||
-        pg_catalog.clock_timestamp()::text,
+        event_time::text,
         'UTF8'
       ),
       'sha256'
@@ -258,9 +247,11 @@ begin
   );
 
   insert into public.registry_audit_events (
-    entity_type, entity_id, actor_id, action, previous_hash, event_hash, event_payload
+    entity_type, entity_id, actor_id, action, previous_hash,
+    event_hash, event_payload, created_at
   ) values (
-    entity_kind, entity_uuid, actor, event_action, prior_hash, next_hash, payload
+    entity_kind, entity_uuid, actor, event_action, prior_hash,
+    next_hash, payload, event_time
   );
 
   return new;
@@ -278,9 +269,7 @@ after insert or update on public.registry_nodes
 for each row execute function public.registry_record_audit_event('NODE');
 
 create or replace function public.registry_reject_audit_mutation()
-returns trigger
-language plpgsql
-set search_path = ''
+returns trigger language plpgsql set search_path = ''
 as $$
 begin
   raise exception 'registry audit events are append-only';
@@ -292,6 +281,11 @@ create trigger registry_audit_no_update_delete
 before update or delete on public.registry_audit_events
 for each row execute function public.registry_reject_audit_mutation();
 
+drop trigger if exists registry_telemetry_no_update_delete on public.registry_node_telemetry;
+create trigger registry_telemetry_no_update_delete
+before update or delete on public.registry_node_telemetry
+for each row execute function public.registry_reject_audit_mutation();
+
 alter table public.registry_sources enable row level security;
 alter table public.registry_countries enable row level security;
 alter table public.registry_nodes enable row level security;
@@ -300,43 +294,35 @@ alter table public.registry_node_attestations enable row level security;
 alter table public.registry_node_telemetry enable row level security;
 alter table public.registry_audit_events enable row level security;
 
--- Explicitly deny client-side mutations. Trusted server-side services use
--- service_role after application-level authorization and validation.
 revoke all on public.registry_sources, public.registry_countries, public.registry_nodes,
   public.registry_node_capabilities, public.registry_node_attestations,
   public.registry_node_telemetry, public.registry_audit_events
   from anon, authenticated;
 
-grant select on public.registry_countries to anon, authenticated;
-grant select on public.registry_nodes to anon, authenticated;
-grant select on public.registry_node_capabilities to anon, authenticated;
-grant select on public.registry_node_telemetry to anon, authenticated;
+grant select on public.registry_countries, public.registry_nodes,
+  public.registry_node_capabilities, public.registry_node_telemetry
+  to anon, authenticated;
 
 grant all on public.registry_sources, public.registry_countries, public.registry_nodes,
   public.registry_node_capabilities, public.registry_node_attestations,
   public.registry_node_telemetry, public.registry_audit_events
   to service_role;
-
 grant usage, select on sequence public.registry_audit_events_id_seq to service_role;
 
 create policy registry_countries_public_read
-  on public.registry_countries for select
-  to anon, authenticated
+  on public.registry_countries for select to anon, authenticated
   using (true);
 
 create policy registry_nodes_public_read
-  on public.registry_nodes for select
-  to anon, authenticated
+  on public.registry_nodes for select to anon, authenticated
   using (visibility = 'PUBLIC' and lifecycle_status = 'ACTIVE');
 
 create policy registry_nodes_operator_read
-  on public.registry_nodes for select
-  to authenticated
+  on public.registry_nodes for select to authenticated
   using (operator_id = (select auth.uid()));
 
 create policy registry_capabilities_public_read
-  on public.registry_node_capabilities for select
-  to anon, authenticated
+  on public.registry_node_capabilities for select to anon, authenticated
   using (verification_status = 'VERIFIED' and exists (
     select 1 from public.registry_nodes n
      where n.id = node_id
@@ -345,8 +331,7 @@ create policy registry_capabilities_public_read
   ));
 
 create policy registry_telemetry_public_read
-  on public.registry_node_telemetry for select
-  to anon, authenticated
+  on public.registry_node_telemetry for select to anon, authenticated
   using (quality_status in ('LIVE','STALE') and exists (
     select 1 from public.registry_nodes n
      where n.id = node_id
