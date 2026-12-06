@@ -1,0 +1,68 @@
+name: MirrorME database
+
+on:
+  pull_request:
+    paths:
+      - "mirrorme/database/**"
+      - ".github/workflows/mirrorme-database-ci.yml"
+  push:
+    branches:
+      - main
+      - mirrorme-beta
+    paths:
+      - "mirrorme/database/**"
+      - ".github/workflows/mirrorme-database-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirrorme-database-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-suite:
+    name: Memory commit guard (PostgreSQL ${{ matrix.postgres }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["15", "16"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}
+        env:
+          # Disposable CI database only. The suite creates and drops
+          # its own passwordless test logins.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGSUPERUSER: postgres
+      RESULTS_TSV: ${{ github.workspace }}/memory_commit_guard_results.tsv
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Ensure psql client
+        run: command -v psql || (sudo apt-get update -q && sudo apt-get install -y -q postgresql-client)
+
+      - name: Run memory commit guard security suite
+        run: bash mirrorme/database/tests/run_memory_commit_guard_tests.sh
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mirrorme-db-evidence-pg${{ matrix.postgres }}
+          path: memory_commit_guard_results.tsv
+          if-no-files-found: warn
