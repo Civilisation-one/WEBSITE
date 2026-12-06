@@ -242,7 +242,7 @@ begin
         entity_uuid::text || chr(10) ||
         event_action || chr(10) ||
         payload::text || chr(10) ||
-        event_time::text,
+        pg_catalog.to_char(event_time at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
         'UTF8'
       ),
       'sha256'
