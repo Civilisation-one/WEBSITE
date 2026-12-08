@@ -15,6 +15,7 @@ import {
   validateCreateNodeInput,
   validateTelemetryInput,
 } from "../lib/registry/validation";
+import { resolveRegistryRole } from "../app/api/v1/_auth";
 import { POST as postNodes } from "../app/api/v1/nodes/route";
 import { GET as getCountry } from "../app/api/v1/countries/[iso2]/route";
 import { GET as getRegistry } from "../app/api/v1/registry/route";
@@ -169,4 +170,20 @@ test("GET /api/v1/registry publishes C1-WEB-V2-001 contract without fabricating 
   assert.equal(body.specification, "C1-WEB-V2-001");
   assert.equal(body.databaseStatus, "UNAVAILABLE");
   assert.equal(body.countryCount, null);
+});
+
+test("resolveRegistryRole reads valid server app_metadata roles and falls back safely", () => {
+  assert.equal(
+    resolveRegistryRole({ app_metadata: { registry_role: "VERIFIER" } }, "NODE_OPERATOR"),
+    "VERIFIER",
+  );
+  assert.equal(
+    resolveRegistryRole({ app_metadata: { role: "REGISTRY_ADMIN" } }, "MEMBER"),
+    "REGISTRY_ADMIN",
+  );
+  assert.equal(
+    resolveRegistryRole({ app_metadata: { registry_role: "SUPERUSER" } }, "NODE_OPERATOR"),
+    "NODE_OPERATOR",
+  );
+  assert.equal(resolveRegistryRole({}, "MEMBER"), "MEMBER");
 });

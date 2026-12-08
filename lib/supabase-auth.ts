@@ -1,6 +1,13 @@
 import { formatQid } from "@/lib/qid";
 
-export type AuthUser = { id: string; email?: string };
+export type AuthUser = {
+  id: string;
+  email?: string;
+  app_metadata?: {
+    registry_role?: string;
+    role?: string;
+  };
+};
 export type QidProfile = { qid: string; user_id: string };
 export type RefreshedSession = {
   accessToken: string;

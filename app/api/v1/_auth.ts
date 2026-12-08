@@ -1,7 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAccessToken } from "@/lib/supabase-auth";
+import { verifyAccessToken, type AuthUser } from "@/lib/supabase-auth";
 import type { RegistryActor, RegistryRole } from "@/lib/registry/types";
 import { RegistryError } from "@/lib/registry/repository";
+
+const ASSIGNABLE_ROLES: ReadonlySet<RegistryRole> = new Set([
+  "MEMBER",
+  "NODE_OPERATOR",
+  "VERIFIER",
+  "REGISTRY_ADMIN",
+]);
+
+/**
+ * Resolves the actor's registry role from server-controlled Supabase `app_metadata`.
+ * Never trusts client-writable `user_metadata` or escalates via route defaults.
+ */
+export function resolveRegistryRole(
+  user: Pick<AuthUser, "app_metadata">,
+  defaultRole: "MEMBER" | "NODE_OPERATOR" = "MEMBER",
+): RegistryRole {
+  const rawRole = user.app_metadata?.registry_role ?? user.app_metadata?.role;
+  if (typeof rawRole === "string" && ASSIGNABLE_ROLES.has(rawRole as RegistryRole)) {
+    return rawRole as RegistryRole;
+  }
+  return defaultRole;
+}
 
 export function extractAccessToken(request: NextRequest): string | null {
   const cookieToken = request.cookies.get("cv1_access_token")?.value?.trim();
@@ -17,7 +39,7 @@ export function extractAccessToken(request: NextRequest): string | null {
 
 export async function requireAuthenticatedActor(
   request: NextRequest,
-  role: RegistryRole = "MEMBER",
+  defaultRole: "MEMBER" | "NODE_OPERATOR" = "MEMBER",
 ): Promise<RegistryActor | NextResponse> {
   const token = extractAccessToken(request);
   if (!token) {
@@ -31,7 +53,7 @@ export async function requireAuthenticatedActor(
     const user = await verifyAccessToken(token);
     return {
       userId: user.id,
-      role,
+      role: resolveRegistryRole(user, defaultRole),
       isModelActor: false,
     };
   } catch {
