@@ -3,23 +3,33 @@ import {
   type ModelRoute,
   type OrchestrationStage,
 } from "./mirrorme-orchestration-contract.v1";
-import { createHttpModelAdapter, type HttpAdapterConfig, type HttpProviderId } from "./mirrorme-provider-adapters";
 import type { AdapterResolver } from "./mirrorme-orchestrator";
+import {
+  createRouterModelAdapter,
+  ROUTER_MODEL_HINTS,
+  routerConfig,
+  type DataClass,
+  type RouterConfig,
+} from "./mkone-router";
 
-type RoutedProvider = Exclude<HttpProviderId, "compatible">;
-const providers: readonly RoutedProvider[] = ["openai", "anthropic", "gemini", "xai", "deepseek", "ollama"];
-
-const defaults: Record<RoutedProvider, { model: string; keyEnv?: string; modelEnv?: string }> = {
-  openai: { model: "gpt-5-mini", keyEnv: "OPENAI_API_KEY", modelEnv: "OPENAI_MODEL" },
-  anthropic: { model: "claude-haiku-4-5", keyEnv: "ANTHROPIC_API_KEY", modelEnv: "ANTHROPIC_MODEL" },
-  gemini: { model: "gemini-2.5-flash", keyEnv: "GEMINI_API_KEY", modelEnv: "GEMINI_MODEL" },
-  xai: { model: "grok-4.3", keyEnv: "XAI_API_KEY", modelEnv: "XAI_MODEL" },
-  deepseek: { model: "deepseek-chat", keyEnv: "DEEPSEEK_API_KEY", modelEnv: "DEEPSEEK_MODEL" },
-  ollama: { model: "llama3.2:3b", modelEnv: "OLLAMA_MODEL" },
-};
+/** Provider names a stage route may use. Each maps to a router hint, never to a provider endpoint. */
+const providers = ["openai", "anthropic", "gemini", "xai", "deepseek", "ollama"] as const;
+type RoutedProvider = (typeof providers)[number];
+const dataClasses: readonly DataClass[] = ["public", "internal", "personal", "restricted"];
 
 function envName(stage: OrchestrationStage, suffix: "PROVIDER" | "MODEL") {
   return `MIRRORME_${stage.toUpperCase().replace(/-/g, "_")}_${suffix}`;
+}
+
+/**
+ * MirrorME requests can carry member goal memory, so they are sent as "personal" unless an
+ * administrator sets MIRRORME_DATA_CLASSIFICATION. Under the router's current registry only
+ * local models accept "personal"; sending MirrorME to cloud models is a registry/policy
+ * decision for the owner, not something this site decides.
+ */
+export function mirrorMeDataClassification(env: Record<string, string | undefined> = process.env): DataClass {
+  const value = env.MIRRORME_DATA_CLASSIFICATION?.trim().toLowerCase() as DataClass | undefined;
+  return value && dataClasses.includes(value) ? value : "personal";
 }
 
 export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRoute> {
@@ -32,10 +42,8 @@ export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRo
     }
     const provider = (configuredProvider || defaultProvider) as RoutedProvider;
     if (!providers.includes(provider)) throw new Error("MirrorME orchestration provider configuration is invalid.");
-    const providerDefaults = defaults[provider];
-    const model = process.env[envName(stage, "MODEL")]?.trim() ||
-      process.env[providerDefaults.modelEnv ?? ""]?.trim() ||
-      providerDefaults.model;
+    // A stage model is a router registry id such as "anthropic/claude-sonnet-5-5".
+    const model = process.env[envName(stage, "MODEL")]?.trim() || ROUTER_MODEL_HINTS[provider];
     if (!model || model.length > 200) throw new Error("MirrorME orchestration model configuration is invalid.");
     routes[stage] = { provider, model };
   }
@@ -46,29 +54,32 @@ export function resolveMirrorMeStageRoutes(): Record<OrchestrationStage, ModelRo
   return routes;
 }
 
-export function createMirrorMeServerAdapterResolver(): AdapterResolver {
-  const adapters = new Map<string, ReturnType<typeof createHttpModelAdapter>>();
+/**
+ * Every stage adapter calls the MKONE router (ADR-001). Routes are hints: the router's policy
+ * decides which model runs, and its receipt records the decision.
+ */
+export function createMirrorMeServerAdapterResolver(
+  options: { config?: RouterConfig | null; fetchImpl?: typeof fetch; actorId?: string; traceId?: string } = {},
+): AdapterResolver {
+  const config = options.config === undefined ? routerConfig() : options.config;
+  const dataClassification = mirrorMeDataClassification();
+  const adapters = new Map<string, ReturnType<typeof createRouterModelAdapter>>();
   return (providerName, model) => {
-    if (!providers.includes(providerName as RoutedProvider)) return undefined;
-    const provider = providerName as RoutedProvider;
-    const providerDefaults = defaults[provider];
-    const apiKey = providerDefaults.keyEnv ? process.env[providerDefaults.keyEnv]?.trim() : undefined;
-    if (providerDefaults.keyEnv && !apiKey) return undefined;
-    const cacheKey = `${provider}:${model}`;
+    if (!config || !providers.includes(providerName as RoutedProvider)) return undefined;
+    const cacheKey = `${providerName}:${model}`;
     const existing = adapters.get(cacheKey);
     if (existing) return existing;
-    const config: HttpAdapterConfig = {
-      provider,
+    const adapter = createRouterModelAdapter({
+      provider: providerName,
       model,
-      ...(apiKey ? { apiKey } : {}),
-      ...(provider === "ollama" ? { baseUrl: process.env.OLLAMA_BASE_URL?.trim() } : {}),
-    };
-    try {
-      const adapter = createHttpModelAdapter(config);
-      adapters.set(cacheKey, adapter);
-      return adapter;
-    } catch {
-      return undefined;
-    }
+      purposePrefix: "mirrorme.orchestration",
+      dataClassification,
+      actorId: options.actorId ?? "website:mirrorme",
+      traceId: options.traceId,
+      config,
+      fetchImpl: options.fetchImpl,
+    });
+    adapters.set(cacheKey, adapter);
+    return adapter;
   };
 }

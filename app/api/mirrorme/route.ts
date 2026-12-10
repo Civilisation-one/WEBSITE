@@ -5,7 +5,8 @@ import { mirrorMeMemoryPayloadSha256 } from "@/lib/mirrorme-memory-hash";
 import { verifyAccessToken } from "@/lib/supabase-auth";
 import { consumeMirrorMeRateLimit } from "@/lib/mirrorme-request-security";
 import { orchestrateMirrorMe, OrchestrationError } from "@/lib/mirrorme-orchestrator";
-import { createMirrorMeServerAdapterResolver, resolveMirrorMeStageRoutes } from "@/lib/mirrorme-server-orchestration";
+import { createMirrorMeServerAdapterResolver, mirrorMeDataClassification, resolveMirrorMeStageRoutes } from "@/lib/mirrorme-server-orchestration";
+import { MkoneRouterError, ROUTER_MODEL_HINTS, routeViaMkone, routerConfig } from "@/lib/mkone-router";
 import { findWebsiteSources, type WebsiteSource } from "@/lib/mirrorme-website-sources";
 import type {
   MirrorMeMemory,
@@ -33,20 +34,8 @@ type ProviderResult = {
   providerMode: RouterAudit["route"]["providerMode"];
   model: string;
   verification: RouterAudit["validation"]["verification"];
+  routerReceiptRef?: string;
 };
-
-class ProviderRequestError extends Error {
-  constructor(public code: string, public httpStatus: number) { super(code); }
-}
-
-function checkProviderResponse(response: Response) {
-  if (response.ok) return;
-  const status = response.status;
-  if (status === 401 || status === 403) throw new ProviderRequestError("PROVIDER_AUTH_FAILED", 502);
-  if (status === 404 || status === 400) throw new ProviderRequestError("PROVIDER_MODEL_OR_REQUEST_INVALID", 502);
-  if (status === 429) throw new ProviderRequestError("PROVIDER_RATE_LIMITED", 503);
-  throw new ProviderRequestError("PROVIDER_UNAVAILABLE", 502);
-}
 
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 4_000;
@@ -160,8 +149,8 @@ function selectRoles(request: ValidatedRequest) {
 function localRulesResponse(request: ValidatedRequest, sources: WebsiteSource[], afterProviderError = false): ProviderResult {
   const { memory } = request;
   const prefix = afterProviderError
-    ? "The configured model provider was unavailable, so this is a deterministic local fallback."
-    : "No external model is configured, so this is a deterministic local prototype response.";
+    ? "The MKONE router was unavailable, so this is a deterministic local fallback."
+    : "The MKONE router is not configured, so this is a deterministic local prototype response.";
   const obstacle = memory.obstacle.replace(/[.!?]+$/, "");
 
   return {
@@ -194,144 +183,58 @@ function providerInstructions(request: ValidatedRequest, roles: string[], source
   return instructions;
 }
 
-async function openAiResponse(
+/**
+ * ADR-001: the only model path. The selected provider name is passed to the MKONE router as a
+ * hint; the router's policy chooses the model and its receipt records what ran.
+ */
+async function routerResponse(
+  selected: ProviderId,
   request: ValidatedRequest,
   roles: string[],
   sources: WebsiteSource[],
-  apiKey: string,
+  actorId: string,
 ): Promise<ProviderResult> {
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-5-mini";
-  const instructions = providerInstructions(request, roles, sources);
-
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      authorization: `Bearer ${apiKey}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      instructions,
-      input: request.messages.map((message) => ({
-        role: message.role,
-        content: message.content,
-      })),
-    }),
-    signal: AbortSignal.timeout(30_000),
+  const transcript = request.messages
+    .map(({ role, content }) => `${role === "user" ? "MEMBER" : "ASSISTANT"}:\n${content}`)
+    .join("\n\n");
+  const result = await routeViaMkone({
+    purpose: "mirrorme.chat",
+    dataClassification: mirrorMeDataClassification(),
+    actorId,
+    developer: providerInstructions(request, roles, sources),
+    user: transcript,
+    routeHint: ROUTER_MODEL_HINTS[selected],
+    maxTokens: 1024,
+    maxDurationMs: 30_000,
+    signal: AbortSignal.timeout(35_000),
   });
-
-  checkProviderResponse(response);
-  const result = (await response.json()) as {
-    output_text?: unknown;
-    output?: Array<{ content?: Array<{ type?: string; text?: unknown }> }>;
-  };
-  const outputText =
-    typeof result.output_text === "string"
-      ? result.output_text
-      : result.output
-          ?.flatMap((item) => item.content ?? [])
-          .find((content) => content.type === "output_text" && typeof content.text === "string")
-          ?.text;
-
-  if (typeof outputText !== "string" || !outputText.trim()) {
-    throw new ProviderRequestError("PROVIDER_EMPTY_RESPONSE", 502);
-  }
-
   return {
-    message: outputText.trim(),
-    providerMode: "openai",
-    model,
+    message: result.text,
+    providerMode: "mkone-router",
+    model: result.modelId,
     verification: "not-run",
+    ...(result.receiptRef ? { routerReceiptRef: result.receiptRef } : {}),
   };
-}
-
-type ChatResult = { choices?: Array<{ message?: { content?: string } }> };
-type AnthropicResult = { content?: Array<{ type?: string; text?: string }> };
-type GeminiResult = { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
-
-async function otherProviderResponse(
-  provider: Exclude<ProviderId, "openai">,
-  request: ValidatedRequest,
-  roles: string[],
-  sources: WebsiteSource[],
-  apiKey?: string,
-): Promise<ProviderResult> {
-  const instructions = providerInstructions(request, roles, sources);
-  const messages = request.messages.map(({ role, content }) => ({ role, content }));
-  let url: string;
-  let model: string;
-  let headers: Record<string, string> = { "content-type": "application/json" };
-  let payload: unknown;
-  if (provider === "anthropic") {
-    model = process.env.ANTHROPIC_MODEL?.trim() || "claude-haiku-4-5";
-    url = "https://api.anthropic.com/v1/messages";
-    headers = { ...headers, "x-api-key": apiKey!, "anthropic-version": "2023-06-01" };
-    payload = { model, max_tokens: 1024, system: instructions, messages };
-  } else if (provider === "gemini") {
-    model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-    url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    headers["x-goog-api-key"] = apiKey!;
-    payload = {
-      systemInstruction: { parts: [{ text: instructions }] },
-      contents: messages.map(({ role, content }) => ({
-        role: role === "assistant" ? "model" : "user",
-        parts: [{ text: content }],
-      })),
-    };
-  } else if (provider === "local") {
-    model = process.env.OLLAMA_MODEL?.trim() || "llama3.2:3b";
-    const configured = process.env.OLLAMA_BASE_URL?.trim();
-    if (!configured) throw new ProviderRequestError("PROVIDER_NOT_CONFIGURED", 503);
-    let base: URL;
-    try { base = new URL(configured); }
-    catch { throw new ProviderRequestError("LOCAL_PROVIDER_URL_INVALID", 503); }
-    if (!["http:", "https:"].includes(base.protocol) || base.username || base.password ||
-      base.pathname !== "/" || base.search || base.hash) {
-      throw new ProviderRequestError("LOCAL_PROVIDER_URL_INVALID", 503);
-    }
-    url = new URL("/api/chat", base).toString();
-    payload = { model, stream: false, messages: [{ role: "system", content: instructions }, ...messages] };
-  } else {
-    model = provider === "xai"
-      ? process.env.XAI_MODEL?.trim() || "grok-4.3"
-      : process.env.DEEPSEEK_MODEL?.trim() || "deepseek-chat";
-    url = provider === "xai"
-      ? "https://api.x.ai/v1/chat/completions"
-      : "https://api.deepseek.com/chat/completions";
-    headers.authorization = `Bearer ${apiKey}`;
-    payload = { model, messages: [{ role: "system", content: instructions }, ...messages] };
-  }
-  const response = await fetch(url, {
-    method: "POST", headers, body: JSON.stringify(payload), signal: AbortSignal.timeout(30_000),
-  });
-  checkProviderResponse(response);
-  const data: unknown = await response.json();
-  const result = data as ChatResult & AnthropicResult & GeminiResult & { message?: { content?: string } };
-  const message = provider === "anthropic"
-    ? result.content?.filter((part) => part.type === "text").map((part) => part.text ?? "").join("\n")
-    : provider === "gemini"
-      ? result.candidates?.[0]?.content?.parts?.map((part) => part.text ?? "").join("\n")
-      : provider === "local"
-        ? result.message?.content
-        : result.choices?.[0]?.message?.content;
-  if (typeof message !== "string" || !message.trim()) throw new ProviderRequestError("PROVIDER_EMPTY_RESPONSE", 502);
-  return { message: message.trim(), providerMode: provider, model, verification: "not-run" };
 }
 
 export async function GET() {
+  const routerConfigured = Boolean(routerConfig());
   return NextResponse.json({
     schemaVersion: "c1.mirrorme.router.status.v1",
     status: "ready",
-    providerConfigured: Boolean(process.env.OPENAI_API_KEY?.trim()),
+    providerConfigured: routerConfigured,
+    // Every provider is reached only through the MKONE router; it decides what is eligible.
     providerConfiguredById: {
-      openai: Boolean(process.env.OPENAI_API_KEY?.trim()),
-      anthropic: Boolean(process.env.ANTHROPIC_API_KEY?.trim()),
-      gemini: Boolean(process.env.GEMINI_API_KEY?.trim()),
-      xai: Boolean(process.env.XAI_API_KEY?.trim()),
-      deepseek: Boolean(process.env.DEEPSEEK_API_KEY?.trim()),
-      local: Boolean(process.env.OLLAMA_BASE_URL?.trim()),
+      openai: routerConfigured,
+      anthropic: routerConfigured,
+      gemini: routerConfigured,
+      xai: routerConfigured,
+      deepseek: routerConfigured,
+      local: routerConfigured,
     },
-    browserSessionKeySupported: process.env.NODE_ENV !== "production" && process.env.MIRRORME_ORCHESTRATION_ENABLED !== "true",
+    routedVia: "mkone-router",
+    dataClassification: mirrorMeDataClassification(),
+    browserSessionKeySupported: false,
     supportedProviders: ["openai", "anthropic", "gemini", "xai", "deepseek", "local"],
     fallbackEnabled: process.env.MIRRORME_FALLBACK_MODE !== "disabled",
     authentication: process.env.NODE_ENV === "production" ? "supabase-access-token-cookie-required" : "supabase-cookie-or-explicit-local-prototype",
@@ -477,7 +380,9 @@ export async function POST(request: NextRequest) {
         perStageTimeoutMs: 15_000,
         maxEstimatedCostUsd: Number(process.env.MIRRORME_MAX_ESTIMATED_COST_USD ?? "2"),
         maxOutputCharacters: 12_000,
-      }, createMirrorMeServerAdapterResolver());
+      }, createMirrorMeServerAdapterResolver({
+        actorId: `website:mirrorme:${sha256(authenticatedUserId ?? validated.data.session.sessionId).slice(0, 32)}`,
+      }));
 
       const routeSummary = Object.entries(routes).map(([stage, route]) => `${stage}=${route.provider}/${route.model}`).join("; ");
       const audit: RouterAudit = {
@@ -538,56 +443,44 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unsupported provider.", code: "INVALID_PROVIDER" }, { status: 400 });
   }
   const selected = selection as ProviderId;
-  const suppliedKey = request.headers.get("x-mirrorme-provider-key")?.trim();
-  if (suppliedKey && (process.env.NODE_ENV === "production" || orchestrationEnabled)) {
-    return NextResponse.json({ error: "Browser-supplied provider keys are disabled on this route. Configure provider credentials on the server.", code: "BROWSER_PROVIDER_KEY_DISABLED" }, { status: 400, headers: { "cache-control": "no-store" } });
+  if (request.headers.get("x-mirrorme-provider-key")) {
+    // ADR-001: provider credentials live only in the MKONE router, never in a browser or this site.
+    return NextResponse.json({ error: "Browser-supplied provider keys are not accepted. Model calls go through the MKONE router.", code: "BROWSER_PROVIDER_KEY_DISABLED" }, { status: 400, headers: { "cache-control": "no-store" } });
   }
-  if (suppliedKey && (selected === "local" || suppliedKey.length > 512 || /[\r\n]/.test(suppliedKey))) {
-    return NextResponse.json({ error: "Invalid provider key.", code: "INVALID_PROVIDER_KEY" }, { status: 400 });
-  }
-  if (suppliedKey && (!origin || origin !== request.nextUrl.origin)) {
-    return NextResponse.json({ error: "Provider key requires a same-origin request.", code: "ORIGIN_REQUIRED" }, { status: 403 });
-  }
-  const configuredKeys: Record<Exclude<ProviderId, "local">, string | undefined> = {
-    openai: process.env.OPENAI_API_KEY?.trim(),
-    anthropic: process.env.ANTHROPIC_API_KEY?.trim(),
-    gemini: process.env.GEMINI_API_KEY?.trim(),
-    xai: process.env.XAI_API_KEY?.trim(),
-    deepseek: process.env.DEEPSEEK_API_KEY?.trim(),
-  };
-  const apiKey = selected === "local" ? undefined : suppliedKey || configuredKeys[selected];
-  const providerWillReceiveData = selected === "local"
-    ? Boolean(process.env.OLLAMA_BASE_URL?.trim())
-    : Boolean(apiKey);
-  if (providerWillReceiveData && (!isRecord(body) || body.providerProcessingConsent !== true)) {
+  const routerReady = Boolean(routerConfig());
+  if (routerReady && (!isRecord(body) || body.providerProcessingConsent !== true)) {
     return NextResponse.json({
-      error: "Explicit consent is required before sending chat and goal context to the configured model provider.",
+      error: "Explicit consent is required before sending chat and goal context to the model router.",
       code: "PROVIDER_PROCESSING_CONSENT_REQUIRED",
     }, { status: 403, headers: { "cache-control": "no-store" } });
   }
   let provider: ProviderResult;
-  if (!apiKey && (selected !== "local" || !process.env.OLLAMA_BASE_URL?.trim())) {
+  if (!routerReady) {
     if (selected !== "openai" || process.env.MIRRORME_FALLBACK_MODE === "disabled") {
-      return NextResponse.json({ error: `${selected} is not configured. Save its key in this tab or configure it on the server.`, code: "PROVIDER_NOT_CONFIGURED", provider: selected }, { status: 503, headers: { "cache-control": "no-store" } });
+      return NextResponse.json({ error: "The MKONE router is not configured on the WEBSITE server.", code: "ROUTER_NOT_CONFIGURED", provider: selected }, { status: 503, headers: { "cache-control": "no-store" } });
     }
     provider = localRulesResponse(validated.data, sources);
   } else {
     try {
-      provider = selected === "openai"
-        ? await openAiResponse(validated.data, roles, sources, apiKey!)
-        : await otherProviderResponse(selected, validated.data, roles, sources, apiKey);
+      const actorId = `website:mirrorme:${sha256(authenticatedUserId ?? validated.data.session.sessionId).slice(0, 32)}`;
+      provider = await routerResponse(selected, validated.data, roles, sources, actorId);
     } catch (reason) {
-      const failure = reason instanceof ProviderRequestError ? reason : new ProviderRequestError("PROVIDER_CONNECTION_FAILED", 502);
+      const failure = reason instanceof MkoneRouterError
+        ? reason
+        : new MkoneRouterError("ROUTER_UNREACHABLE", "router call failed", 502);
       const explanation: Record<string, string> = {
-        PROVIDER_AUTH_FAILED: "The provider rejected this API key or account permissions.",
-        PROVIDER_MODEL_OR_REQUEST_INVALID: "The provider rejected the model or request. Check the model configured on the server.",
-        PROVIDER_RATE_LIMITED: "The provider rate limit or quota was reached.",
-        PROVIDER_EMPTY_RESPONSE: "The provider returned no usable text.",
-        PROVIDER_NOT_CONFIGURED: "The local provider is not configured on the WEBSITE server.",
-        LOCAL_PROVIDER_URL_INVALID: "OLLAMA_BASE_URL must be a trusted HTTP(S) origin without credentials or a path.",
-        PROVIDER_CONNECTION_FAILED: "The WEBSITE server could not reach the selected provider.",
+        ROUTER_NOT_CONFIGURED: "The MKONE router is not configured on the WEBSITE server.",
+        ROUTER_UNREACHABLE: "The WEBSITE server could not reach the MKONE router.",
+        ROUTER_REJECTED: "The MKONE router refused the request.",
+        NO_ELIGIBLE_MODEL: "The router has no model allowed for this data under its current policy.",
+        BUDGET_EXCEEDED: "The router's spending limit was reached.",
+        TIMEOUT: "The model did not answer in time.",
+        CANCELLED: "The request was cancelled.",
+        ADAPTER_FAILED: "The model provider behind the router failed.",
+        EMPTY_RESPONSE: "The model returned no usable text.",
       };
-      return NextResponse.json({ error: `${selected}: ${explanation[failure.code] ?? "The provider is unavailable."}`, code: failure.code, provider: selected }, { status: failure.httpStatus, headers: { "cache-control": "no-store" } });
+      const status = failure.httpStatus === 499 ? 503 : failure.httpStatus;
+      return NextResponse.json({ error: explanation[failure.code] ?? "The MKONE router is unavailable.", code: failure.code, provider: selected }, { status, headers: { "cache-control": "no-store" } });
     }
   }
 
@@ -609,6 +502,7 @@ export async function POST(request: NextRequest) {
       selectedRoles: roles,
       providerMode: provider.providerMode,
       model: provider.model,
+      ...(provider.routerReceiptRef ? { routerReceiptRef: provider.routerReceiptRef } : {}),
     },
     validation: {
       input: "passed",

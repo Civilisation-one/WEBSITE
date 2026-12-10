@@ -76,7 +76,7 @@ For automatic deploys, connect this repository in the Cloudflare dashboard (**Wo
 - Build command: `npx opennextjs-cloudflare build`
 - Deploy command: `npx wrangler deploy`
 
-Server-side secrets from `.env.example` (`OPENAI_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ORIGIN`, …) must be set as Worker variables/secrets. For local Workers previews, put them in `.dev.vars`.
+Server-side secrets (`MKONE_ROUTER_URL`, `MKONE_ROUTER_TOKEN`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `APP_ORIGIN`, …) must be set as Worker variables/secrets. For local Workers previews, put them in `.dev.vars`.
 
 `next` is pinned to a stable 16.4 release because `@opennextjs/cloudflare` 1.20.x does not yet support Next 16.5.
 

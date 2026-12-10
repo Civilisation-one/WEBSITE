@@ -76,16 +76,17 @@ Then test the user flow manually:
 
 ## Optional model connection
 
-Copy `.env.example` to `.env` and set the key locally:
+Model calls go only through the MKONE router in civ-intelligence-layer (ADR-001);
+this app holds no provider keys. Copy `.env.example` to `.env` and point it at a router:
 
 ```dotenv
-OPENAI_API_KEY=replace-locally
-OPENAI_MODEL=gpt-5-mini
+MKONE_ROUTER_URL=http://127.0.0.1:8787
+MKONE_ROUTER_TOKEN=replace-locally
 MIRRORME_FALLBACK_MODE=enabled
 ```
 
-Never commit `.env`. If no key is set, the deterministic rules engine keeps the
-entire flow testable without an external provider.
+Never commit `.env`. If no router is configured, the deterministic rules engine keeps
+the entire flow testable without any model.
 
 ## Docker
 

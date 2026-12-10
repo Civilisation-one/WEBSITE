@@ -7,6 +7,7 @@ import os
 import secrets
 import sqlite3
 import urllib.error
+import urllib.parse
 import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -477,9 +478,9 @@ def select_roles(message: str, memory: sqlite3.Row) -> list[str]:
 
 def local_response(memory: sqlite3.Row, provider_failed: bool = False) -> dict[str, str]:
     prefix = (
-        "The configured model provider was unavailable, so this is a deterministic local fallback."
+        "The MKONE router was unavailable, so this is a deterministic local fallback."
         if provider_failed
-        else "No external model is configured, so this is a deterministic local prototype response."
+        else "The MKONE router is not configured, so this is a deterministic local prototype response."
     )
     obstacle = memory["obstacle"].rstrip(".!?")
     message = (
@@ -502,11 +503,38 @@ def local_response(memory: sqlite3.Row, provider_failed: bool = False) -> dict[s
     }
 
 
-def call_openai(message: str, memory: sqlite3.Row, roles: list[str]) -> dict[str, str]:
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Provider not configured")
-    model = os.getenv("OPENAI_MODEL", "gpt-5-mini").strip() or "gpt-5-mini"
+def router_config() -> tuple[str, str] | None:
+    """MKONE router URL and token, or None. ADR-001: this app holds no provider keys."""
+    raw = os.getenv("MKONE_ROUTER_URL", "").strip()
+    token = os.getenv("MKONE_ROUTER_TOKEN", "").strip()
+    if not raw or len(token) < 16:
+        return None
+    parsed = urllib.parse.urlsplit(raw)
+    loopback = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    if not (parsed.scheme == "https" or (parsed.scheme == "http" and loopback)):
+        return None
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        return None
+    return raw.rstrip("/"), token
+
+
+def mirrorme_data_classification() -> str:
+    """MirrorME carries member goal memory, so it is "personal" unless an administrator says otherwise."""
+    value = os.getenv("MIRRORME_DATA_CLASSIFICATION", "").strip().lower()
+    return value if value in {"public", "internal", "personal", "restricted"} else "personal"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):  # noqa: D102 - refuse every redirect
+        return None
+
+
+def call_router(message: str, memory: sqlite3.Row, roles: list[str]) -> dict[str, str]:
+    """Send one MirrorME turn to the MKONE router (contract c1.router.v1)."""
+    config = router_config()
+    if config is None:
+        raise RuntimeError("Router not configured")
+    base_url, token = config
     memory_context = {
         "preferred_name": memory["name"],
         "broad_location": memory["location"],
@@ -526,37 +554,50 @@ def call_openai(message: str, memory: sqlite3.Row, roles: list[str]) -> dict[str
         ]
     )
     body = json.dumps(
-        {"model": model, "instructions": instructions, "input": message}
+        {
+            "schema_version": "c1.router.v1",
+            "request_id": f"web-py-{uuid4()}",
+            "actor_id": "website:python-mirrorme",
+            "purpose": "mirrorme.chat",
+            "data_classification": mirrorme_data_classification(),
+            "allowed_capabilities": ["text"],
+            "input": {"developer": instructions, "user": message},
+            "budget": {"max_tokens": 1024, "max_duration_ms": 30000, "max_cost_usd": 0.5, "max_retries": 1},
+        }
     ).encode("utf-8")
-    provider_request = urllib.request.Request(
-        "https://api.openai.com/v1/responses",
+    router_request = urllib.request.Request(
+        f"{base_url}/v1/route",
         data=body,
         method="POST",
-        headers={
-            "Authorization": f"Bearer {api_key}",
-            "Content-Type": "application/json",
-        },
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
     )
+    opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(provider_request, timeout=30) as provider_response:
-            result = json.load(provider_response)
+        with opener.open(router_request, timeout=35) as router_response:
+            result = json.load(router_response)
+    except urllib.error.HTTPError as error:
+        try:
+            result = json.load(error)
+        except (json.JSONDecodeError, ValueError) as inner:
+            raise RuntimeError("Model router refused the request") from inner
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-        raise RuntimeError("Model provider request failed") from error
+        raise RuntimeError("Model router request failed") from error
 
-    output_text = result.get("output_text")
-    if not isinstance(output_text, str):
-        for output in result.get("output", []):
-            for item in output.get("content", []):
-                if item.get("type") == "output_text" and isinstance(item.get("text"), str):
-                    output_text = item["text"]
-                    break
+    receipt = result.get("receipt") if isinstance(result, dict) else None
+    if result.get("schema_version") != "c1.router.v1" or not isinstance(receipt, dict):
+        raise RuntimeError("Model router refused the request")
+    if result.get("outcome") != "completed":
+        raise RuntimeError("Model router did not complete the request")
+    output = result.get("output") or {}
+    output_text = output.get("text") if isinstance(output, dict) else None
     if not isinstance(output_text, str) or not output_text.strip():
-        raise RuntimeError("Model provider returned no text")
+        raise RuntimeError("Model router returned no text")
     return {
         "message": output_text.strip(),
-        "provider_mode": "openai",
-        "model": model,
+        "provider_mode": "mkone-router",
+        "model": str(receipt.get("selected_model_id") or "unknown"),
         "verification": "not-run",
+        "router_receipt_ref": str(receipt.get("receipt_ref") or ""),
     }
 
 
@@ -570,7 +611,8 @@ def mirrorme_status():
     return {
         "schema_version": "c1.mirrorme.router.status.v1",
         "status": "ready",
-        "provider_configured": bool(os.getenv("OPENAI_API_KEY", "").strip()),
+        "provider_configured": router_config() is not None,
+        "routed_via": "mkone-router",
         "fallback_enabled": os.getenv("MIRRORME_FALLBACK_MODE", "enabled") != "disabled",
         "authentication": "prototype-cookie-session",
         "persistence": "consented-server-sqlite",
@@ -589,19 +631,19 @@ async def route_mirrorme(payload: RouterInput, request: Request):
         raise HTTPException(status_code=409, detail="Consented goal memory is required.")
 
     roles = select_roles(payload.message, memory)
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    router_ready = router_config() is not None
     fallback_enabled = os.getenv("MIRRORME_FALLBACK_MODE", "enabled") != "disabled"
-    if not api_key:
+    if not router_ready:
         if not fallback_enabled:
-            raise HTTPException(status_code=503, detail="MirrorME provider is not configured.")
+            raise HTTPException(status_code=503, detail="The MKONE router is not configured.")
         provider = local_response(memory)
     else:
         try:
-            provider = await asyncio.to_thread(call_openai, payload.message, memory, roles)
+            provider = await asyncio.to_thread(call_router, payload.message, memory, roles)
         except RuntimeError:
             if not fallback_enabled:
                 raise HTTPException(
-                    status_code=502, detail="MirrorME provider is temporarily unavailable."
+                    status_code=502, detail="The MKONE router is temporarily unavailable."
                 )
             provider = local_response(memory, provider_failed=True)
 
@@ -629,6 +671,7 @@ async def route_mirrorme(payload: RouterInput, request: Request):
             "selected_roles": roles,
             "provider_mode": provider["provider_mode"],
             "model": provider["model"],
+            **({"router_receipt_ref": provider["router_receipt_ref"]} if provider.get("router_receipt_ref") else {}),
         },
         "validation": {
             "input": "passed",

@@ -17,17 +17,17 @@
 
 - `SUPABASE_URL` and `SUPABASE_ANON_KEY` for verifying the `cv1_access_token` cookie.
 - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` for distributed rate limits. Missing or failing Redis is fail-closed in production.
-- Provider credentials on the server only: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `XAI_API_KEY`, and/or `DEEPSEEK_API_KEY`.
-- For Ollama, an administrator-controlled `OLLAMA_BASE_URL` and a reachable service.
+- `MKONE_ROUTER_URL` and `MKONE_ROUTER_TOKEN`. Under ADR-001 every model call goes through the MKONE router in civ-intelligence-layer; this site holds no provider keys and calls no provider endpoint.
+- `MIRRORME_DATA_CLASSIFICATION` (default `personal`). Under the router's current registry only local models accept `personal`; allowing cloud models for MirrorME is a registry/policy decision in the router, not here.
 - `MIRRORME_ORCHESTRATION_ENABLED=true` to enable the orchestration path. It is disabled by default.
 - Configure `MIRRORME_REASONING_PROVIDER`, `MIRRORME_RESEARCH_PROVIDER`, `MIRRORME_CRITIC_PROVIDER`, `MIRRORME_VERIFICATION_PROVIDER`, and `MIRRORME_SYNTHESIS_PROVIDER`; alternatively set `MIRRORME_DEFAULT_PROVIDER` and override individual stages. At least two distinct provider/model routes are required. Model overrides use the corresponding `MIRRORME_<STAGE>_MODEL` variables.
 - `MIRRORME_ALLOW_LOCAL_PROTOTYPE=true` is for non-production development only. It has no effect in production.
 
-Supported server route providers are OpenAI, Anthropic, Gemini, xAI, DeepSeek, and administrator-configured Ollama. The compatible-endpoint adapter is not exposed by this route. Provider credentials and endpoints cannot be selected by the request body. Browser-supplied API keys are rejected in production and in orchestration mode. Provider fetches disable redirects and caching.
+Stage provider names (OpenAI, Anthropic, Gemini, xAI, DeepSeek, Ollama) and `MIRRORME_<STAGE>_MODEL` values (router registry ids such as `anthropic/claude-sonnet-5-5`) are sent to the router as hints. The router's policy decides which model runs and records it in its receipt. Browser-supplied API keys are always rejected. Router calls disable redirects and caching.
 
 ## Data handling and consent
 
-Before any configured remote provider or Ollama endpoint receives data, the browser must send `providerProcessingConsent: true` for that request. The interface explains whether the request is sent to one provider or all configured model providers. The route omits the preferred name and broad location from the orchestration task to minimise disclosure, but user-written messages may still contain personal data. Do not enable provider-backed processing until the deployment's privacy notice, provider agreements, retention terms and user-facing consent language have been reviewed.
+Before the model router receives data, the browser must send `providerProcessingConsent: true` for that request. The interface explains whether the request is sent to one provider or all configured model providers. The route omits the preferred name and broad location from the orchestration task to minimise disclosure, but user-written messages may still contain personal data. Do not enable provider-backed processing until the deployment's privacy notice, provider agreements, retention terms and user-facing consent language have been reviewed.
 
 The user's goal memory and interaction ledger remain browser-local; this change does not create server-side persistent memory. The authenticated Supabase user ID is used for account rate limiting and is hashed for the response's memory reference. A client-provided local profile ID is not trusted for account binding.
 

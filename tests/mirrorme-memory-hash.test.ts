@@ -35,8 +35,13 @@ test("payload hash changes when any approved field changes", () => {
 });
 
 test("router audit records the server-computed hash of the memory it used", async (t) => {
-  t.mock.method(globalThis, "fetch", async () => Response.json({ message: { content: "Local reply" } }));
-  process.env.OLLAMA_BASE_URL = "http://127.0.0.1:11434";
+  t.mock.method(globalThis, "fetch", async () => Response.json({
+    schema_version: "c1.router.v1", outcome: "completed", output: { text: "Local reply" }, replayed: false,
+    receipt: { receipt_ref: "rcpt_hash", selected_model_id: "ollama/llama3.2-3b", usage: {}, cost_usd: { charged: 0 }, error: null },
+  }));
+  process.env.MKONE_ROUTER_URL = "https://router.example";
+  process.env.MKONE_ROUTER_TOKEN = "test-router-token-0123456789";
+  t.after(() => { delete process.env.MKONE_ROUTER_URL; delete process.env.MKONE_ROUTER_TOKEN; });
   const response = await POST(new NextRequest("http://localhost:3000/api/mirrorme", {
     method: "POST",
     headers: {
