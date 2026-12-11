@@ -322,7 +322,7 @@ export default function ApiKeysRouter() {
 
       <footer className="siteFooter">
         <span>© 2026 Civilisation.One</span>
-        <span>"Server-side provider configuration"</span>
+        <span>Server-side provider configuration</span>
       </footer>
     </div>
   );
