@@ -9,7 +9,8 @@ from app import app
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("MKONE_ROUTER_URL", raising=False)
+    monkeypatch.delenv("MKONE_ROUTER_TOKEN", raising=False)
     monkeypatch.setenv("MIRRORME_FALLBACK_MODE", "enabled")
     app.state.database_path = tmp_path / "test.db"
     with TestClient(app) as test_client:
@@ -122,3 +123,71 @@ def test_health_and_editable_content_file(client: TestClient):
         "MirrorME",
     ]
 
+
+
+class _FakeRouterResponse:
+    def __init__(self, payload):
+        self._body = json.dumps(payload).encode("utf-8")
+
+    def read(self, *args):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_mirrorme_routes_only_through_mkone_router(client: TestClient, monkeypatch):
+    """ADR-001: the Python app sends model calls to the MKONE router and nowhere else."""
+    import app as app_module
+
+    sent = []
+
+    class FakeOpener:
+        def open(self, request, timeout=None):
+            sent.append(request)
+            return _FakeRouterResponse(
+                {
+                    "schema_version": "c1.router.v1",
+                    "outcome": "completed",
+                    "output": {"text": "Routed reply"},
+                    "replayed": False,
+                    "receipt": {"receipt_ref": "rcpt_py", "selected_model_id": "ollama/llama3.2-3b"},
+                }
+            )
+
+    monkeypatch.setattr(app_module.urllib.request, "build_opener", lambda *handlers: FakeOpener())
+    monkeypatch.setenv("MKONE_ROUTER_URL", "https://router.example")
+    monkeypatch.setenv("MKONE_ROUTER_TOKEN", "test-router-token-0123456789")
+    csrf = start_session(client)
+    assert client.post("/api/memory", json=memory_payload(), headers={"x-csrf-token": csrf}).status_code == 200
+
+    routed = client.post(
+        "/api/mirrorme",
+        json={"message": "Create a technical plan for this week"},
+        headers={"x-csrf-token": csrf},
+    )
+    assert routed.status_code == 200
+    result = routed.json()
+    assert result["message"] == "Routed reply"
+    assert result["audit"]["route"]["provider_mode"] == "mkone-router"
+    assert result["audit"]["route"]["model"] == "ollama/llama3.2-3b"
+    assert len(sent) == 1
+    assert sent[0].full_url == "https://router.example/v1/route"
+    body = json.loads(sent[0].data)
+    assert body["schema_version"] == "c1.router.v1"
+    assert body["purpose"] == "mirrorme.chat"
+    assert body["data_classification"] == "personal"
+    assert client.get("/api/mirrorme/status").json()["routed_via"] == "mkone-router"
+
+
+def test_router_config_rejects_unsafe_urls(monkeypatch):
+    import app as app_module
+
+    monkeypatch.setenv("MKONE_ROUTER_TOKEN", "test-router-token-0123456789")
+    monkeypatch.setenv("MKONE_ROUTER_URL", "http://router.example")
+    assert app_module.router_config() is None
+    monkeypatch.setenv("MKONE_ROUTER_URL", "http://127.0.0.1:8787")
+    assert app_module.router_config() == ("http://127.0.0.1:8787", "test-router-token-0123456789")

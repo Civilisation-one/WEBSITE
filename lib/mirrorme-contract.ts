@@ -58,8 +58,11 @@ export type RouterAudit = {
       | "local"
       | "local-rules"
       | "local-rules-after-provider-error"
-      | "multi-model-orchestration";
+      | "multi-model-orchestration"
+      | "mkone-router";
     model: string;
+    /** Receipt reference from the MKONE router (ADR-001), when a model was called. */
+    routerReceiptRef?: string;
   };
   validation: {
     input: "passed";
