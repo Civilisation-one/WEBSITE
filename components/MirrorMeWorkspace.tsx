@@ -21,7 +21,7 @@ import {
   storeInteraction,
 } from "@/lib/mirrorme-storage";
 import styles from "./MirrorMeWorkspace.module.css";
-import { getProviderSnapshot, getServerProviderSnapshot, readProviderKey, readSelectedProvider, subscribeProviderChanges, type ProviderId } from "@/lib/mirrorme-provider-key";
+import { getProviderSnapshot, getServerProviderSnapshot, readSelectedProvider, subscribeProviderChanges } from "@/lib/mirrorme-provider-key";
 
 const emptyDraft: MirrorMeMemoryDraft = {
   name: "",
@@ -68,7 +68,6 @@ export default function MirrorMeWorkspace() {
   const [accountAuthenticated, setAccountAuthenticated] = useState(false);
   const [authenticationRequired, setAuthenticationRequired] = useState(false);
   const [orchestrationEnabled, setOrchestrationEnabled] = useState(false);
-  const [browserKeysSupported, setBrowserKeysSupported] = useState(false);
   const [providerStatusAvailable, setProviderStatusAvailable] = useState(false);
   const [providerConfiguredById, setProviderConfiguredById] = useState<Record<string, boolean>>({});
   const [providerProcessingConsent, setProviderProcessingConsent] = useState(false);
@@ -101,13 +100,11 @@ export default function MirrorMeWorkspace() {
         const status = body as {
           orchestration?: unknown;
           authenticationRequired?: unknown;
-          browserSessionKeySupported?: unknown;
           providerConfiguredById?: unknown;
         };
         setProviderStatusAvailable(true);
         setOrchestrationEnabled(status.orchestration === "five-stage-multi-model");
         setAuthenticationRequired(status.authenticationRequired === true);
-        setBrowserKeysSupported(status.browserSessionKeySupported === true);
         if (status.providerConfiguredById && typeof status.providerConfiguredById === "object") {
           setProviderConfiguredById(status.providerConfiguredById as Record<string, boolean>);
         }
@@ -139,7 +136,7 @@ export default function MirrorMeWorkspace() {
   const needsProviderConsent = !providerStatusAvailable || orchestrationEnabled ||
     (selectedProvider === "local"
       ? providerConfiguredById.local === true
-      : providerConfiguredById[selectedProvider] === true || Boolean(readProviderKey(selectedProvider as ProviderId)));
+      : providerConfiguredById[selectedProvider] === true);
 
   useEffect(() => {
     setProviderProcessingConsent(false);
@@ -202,11 +199,9 @@ export default function MirrorMeWorkspace() {
 
     try {
       const selectedProvider = readSelectedProvider();
-      const apiKey = readProviderKey(selectedProvider);
       const headers: Record<string, string> = { "content-type": "application/json" };
       if (!orchestrationEnabled) {
         headers["x-mirrorme-provider"] = selectedProvider;
-        if (apiKey && browserKeysSupported) headers["x-mirrorme-provider-key"] = apiKey;
       }
       const response = await fetch("/api/mirrorme", {
         method: "POST",
