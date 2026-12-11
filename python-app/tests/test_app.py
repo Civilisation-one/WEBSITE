@@ -117,7 +117,7 @@ def test_health_and_editable_content_file(client: TestClient):
     with open("content.json", encoding="utf-8") as content_file:
         content = json.load(content_file)
     assert [item["label"] for item in content["navigation"]] == [
-        "API Keys",
+        "Provider Routing",
         "DePIN",
         "The Thin Line Engine",
         "MirrorME",
