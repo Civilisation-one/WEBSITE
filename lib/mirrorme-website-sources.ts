@@ -6,7 +6,7 @@ const pages: WebsiteSource[] = [
   { title: "DePIN", href: "/depin", summary: "DePIN is a proposed coordination layer for compute, sensing, storage and networks. The node registry is not connected.", keywords: ["depin", "node", "compute", "sensor", "network", "infrastructure"] },
   { title: "Thin Line Engine", href: "/thin-line-engine", summary: "The Thin Line Engine is a research prototype for distinction, persistence, topology and constrained dynamics. Physical claims require reproducible evidence.", keywords: ["thin", "line", "engine", "topology", "physics", "experiment"] },
   { title: "CivScore globe", href: "/dashboard/civscore", summary: "The CivScore globe lets visitors inspect capital-node locations; node positions do not establish performance scores.", keywords: ["civscore", "globe", "capital", "country", "location", "score"] },
-  { title: "API Keys and routing", href: "/api-keys", summary: "The API Keys page describes provider configuration and verification-first routing policies.", keywords: ["api", "key", "router", "provider", "model", "verification"] },
+  { title: "Provider routing", href: "/api-keys", summary: "Provider selection is a routing hint. Provider credentials, eligibility and model selection are managed by the MKONE router, not the browser.", keywords: ["api", "key", "router", "provider", "model", "verification"] },
 ];
 
 export function findWebsiteSources(query: string, limit = 3): WebsiteSource[] {
