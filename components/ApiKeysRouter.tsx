@@ -1,7 +1,7 @@
 "use client";
 
-import { type FormEvent, useEffect, useState, useSyncExternalStore } from "react";
-import { clearProviderKey, getProviderSnapshot, getServerProviderSnapshot, saveProviderKey, saveSelectedProvider, subscribeProviderChanges, type ProviderId, type RemoteProvider } from "@/lib/mirrorme-provider-key";
+import { useState, useSyncExternalStore } from "react";
+import { getProviderSnapshot, getServerProviderSnapshot, saveSelectedProvider, subscribeProviderChanges, type ProviderId } from "@/lib/mirrorme-provider-key";
 import SiteHeader from "@/components/SiteHeader";
 
 const providers = [
@@ -92,59 +92,18 @@ const orchestrationStages = [
 ] as const;
 
 export default function ApiKeysRouter() {
-  const [browserKeysSupported, setBrowserKeysSupported] = useState(false);
-  const [providerStatusLoaded, setProviderStatusLoaded] = useState(false);
   const [policyId, setPolicyId] = useState<PolicyId>("verification");
-  const [keyDraft, setKeyDraft] = useState("");
-  const [keyMessage, setKeyMessage] = useState("");
 
   const providerSnapshot = useSyncExternalStore(
     subscribeProviderChanges, getProviderSnapshot, getServerProviderSnapshot,
   );
-  const [selectedProviderId, savedKeys] = providerSnapshot.split("|");
-  const savedProviders = savedKeys ? savedKeys.split(",") as ProviderId[] : [];
-
-  useEffect(() => {
-    void fetch("/api/mirrorme", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((body: unknown) => {
-        if (body && typeof body === "object" && "browserSessionKeySupported" in body) {
-          setBrowserKeysSupported((body as { browserSessionKeySupported?: unknown }).browserSessionKeySupported === true);
-        }
-      })
-      .catch(() => setBrowserKeysSupported(false))
-      .finally(() => setProviderStatusLoaded(true));
-  }, []);
+  const [selectedProviderId] = providerSnapshot.split("|");
 
   function handleSelectProvider(provider: ProviderId) {
-    setKeyDraft("");
-    setKeyMessage("");
     try { saveSelectedProvider(provider); }
-    catch (error) { setKeyMessage(error instanceof Error ? error.message : "Could not save selection."); }
+    catch { /* Selection remains unchanged when session storage is unavailable. */ }
   }
 
-  function handleSaveKey(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    try {
-      if (selectedProviderId === "local") return;
-      if (!browserKeysSupported) {
-        setKeyMessage("Browser-supplied provider keys are disabled. Ask the site administrator to configure server-side credentials.");
-        return;
-      }
-      saveProviderKey(selectedProviderId as RemoteProvider, keyDraft);
-      setKeyDraft("");
-      setKeyMessage("Key saved for this tab. MirrorME will use the selected provider.");
-    } catch (error) {
-      setKeyMessage(error instanceof Error ? error.message : "Could not save key.");
-    }
-  }
-
-  function handleClearKey() {
-    if (selectedProviderId === "local") return;
-    clearProviderKey(selectedProviderId as RemoteProvider);
-    setKeyDraft("");
-    setKeyMessage("Key removed from this browser tab.");
-  }
   const selectedProvider =
     providers.find((provider) => provider.id === selectedProviderId) ?? providers[0];
   const policy = policies[policyId];
@@ -157,7 +116,7 @@ export default function ApiKeysRouter() {
         <section className="routerHero" aria-labelledby="router-title">
           <div className="routerHeroCopy">
             <p className="eyebrow">Platform module 01</p>
-            <h1 id="router-title">API Keys</h1>
+            <h1 id="router-title">Provider Routing</h1>
             <h2>Multi-agent router &amp; orchestration</h2>
             <p>
               A secure control boundary for model-provider credentials, capability
@@ -169,16 +128,14 @@ export default function ApiKeysRouter() {
             <div className="boundaryStatus">
               <span className="statusDot" aria-hidden="true" />
               <div>
-                <small>Prototype status</small>
-                <strong>{!providerStatusLoaded ? "Checking provider policy…" : browserKeysSupported
-                  ? (savedProviders.length ? `${savedProviders.length} provider key(s) saved for this tab` : "No browser key saved")
-                  : "Server-side provider configuration only"}</strong>
+                <small>Credential authority</small>
+                <strong>MKONE router · server-managed secrets</strong>
               </div>
             </div>
             <dl>
               <div>
                 <dt>Secret storage</dt>
-                <dd>Session storage in this tab; server environment supported</dd>
+                <dd>Router-side secret management only</dd>
               </div>
               <div>
                 <dt>Execution authority</dt>
@@ -199,10 +156,7 @@ export default function ApiKeysRouter() {
               <h2 id="providers-title">Credential connections</h2>
             </div>
             <p>
-              {browserKeysSupported
-                ? "Select a provider and save its key for this browser tab. This is prototype-only storage, not an encrypted vault."
-                : "Production and multi-model mode use administrator-configured server credentials. Browser-supplied keys are disabled; provider selection alone does not configure a provider."}
-              Local Ollama uses server configuration.
+              Provider credentials are never entered or stored in this browser. The MKONE router owns provider secrets, eligibility, budgets, and model selection. Selecting a provider here supplies a route hint only.
             </p>
           </header>
 
@@ -224,7 +178,7 @@ export default function ApiKeysRouter() {
                     </span>
                     <span>
                       <strong>{provider.name}</strong>
-                      <small>{provider.id === "local" ? "Server configured" : !browserKeysSupported ? "Server config only" : savedProviders.includes(provider.id) ? "Saved in this tab" : "Not saved in this tab"}</small>
+                      <small>Managed by MKONE router</small>
                     </span>
                   </button>
                 );
@@ -254,27 +208,12 @@ export default function ApiKeysRouter() {
                 </div>
                 <div>
                   <dt>Connection state</dt>
-                  <dd>{selectedProvider.id === "local" ? "Requires OLLAMA_BASE_URL on server" : !browserKeysSupported ? "Requires server-side provider credentials" : savedProviders.includes(selectedProvider.id) ? "Saved in this tab for prototype use" : "Not saved in this tab"}</dd>
+                  <dd>Eligibility and credentials are controlled by the MKONE router.</dd>
                 </div>
               </dl>
-              {selectedProvider.id !== "local" ? (
-                browserKeysSupported ? (
-                  <form className="providerKeyForm" onSubmit={handleSaveKey}>
-                    <label htmlFor="provider-key">{selectedProvider.name} API key</label>
-                    <input id="provider-key" type="password" autoComplete="off" spellCheck={false}
-                      value={keyDraft} onChange={(event) => setKeyDraft(event.target.value)}
-                      placeholder={savedProviders.includes(selectedProvider.id) ? "Enter a new key to replace" : "Enter key"} maxLength={512} />
-                    <div className="providerKeyActions">
-                      <button type="submit" disabled={!keyDraft.trim()}>Save for this tab</button>
-                      {savedProviders.includes(selectedProvider.id) && <button type="button" onClick={handleClearKey}>Remove key</button>}
-                    </div>
-                    <p role="status">{keyMessage}</p>
-                    <p>Prototype-only: the key is stored in this tab’s session storage, where same-origin scripts can read it. It is sent to this site’s API. Do not use this option for production secrets.</p>
-                  </form>
-                ) : (
-                  <p role="status">Browser key entry is disabled by the current server policy. Configure {selectedProvider.reference} on the WEBSITE server and ensure the deployment has reviewed provider access and data-processing terms.</p>
-                )
-              ) : <p>Set OLLAMA_BASE_URL on the WEBSITE server to the administrator-approved Ollama address and optionally OLLAMA_MODEL. The model must be installed there. No browser key is needed.</p>}
+              <p role="status">
+                No provider key can be added here. Configure or rotate credentials in the MKONE router server-side secret store. The selected provider is only a routing preference; the router may choose another eligible model or refuse the request under policy.
+              </p>
             </article>
           </div>
         </section>
@@ -383,7 +322,7 @@ export default function ApiKeysRouter() {
 
       <footer className="siteFooter">
         <span>© 2026 Civilisation.One</span>
-        <span>{browserKeysSupported ? "Prototype · Tab-scoped provider keys" : "Server-side provider configuration"}</span>
+        <span>"Server-side provider configuration"</span>
       </footer>
     </div>
   );
