@@ -212,7 +212,7 @@ export default function ApiKeysRouter() {
                 </div>
               </dl>
               <p role="status">
-                No provider key can be added here. Configure or rotate credentials in the MKONE router server-side secret store. The selected provider is only a routing preference; the router may choose another eligible model or refuse the request under policy.
+                No provider key can be added here. Configure or rotate credentials in the MKONE router server-side secret store. The selected provider is only a routing preference; the router may choose another eligible model or refuse the request under policy. Previously saved browser-tab keys are no longer read or sent; clear this site's session storage to remove any legacy value.
               </p>
             </article>
           </div>
